@@ -120,10 +120,10 @@ public class Challenge76 extends FixedAnswerChallenge {
         }
       }
 
-      int dimension = records.getFirst().vector().length;
+      int dimension = vocabulary.size();
       List<VectorFloat<?>> embeddings = new ArrayList<>(records.size());
       for (DatasetRecord record : records) {
-        embeddings.add(vts().createFloatVector(record.vector()));
+        embeddings.add(vts().createFloatVector(embeddingFor(record.text())));
       }
       this.vectors = new ListRandomAccessVectorValues(embeddings, dimension);
       var buildScoreProvider =
