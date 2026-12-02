@@ -25,7 +25,6 @@ class ChallengeContentLocalizationCoverageTest {
 
   private static final List<String> SUPPORTED_LANGUAGES = List.of("nl", "de", "es", "fr", "uk");
 
-
   @Autowired private ChallengeDefinitionsConfiguration definitions;
 
   @Test
