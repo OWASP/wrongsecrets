@@ -25,16 +25,11 @@ class ChallengeContentLocalizationCoverageTest {
 
   private static final List<String> SUPPORTED_LANGUAGES = List.of("nl", "de", "es", "fr", "uk");
 
-  private static final List<String> CHALLENGE_76_CONTENT_FILES =
-      List.of(
-          "explanations/challenge76.adoc",
-          "explanations/challenge76_hint.adoc",
-          "explanations/challenge76_reason.adoc");
 
   @Autowired private ChallengeDefinitionsConfiguration definitions;
 
   @Test
-  void everyReferencedChallengeContentFileExistsInEnglish() {
+  void everyReferencedChallengeContentFileIsTranslatedForAllSupportedLocales() {
     Set<String> referencedFiles = new HashSet<>();
     for (var definition : definitions.challenges()) {
       for (ChallengeSource source : definition.sources()) {
@@ -51,15 +46,6 @@ class ChallengeContentLocalizationCoverageTest {
     assertThat(referencedFiles).hasSize(254);
 
     for (String fileName : referencedFiles) {
-      assertThat(new ClassPathResource(fileName).exists())
-          .as("English content file %s should exist", fileName)
-          .isTrue();
-    }
-  }
-
-  @Test
-  void challenge76ContentShouldBeTranslatedForAllSupportedLocales() {
-    for (String fileName : CHALLENGE_76_CONTENT_FILES) {
       assertThat(new ClassPathResource(fileName).exists())
           .as("English content file %s should exist", fileName)
           .isTrue();

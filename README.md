@@ -75,6 +75,8 @@ This repository contains **intentionally vulnerable code and configuration files
     -   [Running these on Heroku](#running-these-on-heroku)
     -   [Running these on Render.io](#running-these-on-renderio)
     -   [Running these on Railway](#running-these-on-railway)
+    -   [Running these on Fly](#running-these-on-fly)
+    -   [Running these on Vercel](#running-these-on-vercel)
 -   [Basic K8s exercise](#basic-k8s-exercise)
     -   [Minikube based](#minikube-based)
     -   [k8s based](#k8s-based)
@@ -259,6 +261,54 @@ If you want to host WrongSecrets on Railway, you can do so by deploying [this on
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/McqJ_j?referralCode=I07F1j)
 
+
+### Running these on Fly
+*status: experimental*
+
+You can run the app on the Fly.io free tier ($5,- free credits per month):
+
+1. Create a Fly.io account.
+2. Install the Fly CLI.
+3. Clone the WrongSecrets repository, in terminal, run: `git clone https://github.com/OWASP/wrongsecrets.git && cd wrongsecrets`
+4. Launch your application: from terminal: `fly launch --from https://github.com/OWASP/wrongsecrets`
+5. Follow the prompts to create your own Fly.io application and deploy it.
+
+Once deployed, your WrongSecrets instance will be available at:
+
+https://<your-app-name>.fly.dev . You can set a new deployment name in the `fly.toml` file.
+
+
+### Running these on Vercel
+
+WrongSecrets can be deployed to Vercel using its container runtime. The
+repository includes `Dockerfile.vercel`, which reuses the published
+`latest-no-vault` WrongSecrets image and configures Spring Boot to listen on
+the port supplied by Vercel.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FOWASP%2Fwrongsecrets&project-name=wrongsecrets)
+
+1. Click **Deploy with Vercel** and import the WrongSecrets repository.
+2. Select the repository's root directory as the project root.
+3. Deploy. Vercel detects `Dockerfile.vercel` automatically; no `vercel.json`
+   or separate Docker build command is required.
+
+Vercel container deployments run as stateless, autoscaling Functions and can
+scale down when idle. Do not rely on local files or in-memory state persisting
+between requests. The Vercel container runtime is billed according to Vercel's
+Function usage and plan limits; it is not an unlimited always-on VM.
+
+**Important:** WrongSecrets is intentionally vulnerable and contains
+deliberately exposed secrets. Treat a public deployment as an intentionally
+vulnerable training target. Do not put real credentials, private data, or
+production integrations into it. The Vercel deployment uses the no-Vault
+image; challenges that require Vault, Kubernetes, or other external
+infrastructure are not provided by this single-container deployment.
+
+See the [Vercel Docker/container documentation](https://vercel.com/kb/guide/docker)
+and [Vercel pricing](https://vercel.com/pricing) for current runtime behavior,
+limits, and costs.
+
+
 ## Basic K8s exercise
 
 _Can be used for challenges 0-6, 8, 12-43, 48-72, 74_
@@ -423,6 +473,7 @@ Contributors:
 - [O @osamamagdy](https://www.github.com/osamamagdy)
 - [Pastekitoo @Pastekitoo](https://www.github.com/Pastekitoo)
 - [za @za](https://www.github.com/za)
+- [Sandeep @youknowme19](https://www.github.com/youknowme19)
 - [Divyanshu Dev @Novice-expert](https://www.github.com/Novice-expert)
 - [Anirban Ghosh @kekubhai](https://www.github.com/kekubhai)
 - [Tibor Hercz @tiborhercz](https://www.github.com/tiborhercz)
@@ -430,7 +481,6 @@ Contributors:
 - [Shubham Patel @Shubham-Patel07](https://www.github.com/Shubham-Patel07)
 - [Adarsh A @adarsh-a-tw](https://www.github.com/adarsh-a-tw)
 - [Chris Elbring Jr. @neatzsche](https://www.github.com/neatzsche)
-- [Sandeep @youknowme19](https://www.github.com/youknowme19)
 - [Diamond Rivero @diamant3](https://www.github.com/diamant3)
 - [Norbert Wolniak @nwolniak](https://www.github.com/nwolniak)
 - [Jeffy123-zhu @Jeffy123-zhu](https://www.github.com/Jeffy123-zhu)
@@ -443,6 +493,7 @@ Contributors:
 - [Turjo Chowdhury @turjoc120](https://www.github.com/turjoc120)
 - [SndR @SndR85](https://www.github.com/SndR85)
 - [alphasec @alphasecio](https://www.github.com/alphasecio)
+- [Bhushan Agrawal  @bhushan4work](https://www.github.com/bhushan4work)
 - [CaduRoriz @CaduRoriz](https://www.github.com/CaduRoriz)
 - [Josh Grossman @tghosth](https://www.github.com/tghosth)
 - [Miracle Owolabi @ArksherX](https://www.github.com/ArksherX)
@@ -450,7 +501,6 @@ Contributors:
 - [Mike Woudenberg @mikewoudenberg](https://www.github.com/mikewoudenberg)
 - [Spyros @northdpole](https://www.github.com/northdpole)
 - [Satyam Pandey @SatyamPandey-07](https://www.github.com/SatyamPandey-07)
-- [Bhushan Agrawal  @bhushan4work](https://www.github.com/bhushan4work)
 - [Muhammad Moeed Ur Rehman Khan @moeedrehman135](https://www.github.com/moeedrehman135)
 - [RubenAtBinx @RubenAtBinx](https://www.github.com/RubenAtBinx)
 - [Alex Bender @alex-bender](https://www.github.com/alex-bender)
@@ -461,6 +511,8 @@ Contributors:
 - [Rick M @kingthorin](https://www.github.com/kingthorin)
 - [Bobo @lb1192176991-lab](https://www.github.com/lb1192176991-lab)
 - [Nicolas Humblot @nhumblot](https://www.github.com/nhumblot)
+- [Shivam Saini @shivam-saini18](https://www.github.com/shivam-saini18)
+- [Simranjit8933 @Simranjit8933](https://www.github.com/Simranjit8933)
 - [Shlomo Zalman Heigh @szh](https://www.github.com/szh)
 - [Jeff Tong @Wind010](https://www.github.com/Wind010)
 
@@ -685,11 +737,11 @@ See [Dependency-Check Maven Plugin Documentation](https://jeremylong.github.io/D
 
 ### Get the project started in IntelliJ IDEA
 
-Requirements: make sure you have the following tools installed: [Docker](https://www.docker.com/products/docker-desktop/), [Java26 JDK](https://jdk.java.net/26/), [NodeJS 26](https://nodejs.org/en/download/current) and [IntelliJ IDEA](https://www.jetbrains.com/idea/download).
+Requirements: make sure you have the following tools installed: [Docker](https://www.docker.com/products/docker-desktop/), [Java27 JDK](https://jdk.java.net/26/), [NodeJS 26](https://nodejs.org/en/download/current) and [IntelliJ IDEA](https://www.jetbrains.com/idea/download).
 
 1. Fork and clone the project as described in the [documentation](https://github.com/OWASP/wrongsecrets/blob/master/CONTRIBUTING.md).
 2. Import the project in IntelliJ (e.g. import as mvn project / local sources)
-3. Go to the project settings and make sure it uses Java26 (And that the JDK can be found)
+3. Go to the project settings and make sure it uses Java27 (And that the JDK can be found)
 4. Go to the IDE settings>Language & Frameworks > Lombok and make sure Lombok processing is enabled
 5. Open the Maven Tab in your IDEA and run "Reload All Maven Projects" to make the system sync and download everything. Next, in that same tab use the "install" option as part of the OWASP WrongSecrets Lifecycle to genereate the asciidoc and such.
 6. Now run the `main` method in `org.owasp.wrongsecrets.WrongSecretsApplication.java`. This should fail with a stack trace.
@@ -821,7 +873,7 @@ If you want to run WrongSecrets but without certain challenges you don't want to
 *_NOTE_* Please note that we do not deliver any support to your fork when you follow the process below. Please understand that license and copyright of the original application remain intact for your Fork.
 
 Requirements:
-- Have the JDK of Java 26 installed;
+- Have the JDK of Java 27 installed;
 - Have an account at a registry to which you can push your variant of the WrongSecrets container;
 
 Here are the steps you have to follow to create your own release of WrongSecrets with certain challenges disabled:
