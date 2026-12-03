@@ -12,7 +12,7 @@ développement a indexé ses runbooks, comptes rendus de réunion et documentati
 de brouillon dans un magasin vectoriel accessible depuis l'application sans aucune
 authentification :
 
-`GET /rag/search`
++++<code>GET <a th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a></code>+++
 
 Le point d'accès accepte un paramètre de requête optionnel `q` et renvoie les
 fragments de texte indexés que le magasin juge pertinents par rapport à elle. Sans

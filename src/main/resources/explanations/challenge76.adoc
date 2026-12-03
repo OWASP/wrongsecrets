@@ -10,7 +10,7 @@ That is exactly what went wrong in this challenge. A development team indexed it
 runbooks, meeting notes and draft API documentation into a vector store that is
 reachable from the application without any authentication:
 
-`GET /rag/search`
+GET link:{baseUrl}/rag/search[/rag/search]
 
 The endpoint takes an optional query parameter `q` and returns the indexed text
 chunks that the vector store scores as relevant to it. Without a query it returns

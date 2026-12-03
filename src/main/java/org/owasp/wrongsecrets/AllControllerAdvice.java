@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @ControllerAdvice
 public class AllControllerAdvice {
@@ -65,6 +66,7 @@ public class AllControllerAdvice {
   public void addRequest(Model model, HttpServletRequest request) {
     model.addAttribute("requestURI", request.getRequestURI());
     model.addAttribute("httpServletRequest", request);
+    model.addAttribute("baseUrl", ServletUriComponentsBuilder.fromContextPath(request).build().toUriString());
   }
 
   @ModelAttribute
