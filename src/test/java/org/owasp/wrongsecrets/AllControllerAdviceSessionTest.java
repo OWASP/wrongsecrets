@@ -28,31 +28,41 @@ class AllControllerAdviceSessionTest {
 
   @Test
   void baseUrlFollowsRequestOriginAndContextPath() throws Exception {
-    mvc.perform(get("/app/").contextPath("/app").secure(true).with(request -> {
-          request.setScheme("https");
-          request.setServerName("example.org");
-          request.setServerPort(8443);
-          return request;
-        }))
+    mvc.perform(
+            get("/app/")
+                .contextPath("/app")
+                .secure(true)
+                .with(
+                    request -> {
+                      request.setScheme("https");
+                      request.setServerName("example.org");
+                      request.setServerPort(8443);
+                      return request;
+                    }))
         .andExpect(status().isOk())
         .andExpect(model().attribute("baseUrl", "https://example.org:8443/app"))
-        .andExpect(content().string(containsString("https://example.org:8443/app/img/og-image.png")));
+        .andExpect(
+            content().string(containsString("https://example.org:8443/app/img/og-image.png")));
   }
 
   @Test
   void challengeInstructionsUseRequestOrigin() throws Exception {
-    for (var example : new String[][] {
-      {"30", "https://example.org"},
-      {"62", "https://example.org/mcp62"},
-      {"70", "https://example.org/skills/claude/incident-reporter.zip"},
-      {"76", "https://example.org/rag/search"}
-    }) {
-      mvc.perform(get("/challenge/challenge-" + example[0]).with(request -> {
-            request.setScheme("https");
-            request.setServerName("example.org");
-            request.setServerPort(443);
-            return request;
-          }))
+    for (var example :
+        new String[][] {
+          {"30", "https://example.org"},
+          {"62", "https://example.org/mcp62"},
+          {"70", "https://example.org/skills/claude/incident-reporter.zip"},
+          {"76", "https://example.org/rag/search"}
+        }) {
+      mvc.perform(
+              get("/challenge/challenge-" + example[0])
+                  .with(
+                      request -> {
+                        request.setScheme("https");
+                        request.setServerName("example.org");
+                        request.setServerPort(443);
+                        return request;
+                      }))
           .andExpect(status().isOk())
           .andExpect(content().string(containsString(example[1])))
           .andExpect(content().string(not(containsString("http://localhost:8080"))));

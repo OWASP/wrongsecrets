@@ -66,7 +66,8 @@ public class AllControllerAdvice {
   public void addRequest(Model model, HttpServletRequest request) {
     model.addAttribute("requestURI", request.getRequestURI());
     model.addAttribute("httpServletRequest", request);
-    model.addAttribute("baseUrl", ServletUriComponentsBuilder.fromContextPath(request).build().toUriString());
+    model.addAttribute(
+        "baseUrl", ServletUriComponentsBuilder.fromContextPath(request).build().toUriString());
   }
 
   @ModelAttribute
