@@ -1,7 +1,7 @@
 You can solve this challenge using the following steps:
 
 1. Open the unauthenticated search endpoint of the in-memory vector store:
-- `http://localhost:8080/rag/search`
+- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
 - It returns all indexed text chunks as JSON.
 
 2. Read the chunks and look for the one that mentions a credential:

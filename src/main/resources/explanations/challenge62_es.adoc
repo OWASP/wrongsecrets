@@ -15,18 +15,18 @@ Este desafío demuestra un escenario realista en el que un desarrollador ha crea
 
 Primero, descubre las herramientas disponibles:
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ----
 
 A continuación, llama a la herramienta `read_google_drive_document` para recuperar el contenido del documento:
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_google_drive_document","arguments":{}}}'
 ----

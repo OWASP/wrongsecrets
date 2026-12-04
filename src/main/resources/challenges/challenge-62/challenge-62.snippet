@@ -6,14 +6,14 @@
         <p><strong>⚠️ The MCP server is reachable via <code>/mcp62</code>.</strong></p>
 
         <p>Step 1 — Discover what tools the MCP server exposes:</p>
-        <pre class="mcp-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">curl -s -X POST http://localhost:8080/mcp62 \
+        <pre class="mcp-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">curl -s -X POST <span th:text="${baseUrl} + '/mcp62'">/mcp62</span> \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
         <button class="btn btn-secondary btn-sm mcp-btn" onclick="mcp62ListTools()">▶ Run: tools/list</button>
         <pre id="mcp62-tools-output" class="mcp-output" style="display:none; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-top: 8px; white-space: pre-wrap; word-break: break-word;"></pre>
 
         <p style="margin-top: 12px;">Step 2 — Call <code>read_google_drive_document</code> to read the restricted document:</p>
-        <pre class="mcp-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">curl -s -X POST http://localhost:8080/mcp62 \
+        <pre class="mcp-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">curl -s -X POST <span th:text="${baseUrl} + '/mcp62'">/mcp62</span> \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_google_drive_document","arguments":{}}}'</pre>
         <button class="btn btn-warning btn-sm mcp-btn" onclick="mcp62ReadDocument()">▶ Run: read_google_drive_document</button>

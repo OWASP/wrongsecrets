@@ -11,7 +11,7 @@ Exactamente eso es lo que salió mal en este desafío. Un equipo de desarrollo i
 sus runbooks, notas de reuniones y documentación de API en borrador en un almacén
 vectorial que es accesible desde la aplicación sin ninguna autenticación:
 
-`GET /rag/search`
++++<code>GET <a th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a></code>+++
 
 El endpoint acepta un parámetro de consulta opcional `q` y devuelve los fragmentos
 de texto indexados que el almacén considera relevantes para la consulta. Sin una
