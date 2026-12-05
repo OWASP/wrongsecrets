@@ -10,7 +10,7 @@ relevant wordt geacht.
 Dat is precies wat er in deze uitdaging misging. Een ontwikkelteam.indexeerde zijn runbooks, vergadernotulen en concept-API-documentatie in een
 vectorstore die vanuit de toepassing bereikbaar is zonder enige authenticatie:
 
-`GET /rag/search`
++++<code>GET <a th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a></code>+++
 
 Het endpoint accepteert een optionele queryparameter `q` en retourneert de
 geïndexeerde tekstbrokken die de store als relevant voor die query beoordeelt.
