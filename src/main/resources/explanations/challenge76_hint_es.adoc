@@ -1,7 +1,7 @@
 Puedes resolver este desafío con los siguientes pasos:
 
 1. Abre el endpoint de búsqueda sin autenticación del almacén vectorial en memoria:
-- `http://localhost:8080/rag/search`
+- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
 - Devuelve los cuatro fragmentos de texto indexados como JSON.
 
 2. Lee los fragmentos y busca el que menciona una credencial:

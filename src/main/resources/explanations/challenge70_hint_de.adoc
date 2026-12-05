@@ -1,7 +1,8 @@
 Lade das exportierte Skill-Bundle herunter und entpacke es:
 
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -sO http://localhost:8080/skills/claude/incident-reporter.zip
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
 unzip incident-reporter.zip
 ----
 

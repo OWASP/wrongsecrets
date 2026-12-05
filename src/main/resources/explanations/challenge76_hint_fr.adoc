@@ -1,7 +1,7 @@
 Vous pouvez résoudre ce challenge en suivant les étapes suivantes :
 
 1. Ouvrez le point d'accès de recherche non authentifié du magasin vectoriel en mémoire :
-- `http://localhost:8080/rag/search`
+- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
 - Il renvoie les quatre fragments de texte indexés au format JSON.
 
 2. Lisez les fragments et cherchez celui qui mentionne un identifiant :

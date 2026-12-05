@@ -5,7 +5,7 @@
     <div class="skill-warning" style="border: 1px solid #ffeaa7; border-radius: 6px; padding: 15px; margin: 15px 0;">
         <p>Step 1 — download and unpack the bundle:</p>
         <pre class="skill-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;"
-             th:text="'curl -sO ' + ${httpServletRequest.scheme} + '://' + ${httpServletRequest.serverName} + (${httpServletRequest.serverPort == 80 || httpServletRequest.serverPort == 443 ? '' : ':' + httpServletRequest.serverPort}) + '/skills/claude/incident-reporter.zip'">curl -sO http://localhost:8080/skills/claude/incident-reporter.zip</pre>
+             th:text="'curl -sO ' + ${baseUrl} + '/skills/claude/incident-reporter.zip'">curl -sO /skills/claude/incident-reporter.zip</pre>
         <pre class="skill-code" style="padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">unzip incident-reporter.zip
 find incident-reporter -type f</pre>
         <a class="btn btn-warning btn-sm skill-btn" href="/skills/claude/incident-reporter.zip">⬇ Download incident-reporter.zip</a>

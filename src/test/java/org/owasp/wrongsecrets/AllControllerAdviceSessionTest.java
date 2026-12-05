@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,49 @@ class AllControllerAdviceSessionTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private SlackNotificationService slackNotificationService;
+
+  @Test
+  void baseUrlFollowsRequestOriginAndContextPath() throws Exception {
+    mvc.perform(
+            get("/app/")
+                .contextPath("/app")
+                .secure(true)
+                .with(
+                    request -> {
+                      request.setScheme("https");
+                      request.setServerName("example.org");
+                      request.setServerPort(8443);
+                      return request;
+                    }))
+        .andExpect(status().isOk())
+        .andExpect(model().attribute("baseUrl", "https://example.org:8443/app"))
+        .andExpect(
+            content().string(containsString("https://example.org:8443/app/img/og-image.png")));
+  }
+
+  @Test
+  void challengeInstructionsUseRequestOrigin() throws Exception {
+    for (var example :
+        new String[][] {
+          {"30", "https://example.org"},
+          {"62", "https://example.org/mcp62"},
+          {"70", "https://example.org/skills/claude/incident-reporter.zip"},
+          {"76", "https://example.org/rag/search"}
+        }) {
+      mvc.perform(
+              get("/challenge/challenge-" + example[0])
+                  .with(
+                      request -> {
+                        request.setScheme("https");
+                        request.setServerName("example.org");
+                        request.setServerPort(443);
+                        return request;
+                      }))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString(example[1])))
+          .andExpect(content().string(not(containsString("http://localhost:8080"))));
+    }
+  }
 
   @Test
   void cachedChallengeListKeepsSessionsSeparate() throws Exception {

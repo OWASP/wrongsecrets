@@ -1,7 +1,8 @@
 Téléchargez et décompressez le pack de compétences exporté :
 
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -sO http://localhost:8080/skills/claude/incident-reporter.zip
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
 unzip incident-reporter.zip
 ----
 
