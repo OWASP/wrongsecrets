@@ -105,6 +105,12 @@ Note that you might have to do some manual cleanups after that.
 
 You might want to set up TLS. For that, refer to the [AWS documentation](https://kubernetes-sigs.github.io/aws-load-balancer-controller/v2.8/guide/ingress/annotations/#tls).
 
+## Optional: canary access keys
+
+Want to know whether the secrets you hand out in a workshop leak? [canary-tokens](canary-tokens/README.md) is a separate,
+optional Terraform setup that creates a low-value AWS access key and alerts you (CloudTrail, CloudWatch alarm, SNS/email)
+when someone uses it.
+
 ## Running Terratest
 
 Want to see if the setup still works? You can use terratest to check if the current setup works via automated terratest tests, for this you need to make sure that you have installed terraform and Go version 1.21. Next, you will need to install the modules and set up credentials.
