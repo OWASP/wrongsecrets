@@ -10,15 +10,15 @@
     <meta property="og:site_name" content="OWASP WrongSecrets" />
     <meta property="og:title" content="OWASP WrongSecrets" />
     <meta property="og:description" content="A deliberately vulnerable app to learn how to find and fix hardcoded secrets in code." />
-    <meta property="og:url" content="https://wrongsecrets.herokuapp.com/" />
-    <meta property="og:image" content="https://wrongsecrets.herokuapp.com/img/og-image.png" />
+    <meta property="og:url" th:content="${baseUrl} + '/'" />
+    <meta property="og:image" th:content="${baseUrl} + '/img/og-image.png'" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="OWASP WrongSecrets - find hardcoded secrets in code" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OWASP WrongSecrets" />
     <meta name="twitter:description" content="A deliberately vulnerable app to learn how to find and fix hardcoded secrets in code." />
-    <meta name="twitter:image" content="https://wrongsecrets.herokuapp.com/img/og-image.png" />
+    <meta name="twitter:image" th:content="${baseUrl} + '/img/og-image.png'" />
     <link rel="stylesheet" th:href="@{/webjars/datatables/2.3.8/css/dataTables.bootstrap5.min.css}" />
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}" />

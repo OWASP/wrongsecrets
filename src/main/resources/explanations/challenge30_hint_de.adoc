@@ -1,7 +1,7 @@
 Es gibt zwei Wege, diese Herausforderung zu lösen:
 
 1. Betrachtet man den Speicher:
-- Öffne in deinem Webbrowser die Adresse "localhost:8080".
+- Öffne in deinem Webbrowser die Adresse "+++<span th:text="${baseUrl}">/</span>+++".
 - Öffne die Entwicklerkonsole durch Inspektion.
 - Navigiere zum Abschnitt Anwendungen der Entwicklerkonsole.
 - Der Wert, der dem Schlüssel „secret“ zugeordnet ist, ist deine Antwort!

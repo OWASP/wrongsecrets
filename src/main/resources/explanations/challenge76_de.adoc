@@ -12,7 +12,7 @@ Runbooks, Meeting-Notizen und API-Entwurfsdokumentation in einem Vektorstore
 indiziert, der aus der Anwendung heraus ohne jegliche Authentifizierung erreichbar
 ist:
 
-`GET /rag/search`
++++<code>GET <a th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a></code>+++
 
 Der Endpoint akzeptiert einen optionalen Query-Parameter `q` und gibt die
 indizierten Textchunks zurück, die der Store dafür als relevant bewertet. Ohne
