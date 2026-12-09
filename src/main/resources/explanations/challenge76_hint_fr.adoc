@@ -1,5 +1,5 @@
 Essayez dans cet ordre. Arrêtez-vous dès que vous voyez l'identifiant.
 
-. Que se passe-t-il si vous cherchez sans requête ? Ouvrez link:/rag/search[/rag/search].
-. Resserrez la recherche. Essayez link:/rag/search?q=credential[/rag/search?q=credential].
+. Que se passe-t-il si vous cherchez sans requête ? Ouvrez +++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++.
+. Resserrez la recherche. Essayez +++<a href="/rag/search?q=credential" th:href="${baseUrl} + '/rag/search?q=credential'" th:text="${baseUrl} + '/rag/search?q=credential'">/rag/search?q=credential</a>+++.
 . En dernier recours. Soumettez seulement la valeur entre `uses the credential ` et ` for the nightly embedding job`, sans espaces en trop. Elle est dans le fragment intitulé "Draft API note".

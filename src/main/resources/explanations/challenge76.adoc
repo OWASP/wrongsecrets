@@ -16,7 +16,7 @@ keeps the original text of each chunk. A search returns that text.
 This team indexed runbooks, meeting notes, and draft API documentation into a
 store the application exposes with no authentication:
 
-link:/rag/search[/rag/search]
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
 
 The endpoint takes an optional query parameter `q`. With no query it returns
 every indexed chunk. One chunk still contains a draft note with the credential

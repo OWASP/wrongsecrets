@@ -1,5 +1,5 @@
 Спробуйте по черзі. Зупиніться, щойно побачите облікові дані.
 
-. Що буде, якщо шукати без запиту? Відкрийте link:/rag/search[/rag/search].
-. Звузьте пошук. Спробуйте link:/rag/search?q=credential[/rag/search?q=credential].
+. Що буде, якщо шукати без запиту? Відкрийте +++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++.
+. Звузьте пошук. Спробуйте +++<a href="/rag/search?q=credential" th:href="${baseUrl} + '/rag/search?q=credential'" th:text="${baseUrl} + '/rag/search?q=credential'">/rag/search?q=credential</a>+++.
 . Останній варіант. Надішліть лише значення між `uses the credential ` і ` for the nightly embedding job`, без зайвих пробілів. Воно в фрагменті з назвою "Draft API note".

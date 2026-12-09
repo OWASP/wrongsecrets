@@ -1,5 +1,5 @@
 Probeer dit in deze volgorde. Stop zodra je het inloggegeven ziet.
 
-. Wat gebeurt er als je zoekt zonder query? Open link:/rag/search[/rag/search].
-. Maak de zoekopdracht kleiner. Probeer link:/rag/search?q=credential[/rag/search?q=credential].
+. Wat gebeurt er als je zoekt zonder query? Open +++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++.
+. Maak de zoekopdracht kleiner. Probeer +++<a href="/rag/search?q=credential" th:href="${baseUrl} + '/rag/search?q=credential'" th:text="${baseUrl} + '/rag/search?q=credential'">/rag/search?q=credential</a>+++.
 . Laatste redmiddel. Dien alleen de waarde in tussen `uses the credential ` en ` for the nightly embedding job`, zonder extra spaties. Die staat in de brok met de titel "Draft API note".

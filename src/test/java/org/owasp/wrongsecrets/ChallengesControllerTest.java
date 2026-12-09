@@ -68,7 +68,7 @@ class ChallengesControllerTest {
     assertThat(last).contains("indexed text chunks from the search");
     assertThat(last).contains("href=\"/rag/search\"");
     assertThat(last).doesNotContain("AI prompts, model configurations, or chat history.");
-    assertThat(last).contains("href=\"/rag/search?q=credential\"");
+    assertThat(last).contains("/rag/search?q=credential");
     assertThat(last).contains("What happens if you search with no query?");
     assertThat(last).contains("href=\"/challenge/challenge-75\"");
     assertThat(last).doesNotContain("href=\"/challenge/challenge-77\"");

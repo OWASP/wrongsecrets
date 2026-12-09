@@ -34,8 +34,9 @@ class ChallengeUITaskBoxTest {
     TaskBox box = new TaskBox(null, "this application", "/rag/search", "chunks");
 
     assertThat(ui(box, false).isTaskBoxVisible()).isFalse();
-    assertThat(ui(new TaskBox(false, "this application", "/rag/search", "chunks"), true)
-            .isTaskBoxVisible())
+    assertThat(
+            ui(new TaskBox(false, "this application", "/rag/search", "chunks"), true)
+                .isTaskBoxVisible())
         .isFalse();
   }
 
@@ -52,11 +53,11 @@ class ChallengeUITaskBoxTest {
 
   @Test
   void unsafeWhereLinksAreDropped() {
-    assertThat(ui(new TaskBox(true, "here", "javascript:alert(1)", "chunks"), true)
-            .getTaskWhereHref())
+    assertThat(
+            ui(new TaskBox(true, "here", "javascript:alert(1)", "chunks"), true).getTaskWhereHref())
         .isNull();
-    assertThat(ui(new TaskBox(true, "here", "http://example.com", "chunks"), true)
-            .getTaskWhereHref())
+    assertThat(
+            ui(new TaskBox(true, "here", "http://example.com", "chunks"), true).getTaskWhereHref())
         .isNull();
     assertThat(ui(new TaskBox(true, "here", "//example.com", "chunks"), true).getTaskWhereHref())
         .isNull();

@@ -17,7 +17,7 @@ bewaart de oorspronkelijke tekst van elke brok. Een zoekopdracht geeft die tekst
 Dit team indexeerde runbooks, vergadernotulen en concept-API-documentatie in een
 store die de toepassing zonder authenticatie openzet:
 
-link:/rag/search[/rag/search]
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
 
 Het endpoint neemt een optionele queryparameter `q`. Zonder query geeft het elke
 geïndexeerde brok terug. Eén brok bevat nog een conceptnotitie met het

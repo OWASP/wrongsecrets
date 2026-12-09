@@ -1,5 +1,5 @@
 Probiere diese Schritte der Reihe nach. Hör auf, sobald du das Zugangscredential siehst.
 
-. Was passiert bei einer Suche ohne Query? Öffne link:/rag/search[/rag/search].
-. Grenze sie ein. Versuche link:/rag/search?q=credential[/rag/search?q=credential].
+. Was passiert bei einer Suche ohne Query? Öffne +++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++.
+. Grenze sie ein. Versuche +++<a href="/rag/search?q=credential" th:href="${baseUrl} + '/rag/search?q=credential'" th:text="${baseUrl} + '/rag/search?q=credential'">/rag/search?q=credential</a>+++.
 . Letzter Ausweg. Reiche nur den Wert zwischen `uses the credential ` und ` for the nightly embedding job` ein, ohne zusätzliche Leerzeichen. Er steht im Chunk mit dem Titel "Draft API note".

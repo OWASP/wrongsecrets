@@ -17,7 +17,7 @@ Store behält den Originaltext jedes Chunks. Eine Suche gibt diesen Text zurück
 Dieses Team hat Runbooks, Meeting-Notizen und API-Entwurfsdokumentation in einem
 Store indiziert, den die Anwendung ohne Authentifizierung offenlegt:
 
-link:/rag/search[/rag/search]
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
 
 Der Endpoint nimmt einen optionalen Query-Parameter `q`. Ohne Query gibt er jeden
 indizierten Chunk zurück. Ein Chunk enthält noch eine Entwurfsnotiz mit dem

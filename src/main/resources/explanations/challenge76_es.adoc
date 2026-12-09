@@ -16,7 +16,7 @@ almacén conserva el texto original de cada fragmento. Una búsqueda devuelve es
 Este equipo indexó runbooks, notas de reuniones y documentación de API en borrador
 en un almacén que la aplicación expone sin autenticación:
 
-link:/rag/search[/rag/search]
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
 
 El endpoint acepta un parámetro de consulta opcional `q`. Sin consulta devuelve
 todos los fragmentos indexados. Un fragmento todavía contiene una nota en borrador

@@ -17,7 +17,7 @@ Le magasin conserve le texte original de chaque fragment. Une recherche renvoie 
 Cette équipe a indexé des runbooks, des comptes rendus et une documentation API
 brouillon dans un magasin que l'application expose sans authentification :
 
-link:/rag/search[/rag/search]
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
 
 Le point d'accès accepte un paramètre `q` optionnel. Sans requête, il renvoie
 chaque fragment indexé. Un fragment contient encore une note de brouillon avec

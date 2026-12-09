@@ -70,6 +70,36 @@ class AllControllerAdviceSessionTest {
   }
 
   @Test
+  void challenge76LinksUseRequestOriginAndContextPathInEveryLanguage() throws Exception {
+    for (String language : new String[] {"en", "de", "es", "fr", "nl", "uk"}) {
+      mvc.perform(
+              get("/app/challenge/challenge-76")
+                  .contextPath("/app")
+                  .param("lang", language)
+                  .with(
+                      request -> {
+                        request.setScheme("https");
+                        request.setServerName("example.org");
+                        request.setServerPort(8443);
+                        return request;
+                      }))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("href=\"/app/rag/search\"")))
+          .andExpect(
+              content()
+                  .string(
+                      containsString(
+                          "href=\"https://example.org:8443/app/rag/search\">"
+                              + "https://example.org:8443/app/rag/search</a>")))
+          .andExpect(
+              content()
+                  .string(
+                      containsString(
+                          "href=\"https://example.org:8443/app/rag/search?q=credential\"")));
+    }
+  }
+
+  @Test
   void cachedChallengeListKeepsSessionsSeparate() throws Exception {
     var firstSession = new MockHttpSession();
     var secondSession = new MockHttpSession();

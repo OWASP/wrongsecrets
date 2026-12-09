@@ -103,8 +103,8 @@ public class ChallengeUI {
   }
 
   /**
-   * Whether the blue task box is shown. The global {@code task_box_enabled} flag hides every box.
-   * A challenge hides its own box with {@code task-box.enabled: false}.
+   * Whether the blue task box is shown. The global {@code task_box_enabled} flag hides every box. A
+   * challenge hides its own box with {@code task-box.enabled: false}.
    *
    * @return true when the box should render
    */

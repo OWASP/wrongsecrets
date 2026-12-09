@@ -13,7 +13,7 @@
             <span th:text="#{challenge.task.find}">Find the secret hidden in</span>
             <strong>
                 <a th:if="${challenge.taskWhereHref != null}"
-                   th:href="${challenge.taskWhereHref}"
+                   th:href="@{${challenge.taskWhereHref}}"
                    th:target="${challenge.taskWhereExternal ? '_blank' : null}"
                    th:rel="${challenge.taskWhereExternal ? 'noopener noreferrer' : null}"
                    th:text="${challenge.taskWhere}">the WrongSecrets repository</a>

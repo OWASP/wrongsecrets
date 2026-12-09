@@ -1,5 +1,5 @@
 Prueba esto en orden. Para cuando veas la credencial.
 
-. ¿Qué pasa si buscas sin consulta? Abre link:/rag/search[/rag/search].
-. Acota la búsqueda. Prueba link:/rag/search?q=credential[/rag/search?q=credential].
+. ¿Qué pasa si buscas sin consulta? Abre +++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++.
+. Acota la búsqueda. Prueba +++<a href="/rag/search?q=credential" th:href="${baseUrl} + '/rag/search?q=credential'" th:text="${baseUrl} + '/rag/search?q=credential'">/rag/search?q=credential</a>+++.
 . Último recurso. Envía solo el valor entre `uses the credential ` y ` for the nightly embedding job`, sin espacios extra. Está en el fragmento titulado "Draft API note".
