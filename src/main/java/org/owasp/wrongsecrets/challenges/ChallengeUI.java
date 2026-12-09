@@ -14,6 +14,7 @@ import org.owasp.wrongsecrets.definitions.Difficulty;
 import org.owasp.wrongsecrets.definitions.Environment;
 import org.owasp.wrongsecrets.definitions.Navigator;
 import org.owasp.wrongsecrets.definitions.Sources.ChallengeSource;
+import org.owasp.wrongsecrets.definitions.TaskBox;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 
@@ -40,10 +41,14 @@ public class ChallengeUI {
 
   private record DifficultyUI(String minimal, String scale) {}
 
+  private static final String REPOSITORY_WHERE = "the WrongSecrets repository";
+  private static final String REPOSITORY_HREF = "https://github.com/OWASP/wrongsecrets";
+
   private final ChallengeDefinition challengeDefinition;
   private final ScoreCard scoreCard;
   private final RuntimeEnvironment runtimeEnvironment;
   private final List<Difficulty> difficulties;
+  private final boolean taskBoxEnabled;
 
   private ChallengeUI(
       ChallengeDefinition challengeDefinition,
@@ -53,7 +58,8 @@ public class ChallengeUI {
       List<Environment> environments,
       Navigator navigation,
       DifficultyUI difficultyUI,
-      String runtimeEnvironmentCategory) {
+      String runtimeEnvironmentCategory,
+      boolean taskBoxEnabled) {
     this.challengeDefinition = challengeDefinition;
     this.scoreCard = scoreCard;
     this.runtimeEnvironment = runtimeEnvironment;
@@ -62,6 +68,7 @@ public class ChallengeUI {
     this.navigation = navigation;
     this.difficultyUI = difficultyUI;
     this.runtimeEnvironmentCategory = runtimeEnvironmentCategory;
+    this.taskBoxEnabled = taskBoxEnabled;
   }
 
   /**
@@ -96,11 +103,71 @@ public class ChallengeUI {
   }
 
   /**
-   * Returns an optimized "Look for" hint based on the challenge technology.
+   * Whether the blue task box is shown. The global {@code task_box_enabled} flag hides every box.
+   * A challenge hides its own box with {@code task-box.enabled: false}.
    *
-   * @return string with the optimized hint.
+   * @return true when the box should render
+   */
+  public boolean isTaskBoxVisible() {
+    if (!taskBoxEnabled) {
+      return false;
+    }
+    TaskBox box = challengeDefinition.taskBox();
+    return box == null || box.enabled() == null || box.enabled();
+  }
+
+  /**
+   * Place named in the task box. Configured per challenge, otherwise the repository.
+   *
+   * @return where to look
+   */
+  public String getTaskWhere() {
+    TaskBox box = challengeDefinition.taskBox();
+    if (box != null && box.hasWhere()) {
+      return box.where();
+    }
+    return REPOSITORY_WHERE;
+  }
+
+  /**
+   * Link for {@link #getTaskWhere()}. Only https URLs and site paths from configuration are
+   * returned. The repository fallback is https.
+   *
+   * @return href, or null when the place should not be a link
+   */
+  public String getTaskWhereHref() {
+    TaskBox box = challengeDefinition.taskBox();
+    if (box == null) {
+      return REPOSITORY_HREF;
+    }
+    return box.safeWhereHref();
+  }
+
+  /**
+   * True when {@link #getTaskWhereHref()} leaves the application.
+   *
+   * @return true for https links
+   */
+  public boolean isTaskWhereExternal() {
+    String href = getTaskWhereHref();
+    return href != null && href.startsWith("https://");
+  }
+
+  /**
+   * What the task box tells the player to look for. A configured challenge replaces the category
+   * guess.
+   *
+   * @return look-for text
    */
   public String getLookForHint() {
+    TaskBox box = challengeDefinition.taskBox();
+    if (box != null && box.hasLookFor()) {
+      return box.lookFor();
+    }
+    return categoryLookFor();
+  }
+
+  private String categoryLookFor() {
     return switch (getTech()) {
       case "Intro" -> "Configuration files, source code, or documentation.";
       case "Git" -> "Commit history, branches, or git configuration.";
@@ -313,7 +380,8 @@ public class ChallengeUI {
       RuntimeEnvironment environment,
       List<Difficulty> difficulties,
       List<Environment> environments,
-      Navigator navigation) {
+      Navigator navigation,
+      boolean taskBoxEnabled) {
     int difficulty = definition.difficulty(difficulties);
     var difficultyUI =
         DIFFICULTY_UI_CACHE.computeIfAbsent(
@@ -334,6 +402,7 @@ public class ChallengeUI {
         environments,
         navigation,
         difficultyUI,
-        runtimeEnvironmentCategory);
+        runtimeEnvironmentCategory,
+        taskBoxEnabled);
   }
 }

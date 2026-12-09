@@ -1,4 +1,4 @@
-=== Défi 75 : Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
+=== Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
 
 Maven conserve les identifiants du dépôt dans un fichier `settings.xml`. La section `<servers>` de
 ce fichier associe un identifiant de serveur au nom d'utilisateur et au mot de passe utilisés par Maven lorsqu'il

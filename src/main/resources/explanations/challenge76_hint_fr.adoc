@@ -1,16 +1,5 @@
-Vous pouvez résoudre ce challenge en suivant les étapes suivantes :
+Essayez dans cet ordre. Arrêtez-vous dès que vous voyez l'identifiant.
 
-1. Ouvrez le point d'accès de recherche non authentifié du magasin vectoriel en mémoire :
-- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
-- Il renvoie les quatre fragments de texte indexés au format JSON.
-
-2. Lisez les fragments et cherchez celui qui mentionne un identifiant :
-- Le fragment contenant la « Draft API note » contient l'identifiant du travail
-  d'embedding nocturne.
-
-3. Soumettez cet identifiant comme réponse (tout ce qui suit
-  « uses the credential »).
-
-Vous pouvez aussi affiner la recherche, par exemple avec `q=credential`, mais le
-secret n'est exposé que parce que le fragment a été indexé avant que la note de
-brouillon ne soit nettoyée.
+. Que se passe-t-il si vous cherchez sans requête ? Ouvrez link:/rag/search[/rag/search].
+. Resserrez la recherche. Essayez link:/rag/search?q=credential[/rag/search?q=credential].
+. En dernier recours. Soumettez seulement la valeur entre `uses the credential ` et ` for the nightly embedding job`, sans espaces en trop. Elle est dans le fragment intitulé "Draft API note".

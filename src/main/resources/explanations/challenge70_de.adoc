@@ -1,4 +1,4 @@
-=== Herausforderung 70: Finde das Geheimnis im Claude-Skill-Bundle
+=== Finde das Geheimnis im Claude-Skill-Bundle
 
 Claude-Skills werden als exportierte `.skill`-Bundles verteilt: ein ZIP-Archiv mit einem Ordner, der eine `SKILL.md`-Datei enthält. Diese Datei beschreibt, wann der Skill verwendet werden soll, und enthält außerdem alle benötigten Skripte und Referenzmaterialien. Das gesamte Bundle wird auf dem Rechner entpackt, auf dem es installiert wird.
 

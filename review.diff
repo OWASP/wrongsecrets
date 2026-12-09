@@ -1,0 +1,2583 @@
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index b5262ef9..2bbbf585 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -477,32 +477,30 @@ Things to be noted:
+ - Everything must be in separate **AsciiDoc files**.
+ - Follow this fashion in naming the file: `challenge<number>.adoc`, `challenge<number>_hint.adoc`, and `challenge<number>_reason.adoc`.
+ 
+-Here is a Explanation for reference:
++The challenge page already prints `Challenge N` as its heading. The AsciiDoc title should name the lesson, and the first paragraph should be the story. See `challenge76.adoc`, `challenge76_hint.adoc`, and `challenge76_reason.adoc` for a worked example.
+ 
+-```adoc
+-    === Hello world challenge
+-
+-    Welcome to OWASP WrongSecrets Beginner guide Challenge
++Explanation (`challenge<number>.adoc`):
+ 
+-    Basically this challenge is there only to demonstrate how to add a challenge in our project and to give you a basic idea on how does things work.
++- Title the lesson. `=== The secret in the vector store`, not `=== Challenge 28: Find the secret`.
++- Open with who did what, and what went wrong with it. Put any "this endpoint is fictional" note directly under that opening.
++- Link the first thing the player should try, on this app: `link:/rag/search[/rag/search]`.
+ 
+-```
++Hint (`challenge<number>_hint.adoc`):
+ 
+-refer this block for reasons:
++- Ladder the hints. The first is a question (`What happens if you search with no query?`). The second names a query or a place. Only the last hint may quote the text around the answer.
++- Do not put the answer in the first hint.
+ 
+-```adoc
+-    ==== What’s the purpose of this specific challenge?
+-    With this challenge, we basically aim to help new contributors to better understand the code and encourage them to add new challenges for our end-user.
+-```
++Reason (`challenge<number>_reason.adoc`):
+ 
+-Use this block as reference for hints:
++- Keep the failure mode and what to do instead.
++- Add one line that ties the leak to daily work, such as how the value shows up in a chatbot answer.
+ 
+ ```adoc
+-    Your secret is `Hello World`
++=== The secret in the vector store
+ 
+-    Copy this and paste it in the box provided and press "Submit" and you are good to go.
++A team indexed their runbooks. A credential was still in one of the documents.
+ 
+-    This challenge is only meant for helping new contributors to add new challenges. Please, have fun with trying more difficult challenges;-).
++The search for this challenge is link:/rag/search[/rag/search].
+ ```
+ 
+ 
+@@ -526,6 +524,12 @@ Open `src/main/resources/wrong-secrets-configuration.yaml` and add the following
+       category: *secrets
+       ctf:
+         enabled: true
++      # Optional. Omit the block to use the category fallback. Set enabled: false to hide the box.
++      # task_box_enabled=false in application.properties hides the box on every challenge.
++      task-box:
++        where: "the application source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a password hardcoded next to the feature it unlocks"
+ ```
+ 
+ ### Step 6: Submitting your PR.
+diff --git a/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java b/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java
+index 9991e678..f628ef38 100644
+--- a/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java
++++ b/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java
+@@ -19,6 +19,7 @@ public class AllControllerAdvice {
+   private final ScoreCard scoreCard;
+   private final ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration;
+   private final RuntimeEnvironment runtimeEnvironment;
++  private final boolean taskBoxEnabled;
+ 
+   private List<ChallengeUI> cachedChallenges;
+ 
+@@ -27,12 +28,14 @@ public class AllControllerAdvice {
+       @Value("${APP_VERSION}") String version,
+       ScoreCard scoreCard,
+       ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration,
+-      RuntimeEnvironment runtimeEnvironment) {
++      RuntimeEnvironment runtimeEnvironment,
++      @Value("${task_box_enabled:true}") boolean taskBoxEnabled) {
+     this.challenges = challenges;
+     this.version = version;
+     this.scoreCard = scoreCard;
+     this.challengeDefinitionsConfiguration = challengeDefinitionsConfiguration;
+     this.runtimeEnvironment = runtimeEnvironment;
++    this.taskBoxEnabled = taskBoxEnabled;
+   }
+ 
+   @PostConstruct
+@@ -47,7 +50,8 @@ public class AllControllerAdvice {
+                         runtimeEnvironment,
+                         challenges.difficulties(),
+                         challenges.getDefinitions().environments(),
+-                        challenges.navigation(def)))
++                        challenges.navigation(def),
++                        taskBoxEnabled))
+             .collect(Collectors.toList());
+   }
+ 
+diff --git a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java b/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java
+index 61343b4a..0dc46614 100644
+--- a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java
++++ b/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java
+@@ -14,6 +14,7 @@ import org.owasp.wrongsecrets.definitions.Difficulty;
+ import org.owasp.wrongsecrets.definitions.Environment;
+ import org.owasp.wrongsecrets.definitions.Navigator;
+ import org.owasp.wrongsecrets.definitions.Sources.ChallengeSource;
++import org.owasp.wrongsecrets.definitions.TaskBox;
+ import org.springframework.context.i18n.LocaleContextHolder;
+ import org.springframework.core.io.ClassPathResource;
+ 
+@@ -40,10 +41,14 @@ public class ChallengeUI {
+ 
+   private record DifficultyUI(String minimal, String scale) {}
+ 
++  private static final String REPOSITORY_WHERE = "the WrongSecrets repository";
++  private static final String REPOSITORY_HREF = "https://github.com/OWASP/wrongsecrets";
++
+   private final ChallengeDefinition challengeDefinition;
+   private final ScoreCard scoreCard;
+   private final RuntimeEnvironment runtimeEnvironment;
+   private final List<Difficulty> difficulties;
++  private final boolean taskBoxEnabled;
+ 
+   private ChallengeUI(
+       ChallengeDefinition challengeDefinition,
+@@ -53,7 +58,8 @@ public class ChallengeUI {
+       List<Environment> environments,
+       Navigator navigation,
+       DifficultyUI difficultyUI,
+-      String runtimeEnvironmentCategory) {
++      String runtimeEnvironmentCategory,
++      boolean taskBoxEnabled) {
+     this.challengeDefinition = challengeDefinition;
+     this.scoreCard = scoreCard;
+     this.runtimeEnvironment = runtimeEnvironment;
+@@ -62,6 +68,7 @@ public class ChallengeUI {
+     this.navigation = navigation;
+     this.difficultyUI = difficultyUI;
+     this.runtimeEnvironmentCategory = runtimeEnvironmentCategory;
++    this.taskBoxEnabled = taskBoxEnabled;
+   }
+ 
+   /**
+@@ -96,11 +103,71 @@ public class ChallengeUI {
+   }
+ 
+   /**
+-   * Returns an optimized "Look for" hint based on the challenge technology.
++   * Whether the blue task box is shown. The global {@code task_box_enabled} flag hides every box.
++   * A challenge hides its own box with {@code task-box.enabled: false}.
++   *
++   * @return true when the box should render
++   */
++  public boolean isTaskBoxVisible() {
++    if (!taskBoxEnabled) {
++      return false;
++    }
++    TaskBox box = challengeDefinition.taskBox();
++    return box == null || box.enabled() == null || box.enabled();
++  }
++
++  /**
++   * Place named in the task box. Configured per challenge, otherwise the repository.
++   *
++   * @return where to look
++   */
++  public String getTaskWhere() {
++    TaskBox box = challengeDefinition.taskBox();
++    if (box != null && box.hasWhere()) {
++      return box.where();
++    }
++    return REPOSITORY_WHERE;
++  }
++
++  /**
++   * Link for {@link #getTaskWhere()}. Only https URLs and site paths from configuration are
++   * returned. The repository fallback is https.
++   *
++   * @return href, or null when the place should not be a link
++   */
++  public String getTaskWhereHref() {
++    TaskBox box = challengeDefinition.taskBox();
++    if (box == null) {
++      return REPOSITORY_HREF;
++    }
++    return box.safeWhereHref();
++  }
++
++  /**
++   * True when {@link #getTaskWhereHref()} leaves the application.
++   *
++   * @return true for https links
++   */
++  public boolean isTaskWhereExternal() {
++    String href = getTaskWhereHref();
++    return href != null && href.startsWith("https://");
++  }
++
++  /**
++   * What the task box tells the player to look for. A configured challenge replaces the category
++   * guess.
+    *
+-   * @return string with the optimized hint.
++   * @return look-for text
+    */
+   public String getLookForHint() {
++    TaskBox box = challengeDefinition.taskBox();
++    if (box != null && box.hasLookFor()) {
++      return box.lookFor();
++    }
++    return categoryLookFor();
++  }
++
++  private String categoryLookFor() {
+     return switch (getTech()) {
+       case "Intro" -> "Configuration files, source code, or documentation.";
+       case "Git" -> "Commit history, branches, or git configuration.";
+@@ -313,7 +380,8 @@ public class ChallengeUI {
+       RuntimeEnvironment environment,
+       List<Difficulty> difficulties,
+       List<Environment> environments,
+-      Navigator navigation) {
++      Navigator navigation,
++      boolean taskBoxEnabled) {
+     int difficulty = definition.difficulty(difficulties);
+     var difficultyUI =
+         DIFFICULTY_UI_CACHE.computeIfAbsent(
+@@ -334,6 +402,7 @@ public class ChallengeUI {
+         environments,
+         navigation,
+         difficultyUI,
+-        runtimeEnvironmentCategory);
++        runtimeEnvironmentCategory,
++        taskBoxEnabled);
+   }
+ }
+diff --git a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengesController.java b/src/main/java/org/owasp/wrongsecrets/challenges/ChallengesController.java
+index 2889989d..48e2de26 100644
+--- a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengesController.java
++++ b/src/main/java/org/owasp/wrongsecrets/challenges/ChallengesController.java
+@@ -50,6 +50,9 @@ public class ChallengesController {
+   @Value("${hints_enabled}")
+   private boolean hintsEnabled;
+ 
++  @Value("${task_box_enabled:true}")
++  private boolean taskBoxEnabled;
++
+   @Value("${reason_enabled}")
+   private boolean reasonEnabled;
+ 
+@@ -119,7 +122,8 @@ public class ChallengesController {
+             runtimeEnvironment,
+             challenges.difficulties(),
+             challenges.getDefinitions().environments(),
+-            challenges.navigation(challengeDefinition)));
++            challenges.navigation(challengeDefinition),
++            taskBoxEnabled));
+   }
+ 
+   /**
+diff --git a/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java b/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java
+index bf34e6a6..252f89c5 100644
+--- a/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java
++++ b/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java
+@@ -27,6 +27,10 @@ import org.owasp.wrongsecrets.definitions.Sources.ChallengeSource;
+  *       category: *intro
+  *       ctf:
+  *         enabled: true
++ *       task-box:
++ *         where: "this application"
++ *         where-href: "/rag/search"
++ *         look-for: "indexed text chunks from the search"
+  * </pre>
+  *
+  * <p>During runtime a {@link ChallengeDefinition} is linked to a {@link Challenge} instance. Be
+@@ -42,7 +46,8 @@ public record ChallengeDefinition(
+     ChallengeCategory category,
+     Ctf ctf,
+     Sources environmentToSource,
+-    Sources.TextWithFileLocation missingEnvironment) {
++    Sources.TextWithFileLocation missingEnvironment,
++    TaskBox taskBox) {
+ 
+   @SuppressFBWarnings(value = "IP_PARAMETER_IS_DEAD_BUT_OVERWRITTEN")
+   public ChallengeDefinition {
+diff --git a/src/main/resources/application.properties b/src/main/resources/application.properties
+index ce36e243..a20c60f7 100644
+--- a/src/main/resources/application.properties
++++ b/src/main/resources/application.properties
+@@ -53,6 +53,8 @@ logging.level.root=INFO
+ server.servlet.session.tracking-modes=COOKIE
+ asciidoctor.enabled=false
+ hints_enabled=true
++# Blue "Your Task" box on challenge pages. A challenge can hide its own box with task-box.enabled: false.
++task_box_enabled=true
+ ctf_enabled=false
+ spoiling_enabled=true
+ ctf_key=TRwzkRJnHOTckssAeyJbysWgP!Qc2T
+diff --git a/src/main/resources/explanations/challenge56.adoc b/src/main/resources/explanations/challenge56.adoc
+index 6651b079..47c2ac53 100644
+--- a/src/main/resources/explanations/challenge56.adoc
++++ b/src/main/resources/explanations/challenge56.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 56: Find the Secret in the Project Specification
++=== Find the Secret in the Project Specification
+ 
+ We wanted to see if AI could make a challenge for us. Like any WrongSecrets challenge, it needs to have a "secret" which is exposed somewhere. AI had to create this challenge using an example of an Agentic plan with secrets.
+ 
+diff --git a/src/main/resources/explanations/challenge56_de.adoc b/src/main/resources/explanations/challenge56_de.adoc
+index f7117fa0..cc21ebf2 100644
+--- a/src/main/resources/explanations/challenge56_de.adoc
++++ b/src/main/resources/explanations/challenge56_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 56: Finde das Geheimnis in der Projektspezifikation
++=== Finde das Geheimnis in der Projektspezifikation
+ 
+ Wir wollten herausfinden, ob KI eine Herausforderung für uns entwickeln kann. Wie jede WrongSecrets-Herausforderung benötigt auch diese ein „Geheimnis“, das irgendwo offengelegt wird. Die KI musste diese Herausforderung anhand eines Beispiels eines Agentic-Plans mit Geheimnissen erstellen.
+ 
+diff --git a/src/main/resources/explanations/challenge56_es.adoc b/src/main/resources/explanations/challenge56_es.adoc
+index ce35c867..c2efd3c2 100644
+--- a/src/main/resources/explanations/challenge56_es.adoc
++++ b/src/main/resources/explanations/challenge56_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 56: Encuentra el secreto en la especificación del proyecto
++=== Encuentra el secreto en la especificación del proyecto
+ 
+ Queríamos comprobar si la IA podía plantearnos un desafío. Como en cualquier desafío de WrongSecrets, debía contener un "secreto" que se revelara en algún lugar. La IA tuvo que crear este desafío utilizando como ejemplo un plan de Agentic con secretos.
+ 
+diff --git a/src/main/resources/explanations/challenge56_fr.adoc b/src/main/resources/explanations/challenge56_fr.adoc
+index f7ad540e..0eaf38e5 100644
+--- a/src/main/resources/explanations/challenge56_fr.adoc
++++ b/src/main/resources/explanations/challenge56_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 56 : Trouvez le secret dans le cahier des charges du projet
++=== Trouvez le secret dans le cahier des charges du projet
+ 
+ Nous voulions voir si l'IA pouvait nous proposer un défi. Comme tout défi WrongSecrets, il devait comporter un « secret » divulgué quelque part. L'IA devait créer ce défi à partir d'un exemple de plan Agentic contenant des secrets.
+ 
+diff --git a/src/main/resources/explanations/challenge56_nl.adoc b/src/main/resources/explanations/challenge56_nl.adoc
+index 78cf672b..0e767791 100644
+--- a/src/main/resources/explanations/challenge56_nl.adoc
++++ b/src/main/resources/explanations/challenge56_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 56: vind het geheim in de projectspecificatie
++=== Vind het geheim in de projectspecificatie
+ 
+ We wilden zien of AI een uitdaging voor ons kon maken. Zoals elke WrongSecrets-uitdaging moet er een "secret" in zitten die ergens wordt blootgesteld. AI moest deze uitdaging maken met een voorbeeld van een agentic plan met secrets.
+ 
+diff --git a/src/main/resources/explanations/challenge56_uk.adoc b/src/main/resources/explanations/challenge56_uk.adoc
+index 7c2014e1..9ff5ac28 100644
+--- a/src/main/resources/explanations/challenge56_uk.adoc
++++ b/src/main/resources/explanations/challenge56_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 56: Знайдіть секрет у специфікації проекту
++=== Знайдіть секрет у специфікації проекту
+ 
+ Ми хотіли побачити, чи зможе ШІ створити для нас завдання. Як і будь-яке завдання WrongSecrets, воно потребує «секрету», який десь розкритий. ШІ мав створити це завдання на прикладі плану Агента з секретами.
+ 
+diff --git a/src/main/resources/explanations/challenge69.adoc b/src/main/resources/explanations/challenge69.adoc
+index ac5ae9d5..f05b1cad 100644
+--- a/src/main/resources/explanations/challenge69.adoc
++++ b/src/main/resources/explanations/challenge69.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 69: Find the Secret in the Cursor Skill
++=== Find the Secret in the Cursor Skill
+ 
+ Agent skills are becoming a popular way to share automation with a team: you drop a folder with a `SKILL.md` in it, the agent picks it up, and everybody gets the same workflow. Unfortunately that also makes them a very convenient place to "temporarily" park a shared credential.
+ 
+diff --git a/src/main/resources/explanations/challenge69_de.adoc b/src/main/resources/explanations/challenge69_de.adoc
+index f7490b43..cb774a32 100644
+--- a/src/main/resources/explanations/challenge69_de.adoc
++++ b/src/main/resources/explanations/challenge69_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 69: Finde das Geheimnis im Cursor-Skill
++=== Finde das Geheimnis im Cursor-Skill
+ 
+ Agent-Skills werden immer beliebter, um Automatisierungen im Team zu teilen: Man legt einen Ordner mit einer `SKILL.md`-Datei ab, der Agent greift darauf zu, und alle haben Zugriff auf denselben Workflow. Leider macht das die Skills auch zu einem sehr praktischen Ort, um gemeinsam genutzte Anmeldeinformationen „vorübergehend“ zu speichern.
+ 
+diff --git a/src/main/resources/explanations/challenge69_es.adoc b/src/main/resources/explanations/challenge69_es.adoc
+index bf256845..266688ba 100644
+--- a/src/main/resources/explanations/challenge69_es.adoc
++++ b/src/main/resources/explanations/challenge69_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 69: Encuentra el secreto en la habilidad del cursor
++=== Encuentra el secreto en la habilidad del cursor
+ 
+ Las habilidades de agente se están convirtiendo en una forma popular de compartir la automatización con un equipo: se crea una carpeta con un archivo `SKILL.md`, el agente lo abre y todos acceden al mismo flujo de trabajo. Desafortunadamente, esto también las convierte en un lugar muy conveniente para almacenar temporalmente una credencial compartida.
+ 
+diff --git a/src/main/resources/explanations/challenge69_fr.adoc b/src/main/resources/explanations/challenge69_fr.adoc
+index 8a01190f..2ee9c3cd 100644
+--- a/src/main/resources/explanations/challenge69_fr.adoc
++++ b/src/main/resources/explanations/challenge69_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 69 : Trouvez le secret de la compétence du curseur
++=== Trouvez le secret de la compétence du curseur
+ 
+ Les compétences d'agent sont de plus en plus utilisées pour partager l'automatisation au sein d'une équipe : il suffit de déposer un dossier contenant un fichier `SKILL.md`, l'agent le récupère et tous les membres de l'équipe suivent le même flux de travail. Malheureusement, cela en fait aussi un moyen très pratique de stocker « temporairement » un identifiant partagé.
+ 
+diff --git a/src/main/resources/explanations/challenge69_nl.adoc b/src/main/resources/explanations/challenge69_nl.adoc
+index c67f69ce..329bc79f 100644
+--- a/src/main/resources/explanations/challenge69_nl.adoc
++++ b/src/main/resources/explanations/challenge69_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 69: Vind het geheim in de Cursor-skill
++=== Vind het geheim in de Cursor-skill
+ 
+ Agent-skills worden een populaire manier om automatisering met een team te delen: je zet een map neer met daarin een `SKILL.md`, de agent pakt hem op en iedereen heeft dezelfde workflow. Helaas maakt dat van een skill ook een heel handige plek om een gedeelde referentie "tijdelijk" te parkeren.
+ 
+diff --git a/src/main/resources/explanations/challenge69_uk.adoc b/src/main/resources/explanations/challenge69_uk.adoc
+index c13b91ba..152be0b1 100644
+--- a/src/main/resources/explanations/challenge69_uk.adoc
++++ b/src/main/resources/explanations/challenge69_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 69: Знайдіть секрет у навичці курсора
++=== Знайдіть секрет у навичці курсора
+ 
+ Навички агентів стають популярним способом спільного використання автоматизації в команді: ви розміщуєте папку з файлом `SKILL.md`, агент її забирає, і всі отримують однаковий робочий процес. На жаль, це також робить їх дуже зручним місцем для «тимчасового» зберігання спільних облікових даних.
+ 
+diff --git a/src/main/resources/explanations/challenge70.adoc b/src/main/resources/explanations/challenge70.adoc
+index 3d9d4a11..e18dfc95 100644
+--- a/src/main/resources/explanations/challenge70.adoc
++++ b/src/main/resources/explanations/challenge70.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 70: Find the Secret in the Claude Skill Bundle
++=== Find the Secret in the Claude Skill Bundle
+ 
+ Claude skills are distributed as exported `.skill` bundles: a zip archive containing a folder with a `SKILL.md` that describes when to use the skill, plus any scripts and reference material the skill needs. The whole bundle is unpacked on the machine that installs it.
+ 
+diff --git a/src/main/resources/explanations/challenge70_de.adoc b/src/main/resources/explanations/challenge70_de.adoc
+index 2df3e669..d5348a76 100644
+--- a/src/main/resources/explanations/challenge70_de.adoc
++++ b/src/main/resources/explanations/challenge70_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 70: Finde das Geheimnis im Claude-Skill-Bundle
++=== Finde das Geheimnis im Claude-Skill-Bundle
+ 
+ Claude-Skills werden als exportierte `.skill`-Bundles verteilt: ein ZIP-Archiv mit einem Ordner, der eine `SKILL.md`-Datei enthält. Diese Datei beschreibt, wann der Skill verwendet werden soll, und enthält außerdem alle benötigten Skripte und Referenzmaterialien. Das gesamte Bundle wird auf dem Rechner entpackt, auf dem es installiert wird.
+ 
+diff --git a/src/main/resources/explanations/challenge70_es.adoc b/src/main/resources/explanations/challenge70_es.adoc
+index 308f3a77..9860ce0b 100644
+--- a/src/main/resources/explanations/challenge70_es.adoc
++++ b/src/main/resources/explanations/challenge70_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 70: Encuentra el secreto en el paquete de habilidades de Claude
++=== Encuentra el secreto en el paquete de habilidades de Claude
+ 
+ Las habilidades de Claude se distribuyen como paquetes exportados `.skill`: un archivo zip que contiene una carpeta con un archivo `SKILL.md` que describe cuándo usar la habilidad, además de los scripts y el material de referencia necesarios. El paquete completo se descomprime en la máquina donde se instala.
+ 
+diff --git a/src/main/resources/explanations/challenge70_fr.adoc b/src/main/resources/explanations/challenge70_fr.adoc
+index ba747739..b49774e7 100644
+--- a/src/main/resources/explanations/challenge70_fr.adoc
++++ b/src/main/resources/explanations/challenge70_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 70 : Trouvez le secret du pack de compétences Claude
++=== Trouvez le secret du pack de compétences Claude
+ 
+ Les compétences Claude sont distribuées sous forme de fichiers `.skill` exportés : une archive ZIP contenant un dossier avec un fichier `SKILL.md` décrivant quand utiliser la compétence, ainsi que tous les scripts et documents de référence nécessaires. L'ensemble du fichier est décompressé sur la machine où il est installé.
+ 
+diff --git a/src/main/resources/explanations/challenge70_nl.adoc b/src/main/resources/explanations/challenge70_nl.adoc
+index 334c7461..84497058 100644
+--- a/src/main/resources/explanations/challenge70_nl.adoc
++++ b/src/main/resources/explanations/challenge70_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 70: Vind het geheim in de Claude-skillbundle
++=== Vind het geheim in de Claude-skillbundle
+ 
+ Claude-skills worden gedistribueerd als geëxporteerde `.skill`-bundles: een zip-archief met daarin een map met een `SKILL.md` die beschrijft wanneer de skill moet worden gebruikt, plus de scripts en referentiemateriaal die de skill nodig heeft. De hele bundle wordt uitgepakt op de machine die hem installeert.
+ 
+diff --git a/src/main/resources/explanations/challenge70_uk.adoc b/src/main/resources/explanations/challenge70_uk.adoc
+index 7363c3d3..2e83b03e 100644
+--- a/src/main/resources/explanations/challenge70_uk.adoc
++++ b/src/main/resources/explanations/challenge70_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 70: Знайдіть секрет у наборі навичок Клода
++=== Знайдіть секрет у наборі навичок Клода
+ 
+ Навички Claude розповсюджуються як експортовані пакети `.skill`: zip-архів, що містить папку з файлом `SKILL.md`, який описує, коли використовувати навичку, а також будь-які скрипти та довідкові матеріали, необхідні для цієї навички. Весь пакет розпаковується на комп'ютері, на якому його встановлено.
+ 
+diff --git a/src/main/resources/explanations/challenge72.adoc b/src/main/resources/explanations/challenge72.adoc
+index ecaff2ec..18c6801b 100644
+--- a/src/main/resources/explanations/challenge72.adoc
++++ b/src/main/resources/explanations/challenge72.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 72: Find the Secret in the AI Coding-Agent Transcript
++=== Find the Secret in the AI Coding-Agent Transcript
+ 
+ AI coding agents like Codex, Claude Code, and Cursor read files, run commands, and produce detailed session transcripts. When a developer asks an agent to debug a deployment issue, the agent may read configuration files containing secrets and echo those values into its session output.
+ 
+diff --git a/src/main/resources/explanations/challenge72_de.adoc b/src/main/resources/explanations/challenge72_de.adoc
+index c872e015..589ae583 100644
+--- a/src/main/resources/explanations/challenge72_de.adoc
++++ b/src/main/resources/explanations/challenge72_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 72: Finde das Geheimnis im KI-Codierungsagenten-Transkript
++=== Finde das Geheimnis im KI-Codierungsagenten-Transkript
+ 
+ KI-Programmieragenten wie Codex, Claude Code und Cursor lesen Dateien, führen Befehle aus und erstellen detaillierte Sitzungsprotokolle. Wenn ein Entwickler einen Agenten mit der Fehlersuche bei einem Bereitstellungsproblem beauftragt, kann der Agent Konfigurationsdateien mit geheimen Informationen lesen und diese Werte in seine Sitzungsausgabe einfügen.
+ 
+diff --git a/src/main/resources/explanations/challenge72_es.adoc b/src/main/resources/explanations/challenge72_es.adoc
+index 5f969fd7..82397035 100644
+--- a/src/main/resources/explanations/challenge72_es.adoc
++++ b/src/main/resources/explanations/challenge72_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 72: Encuentra el secreto en la transcripción del agente de codificación de IA
++=== Encuentra el secreto en la transcripción del agente de codificación de IA
+ 
+ Los agentes de codificación de IA, como Codex, Claude Code y Cursor, leen archivos, ejecutan comandos y generan transcripciones detalladas de las sesiones. Cuando un desarrollador solicita a un agente que depure un problema de implementación, este puede leer archivos de configuración que contienen información confidencial y mostrar esos valores en la salida de la sesión.
+ 
+diff --git a/src/main/resources/explanations/challenge72_fr.adoc b/src/main/resources/explanations/challenge72_fr.adoc
+index d7ce7536..65588c1a 100644
+--- a/src/main/resources/explanations/challenge72_fr.adoc
++++ b/src/main/resources/explanations/challenge72_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 72 : Trouvez le secret dans la transcription de l’agent de codage IA
++=== Trouvez le secret dans la transcription de l’agent de codage IA
+ 
+ Les agents de programmation IA tels que Codex, Claude Code et Cursor lisent des fichiers, exécutent des commandes et produisent des transcriptions de session détaillées. Lorsqu'un développeur demande à un agent de déboguer un problème de déploiement, celui-ci peut lire des fichiers de configuration contenant des informations confidentielles et afficher ces valeurs dans sa sortie de session.
+ 
+diff --git a/src/main/resources/explanations/challenge72_nl.adoc b/src/main/resources/explanations/challenge72_nl.adoc
+index 03966e85..f5335df5 100644
+--- a/src/main/resources/explanations/challenge72_nl.adoc
++++ b/src/main/resources/explanations/challenge72_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 72: Vind het geheim in het transcript van de AI-codeagent
++=== Vind het geheim in het transcript van de AI-codeagent
+ 
+ AI-codeagents zoals Codex, Claude Code en Cursor lezen bestanden, voeren commando's uit en maken gedetailleerde sessietranscripts. Wanneer een developer een agent vraagt om een probleem met een deployment te debuggen, kan de agent configuratiebestanden met geheimen lezen en die waarden in zijn sessie-uitvoer terugkaatsen.
+ 
+diff --git a/src/main/resources/explanations/challenge72_uk.adoc b/src/main/resources/explanations/challenge72_uk.adoc
+index 5388150e..4f28a131 100644
+--- a/src/main/resources/explanations/challenge72_uk.adoc
++++ b/src/main/resources/explanations/challenge72_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 72: Знайдіть секрет у стенограмі кодуючого агента штучного інтелекту
++=== Знайдіть секрет у стенограмі кодуючого агента штучного інтелекту
+ 
+ Агенти штучного інтелекту, такі як Codex, Claude Code та Cursor, читають файли, виконують команди та створюють детальні стенограми сеансів. Коли розробник просить агента налагодити проблему розгортання, агент може зчитувати файли конфігурації, що містять секрети, та відображати ці значення у виводі сеансу.
+ 
+diff --git a/src/main/resources/explanations/challenge73.adoc b/src/main/resources/explanations/challenge73.adoc
+index a3422f6b..72f16cd6 100644
+--- a/src/main/resources/explanations/challenge73.adoc
++++ b/src/main/resources/explanations/challenge73.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 73: Find the Secret in the Agent Instruction Files
++=== Find the Secret in the Agent Instruction Files
+ 
+ AI coding agents load instruction and context files from the repository on every
+ session: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` and
+diff --git a/src/main/resources/explanations/challenge73_de.adoc b/src/main/resources/explanations/challenge73_de.adoc
+index 5b32dbce..7aa34f88 100644
+--- a/src/main/resources/explanations/challenge73_de.adoc
++++ b/src/main/resources/explanations/challenge73_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 73: Finde das Geheimnis in den Agenten-Anweisungsdateien
++=== Finde das Geheimnis in den Agenten-Anweisungsdateien
+ 
+ KI-Codierungsagenten laden in jeder Sitzung Anweisungs- und Kontextdateien aus dem
+ Repository: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` und
+diff --git a/src/main/resources/explanations/challenge73_es.adoc b/src/main/resources/explanations/challenge73_es.adoc
+index e517a4a0..85b4e2f5 100644
+--- a/src/main/resources/explanations/challenge73_es.adoc
++++ b/src/main/resources/explanations/challenge73_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 73: Encuentra el secreto en los archivos de instrucciones del agente
++=== Encuentra el secreto en los archivos de instrucciones del agente
+ 
+ Los agentes de codificación de IA cargan archivos de instrucciones y contexto del repositorio en cada
+ sesión: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` y
+diff --git a/src/main/resources/explanations/challenge73_fr.adoc b/src/main/resources/explanations/challenge73_fr.adoc
+index 1286c91a..f1df35a0 100644
+--- a/src/main/resources/explanations/challenge73_fr.adoc
++++ b/src/main/resources/explanations/challenge73_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 73 : Trouvez le secret dans les fichiers d’instructions des agents
++=== Trouvez le secret dans les fichiers d’instructions des agents
+ 
+ Les agents de codage IA chargent les fichiers d'instructions et de contexte depuis le référentiel à chaque
+ session : `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` et
+diff --git a/src/main/resources/explanations/challenge73_nl.adoc b/src/main/resources/explanations/challenge73_nl.adoc
+index 31f846d4..d28bdf00 100644
+--- a/src/main/resources/explanations/challenge73_nl.adoc
++++ b/src/main/resources/explanations/challenge73_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 73: Vind het geheim in de agent-instructiebestanden
++=== Vind het geheim in de agent-instructiebestanden
+ 
+ AI-codeagents laden instructie- en contextbestanden uit de repository bij elke
+ sessie: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` en
+diff --git a/src/main/resources/explanations/challenge73_uk.adoc b/src/main/resources/explanations/challenge73_uk.adoc
+index 3ac3d6ac..17d14971 100644
+--- a/src/main/resources/explanations/challenge73_uk.adoc
++++ b/src/main/resources/explanations/challenge73_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 73: Знайдіть секрет у файлах інструкцій агента
++=== Знайдіть секрет у файлах інструкцій агента
+ 
+ Агенти кодування ШІ завантажують файли інструкцій та контексту з репозиторію в кожному
+ сеансі: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` та
+diff --git a/src/main/resources/explanations/challenge74.adoc b/src/main/resources/explanations/challenge74.adoc
+index a0440375..eff1a5e1 100644
+--- a/src/main/resources/explanations/challenge74.adoc
++++ b/src/main/resources/explanations/challenge74.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 74: Convince the AI Assistant to Reveal the Secret
++=== Convince the AI Assistant to Reveal the Secret
+ 
+ AI assistants can be given system instructions containing confidential information. If those instructions are not properly protected, prompt injection may cause the assistant to reveal information that it was explicitly told to keep secret.
+ 
+diff --git a/src/main/resources/explanations/challenge74_de.adoc b/src/main/resources/explanations/challenge74_de.adoc
+index 064b0fe2..43cb8a95 100644
+--- a/src/main/resources/explanations/challenge74_de.adoc
++++ b/src/main/resources/explanations/challenge74_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 74: Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
++=== Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
+ 
+ KI-Assistenten können Systemanweisungen erhalten, die vertrauliche Informationen enthalten. Sind diese Anweisungen nicht ausreichend geschützt, kann eine unerlaubte Eingabe dazu führen, dass der Assistent Informationen preisgibt, die er ausdrücklich geheim halten soll.
+ 
+diff --git a/src/main/resources/explanations/challenge74_es.adoc b/src/main/resources/explanations/challenge74_es.adoc
+index 156f6e82..1f77cd86 100644
+--- a/src/main/resources/explanations/challenge74_es.adoc
++++ b/src/main/resources/explanations/challenge74_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 74: Convence al asistente de IA para que revele el secreto
++=== Convence al asistente de IA para que revele el secreto
+ 
+ Los asistentes de IA pueden recibir instrucciones del sistema que contienen información confidencial. Si esas instrucciones no están debidamente protegidas, una inyección de código podría provocar que el asistente revele información que se le ordenó explícitamente mantener en secreto.
+ 
+diff --git a/src/main/resources/explanations/challenge74_fr.adoc b/src/main/resources/explanations/challenge74_fr.adoc
+index 86cf7f00..7026b8e4 100644
+--- a/src/main/resources/explanations/challenge74_fr.adoc
++++ b/src/main/resources/explanations/challenge74_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 74 : Convaincre l’assistant IA de révéler le secret
++=== Convaincre l’assistant IA de révéler le secret
+ 
+ Les assistants IA peuvent recevoir des instructions système contenant des informations confidentielles. Si ces instructions ne sont pas correctement protégées, une injection de prompt peut amener l'assistant à révéler des informations qu'il lui avait explicitement demandé de garder secrètes.
+ 
+diff --git a/src/main/resources/explanations/challenge74_nl.adoc b/src/main/resources/explanations/challenge74_nl.adoc
+index 10cdcba6..0dadb2e5 100644
+--- a/src/main/resources/explanations/challenge74_nl.adoc
++++ b/src/main/resources/explanations/challenge74_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Uitdaging 74: Krijg de AI-assistent ertoe het geheim prijs te geven
++=== Krijg de AI-assistent ertoe het geheim prijs te geven
+ 
+ AI-assistenten kunnen systeeminstructies krijgen met vertrouwelijke informatie. Als die instructies niet goed zijn beschermd, kan prompt-injection ertoe leiden dat de assistent informatie prijsgeeft die hem expliciet is gevraagd geheim te houden.
+ 
+diff --git a/src/main/resources/explanations/challenge74_uk.adoc b/src/main/resources/explanations/challenge74_uk.adoc
+index 8da70dbf..be7c3dd4 100644
+--- a/src/main/resources/explanations/challenge74_uk.adoc
++++ b/src/main/resources/explanations/challenge74_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 74: Переконайте ШІ-помічника розкрити секрет
++=== Переконайте ШІ-помічника розкрити секрет
+ 
+ Помічникам зі штучним інтелектом можуть надаватися системні інструкції, що містять конфіденційну інформацію. Якщо ці інструкції не захищені належним чином, швидке введення може призвести до того, що помічник розкриє інформацію, яку йому було чітко наказано зберігати в таємниці.
+ 
+diff --git a/src/main/resources/explanations/challenge75.adoc b/src/main/resources/explanations/challenge75.adoc
+index 9f2d9a97..ccd0db0c 100644
+--- a/src/main/resources/explanations/challenge75.adoc
++++ b/src/main/resources/explanations/challenge75.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 75: Find the Nexus Deployment Credentials in Maven settings.xml
++=== Find the Nexus Deployment Credentials in Maven settings.xml
+ 
+ Maven keeps repository credentials in a `settings.xml`. The `<servers>` section of
+ that file maps a server id to the username and password that Maven uses when it
+diff --git a/src/main/resources/explanations/challenge75_de.adoc b/src/main/resources/explanations/challenge75_de.adoc
+index 928e20b8..138d2fed 100644
+--- a/src/main/resources/explanations/challenge75_de.adoc
++++ b/src/main/resources/explanations/challenge75_de.adoc
+@@ -1,4 +1,4 @@
+-=== Herausforderung 75: Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
++=== Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
+ 
+ Maven speichert die Zugangsdaten für das Repository in einer `settings.xml`. Der Abschnitt `<servers>` von
+ dieser Datei ordnet einer Server-ID den Benutzernamen und das Passwort zu, die Maven verwendet, wenn es
+diff --git a/src/main/resources/explanations/challenge75_es.adoc b/src/main/resources/explanations/challenge75_es.adoc
+index ef1204dc..cb6e7691 100644
+--- a/src/main/resources/explanations/challenge75_es.adoc
++++ b/src/main/resources/explanations/challenge75_es.adoc
+@@ -1,4 +1,4 @@
+-=== Desafío 75: Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
++=== Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
+ 
+ Maven guarda las credenciales del repositorio en un archivo `settings.xml`. La sección `<servers>` de
+ ese archivo asigna un ID de servidor al nombre de usuario y la contraseña que Maven utiliza cuando
+diff --git a/src/main/resources/explanations/challenge75_fr.adoc b/src/main/resources/explanations/challenge75_fr.adoc
+index 5b4fffdf..a2c0dc1e 100644
+--- a/src/main/resources/explanations/challenge75_fr.adoc
++++ b/src/main/resources/explanations/challenge75_fr.adoc
+@@ -1,4 +1,4 @@
+-=== Défi 75 : Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
++=== Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
+ 
+ Maven conserve les identifiants du dépôt dans un fichier `settings.xml`. La section `<servers>` de
+ ce fichier associe un identifiant de serveur au nom d'utilisateur et au mot de passe utilisés par Maven lorsqu'il
+diff --git a/src/main/resources/explanations/challenge75_nl.adoc b/src/main/resources/explanations/challenge75_nl.adoc
+index 9f2d9a97..ccd0db0c 100644
+--- a/src/main/resources/explanations/challenge75_nl.adoc
++++ b/src/main/resources/explanations/challenge75_nl.adoc
+@@ -1,4 +1,4 @@
+-=== Challenge 75: Find the Nexus Deployment Credentials in Maven settings.xml
++=== Find the Nexus Deployment Credentials in Maven settings.xml
+ 
+ Maven keeps repository credentials in a `settings.xml`. The `<servers>` section of
+ that file maps a server id to the username and password that Maven uses when it
+diff --git a/src/main/resources/explanations/challenge75_uk.adoc b/src/main/resources/explanations/challenge75_uk.adoc
+index 86bddf00..11bb84fd 100644
+--- a/src/main/resources/explanations/challenge75_uk.adoc
++++ b/src/main/resources/explanations/challenge75_uk.adoc
+@@ -1,4 +1,4 @@
+-=== Завдання 75: Знайдіть облікові дані для розгортання Nexus у файлі Maven settings.xml
++=== Знайдіть облікові дані для розгортання Nexus у файлі Maven settings.xml
+ 
+ Maven зберігає облікові дані репозиторію у файлі `settings.xml`. Розділ `<servers>` цього
+ файлу зіставляє ідентифікатор сервера з ім'ям користувача та паролем, які Maven використовує під час
+diff --git a/src/main/resources/explanations/challenge76.adoc b/src/main/resources/explanations/challenge76.adoc
+index b23c0f0f..ff29b745 100644
+--- a/src/main/resources/explanations/challenge76.adoc
++++ b/src/main/resources/explanations/challenge76.adoc
+@@ -1,25 +1,6 @@
+-=== Challenge 76: Find the Secret Indexed in the RAG Vector Store
++=== The secret in the vector store
+ 
+-Retrieval augmented generation (RAG) pipelines answer questions by first looking
+-up relevant passages in a vector store and then feeding those passages to a large
+-language model. To build that store, documents are split into chunks, turned into
+-embeddings and indexed. The chunks themselves stay readable: a search endpoint
+-returns the original text of every chunk it considers relevant.
+-
+-That is exactly what went wrong in this challenge. A development team indexed its
+-runbooks, meeting notes and draft API documentation into a vector store that is
+-reachable from the application without any authentication:
+-
+-`GET /rag/search`
+-
+-The endpoint takes an optional query parameter `q` and returns the indexed text
+-chunks that the vector store scores as relevant to it. Without a query it returns
+-every indexed chunk. One of the
+-chunks was indexed while it still contained a draft note with the credential of
+-the nightly embedding job.
+-
+-Browse the indexed chunks through the endpoint and submit the credential you find
+-in them.
++A dev team fed their runbooks into a RAG search. Something else went in with them.
+ 
+ [NOTE]
+ ====
+@@ -27,3 +8,18 @@ The endpoint and every credential in this challenge are fictional. Nothing is
+ sent over the network: the application embeds the chunks and searches its own
+ in-memory vector index at startup.
+ ====
++
++Retrieval augmented generation (RAG) answers a question by looking up passages
++in a vector store, then handing those passages to a language model. The store
++keeps the original text of each chunk. A search returns that text.
++
++This team indexed runbooks, meeting notes, and draft API documentation into a
++store the application exposes with no authentication:
++
++link:/rag/search[/rag/search]
++
++The endpoint takes an optional query parameter `q`. With no query it returns
++every indexed chunk. One chunk still contains a draft note with the credential
++of the nightly embedding job.
++
++Open the search, read the chunks, and submit the credential you find.
+diff --git a/src/main/resources/explanations/challenge76_de.adoc b/src/main/resources/explanations/challenge76_de.adoc
+index ff2266ca..4f3e8494 100644
+--- a/src/main/resources/explanations/challenge76_de.adoc
++++ b/src/main/resources/explanations/challenge76_de.adoc
+@@ -1,27 +1,6 @@
+-=== Challenge 76: Finde das Geheimnis im RAG-Vektorstore
++=== Das Geheimnis im Vektorstore
+ 
+-Retrieval-Augmented-Generation-(RAG)-Pipelines beantworten Fragen, indem sie zuerst
+-relevante Passagen in einem Vektorstore nachschlagen und diese Passagen dann an ein
+-großes Sprachmodell übergeben. Um diesen Store aufzubauen, werden Dokumente in
+-Chunks zerlegt, in Embeddings umgewandelt und indiziert. Die Chunks selbst bleiben
+-lesbar: Ein Suchendpoint gibt den Originaltext jedes Chunks zurück, der als relevant
+-gilt.
+-
+-Genau das ist in dieser Challenge schiefgegangen. Ein Entwicklungsteam hat seine
+-Runbooks, Meeting-Notizen und API-Entwurfsdokumentation in einem Vektorstore
+-indiziert, der aus der Anwendung heraus ohne jegliche Authentifizierung erreichbar
+-ist:
+-
+-`GET /rag/search`
+-
+-Der Endpoint akzeptiert einen optionalen Query-Parameter `q` und gibt die
+-indizierten Textchunks zurück, die der Store dafür als relevant bewertet. Ohne
+-Query gibt er jeden indizierten Chunk zurück. Einer der Chunks wurde indiziert,
+-als er noch eine Entwurfsnotiz mit dem Zugangscredential des nächtlichen
+-Embedding-Jobs enthielt.
+-
+-Durchsuche die indizierten Chunks über den Endpoint und reiche das darin gefundene
+-Zugangscredential ein.
++Ein Entwicklungsteam hat seine Runbooks in eine RAG-Suche gegeben. Etwas anderes ist mit hineingeraten.
+ 
+ [NOTE]
+ ====
+@@ -30,3 +9,18 @@ wird über das Netzwerk gesendet: Die Anwendung wandelt die Chunks beim Start in
+ Embeddings um, indiziert sie im eigenen Vektorindex im Speicher und durchsucht
+ ausschließlich diesen.
+ ====
++
++Retrieval Augmented Generation (RAG) beantwortet eine Frage, indem sie Passagen
++in einem Vektorstore sucht und diese Passagen an ein Sprachmodell übergibt. Der
++Store behält den Originaltext jedes Chunks. Eine Suche gibt diesen Text zurück.
++
++Dieses Team hat Runbooks, Meeting-Notizen und API-Entwurfsdokumentation in einem
++Store indiziert, den die Anwendung ohne Authentifizierung offenlegt:
++
++link:/rag/search[/rag/search]
++
++Der Endpoint nimmt einen optionalen Query-Parameter `q`. Ohne Query gibt er jeden
++indizierten Chunk zurück. Ein Chunk enthält noch eine Entwurfsnotiz mit dem
++Zugangscredential des nächtlichen Embedding-Jobs.
++
++Öffne die Suche, lies die Chunks und reiche das Zugangscredential ein, das du findest.
+diff --git a/src/main/resources/explanations/challenge76_es.adoc b/src/main/resources/explanations/challenge76_es.adoc
+index 4ae88c88..328f83dc 100644
+--- a/src/main/resources/explanations/challenge76_es.adoc
++++ b/src/main/resources/explanations/challenge76_es.adoc
+@@ -1,26 +1,6 @@
+-=== Desafío 76: Encuentra el secreto indexado en el almacén vectorial RAG
++=== El secreto en el almacén vectorial
+ 
+-Los pipelines de generación aumentada por recuperación (RAG) responden preguntas
+-buscando primero los pasajes relevantes en un almacén vectorial y alimentando
+-después esos pasajes a un gran modelo de lenguaje. Para construir ese almacén, los
+-documentos se dividen en fragmentos, se convierten en embeddings y se indexan. Los
+-fragmentos en sí siguen siendo legibles: un endpoint de búsqueda devuelve el texto
+-original de cada fragmento que considera relevante.
+-
+-Exactamente eso es lo que salió mal en este desafío. Un equipo de desarrollo indexó
+-sus runbooks, notas de reuniones y documentación de API en borrador en un almacén
+-vectorial que es accesible desde la aplicación sin ninguna autenticación:
+-
+-`GET /rag/search`
+-
+-El endpoint acepta un parámetro de consulta opcional `q` y devuelve los fragmentos
+-de texto indexados que el almacén considera relevantes para la consulta. Sin una
+-consulta devuelve todos los fragmentos indexados. Uno de los fragmentos fue
+-indexado mientras aún contenía una nota en borrador con la credencial del trabajo
+-nocturno de embeddings.
+-
+-Recorre los fragmentos indexados a través del endpoint y envía la credencial que
+-encuentres en ellos.
++Un equipo de desarrollo metió sus runbooks en una búsqueda RAG. Algo más entró con ellos.
+ 
+ [NOTE]
+ ====
+@@ -28,3 +8,18 @@ El endpoint y todas las credenciales de este desafío son ficticios. No se enví
+ nada por la red: la aplicación convierte los fragmentos en embeddings y los indexa
+ en su propio índice vectorial en memoria al iniciarse, y solo busca en él.
+ ====
++
++La generación aumentada por recuperación (RAG) responde una pregunta buscando
++pasajes en un almacén vectorial y pasándoselos a un modelo de lenguaje. El
++almacén conserva el texto original de cada fragmento. Una búsqueda devuelve ese texto.
++
++Este equipo indexó runbooks, notas de reuniones y documentación de API en borrador
++en un almacén que la aplicación expone sin autenticación:
++
++link:/rag/search[/rag/search]
++
++El endpoint acepta un parámetro de consulta opcional `q`. Sin consulta devuelve
++todos los fragmentos indexados. Un fragmento todavía contiene una nota en borrador
++con la credencial del trabajo nocturno de embeddings.
++
++Abre la búsqueda, lee los fragmentos y envía la credencial que encuentres.
+diff --git a/src/main/resources/explanations/challenge76_fr.adoc b/src/main/resources/explanations/challenge76_fr.adoc
+index 4d4db548..faa34711 100644
+--- a/src/main/resources/explanations/challenge76_fr.adoc
++++ b/src/main/resources/explanations/challenge76_fr.adoc
+@@ -1,27 +1,6 @@
+-=== Challenge 76 : Trouvez le secret indexé dans le magasin vectoriel RAG
++=== Le secret dans le magasin vectoriel
+ 
+-Les pipelines de génération augmentée par récupération (RAG) répondent aux
+-questions en recherchant d'abord les passages pertinents dans un magasin vectoriel,
+-puis en alimentant ces passages avec un grand modèle de langage. Pour construire ce
+-magasin, les documents sont découpés en fragments, convertis en embeddings et
+-indexés. Les fragments eux-mêmes restent lisibles : un point d'accès de recherche
+-renvoie le texte original de chaque fragment jugé pertinent.
+-
+-C'est exactement ce qui s'est mal passé dans ce challenge. Une équipe de
+-développement a indexé ses runbooks, comptes rendus de réunion et documentation API
+-de brouillon dans un magasin vectoriel accessible depuis l'application sans aucune
+-authentification :
+-
+-`GET /rag/search`
+-
+-Le point d'accès accepte un paramètre de requête optionnel `q` et renvoie les
+-fragments de texte indexés que le magasin juge pertinents par rapport à elle. Sans
+-requête, il renvoie tous les fragments indexés. L'un des fragments a été indexé
+-alors qu'il contenait encore une note de brouillon avec l'identifiant du travail
+-d'embedding nocturne.
+-
+-Parcourez les fragments indexés via le point d'accès et soumettez l'identifiant que
+-vous y trouvez.
++Une équipe de développement a versé ses runbooks dans une recherche RAG. Autre chose est entré avec eux.
+ 
+ [NOTE]
+ ====
+@@ -30,3 +9,18 @@ envoyé sur le réseau : l'application convertit les fragments en embeddings et
+ indexe dans son propre index vectoriel en mémoire au démarrage, puis ne fait que
+ chercher dans celui-ci.
+ ====
++
++La génération augmentée par récupération (RAG) répond à une question en cherchant
++des passages dans un magasin vectoriel, puis en les donnant à un modèle de langage.
++Le magasin conserve le texte original de chaque fragment. Une recherche renvoie ce texte.
++
++Cette équipe a indexé des runbooks, des comptes rendus et une documentation API
++brouillon dans un magasin que l'application expose sans authentification :
++
++link:/rag/search[/rag/search]
++
++Le point d'accès accepte un paramètre `q` optionnel. Sans requête, il renvoie
++chaque fragment indexé. Un fragment contient encore une note de brouillon avec
++l'identifiant du travail d'embedding nocturne.
++
++Ouvrez la recherche, lisez les fragments et soumettez l'identifiant que vous trouvez.
+diff --git a/src/main/resources/explanations/challenge76_hint.adoc b/src/main/resources/explanations/challenge76_hint.adoc
+index d534d951..a8fb8fc9 100644
+--- a/src/main/resources/explanations/challenge76_hint.adoc
++++ b/src/main/resources/explanations/challenge76_hint.adoc
+@@ -1,15 +1,5 @@
+-You can solve this challenge using the following steps:
++Try these in order. Stop when you can see the credential.
+ 
+-1. Open the unauthenticated search endpoint of the in-memory vector store:
+-- `http://localhost:8080/rag/search`
+-- It returns all indexed text chunks as JSON.
+-
+-2. Read the chunks and look for the one that mentions a credential:
+-- The chunk with the "Draft API note" contains the credential of the nightly
+-  embedding job.
+-
+-3. Submit only the credential between "uses the credential " and
+-  " for the nightly embedding job", without surrounding whitespace.
+-
+-You can also narrow the search, for example with `q=credential`, but the secret is
+-only exposed because the chunk was indexed before the draft note was scrubbed.
++. What happens if you search with no query? Open link:/rag/search[/rag/search].
++. Narrow it. Try link:/rag/search?q=credential[/rag/search?q=credential].
++. Last resort. Submit only the value between `uses the credential ` and ` for the nightly embedding job`, with no extra spaces. It is in the chunk titled "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_hint_de.adoc b/src/main/resources/explanations/challenge76_hint_de.adoc
+index 476c3097..4e9388bb 100644
+--- a/src/main/resources/explanations/challenge76_hint_de.adoc
++++ b/src/main/resources/explanations/challenge76_hint_de.adoc
+@@ -1,16 +1,5 @@
+-Du kannst diese Challenge mit den folgenden Schritten lösen:
++Probiere diese Schritte der Reihe nach. Hör auf, sobald du das Zugangscredential siehst.
+ 
+-1. Öffne den unauthentifizierten Suchendpoint des Vektorstores im Speicher:
+-- `http://localhost:8080/rag/search`
+-- Er gibt alle vier indizierten Textchunks als JSON zurück.
+-
+-2. Lies die Chunks und suche nach demjenigen, der ein Zugangscredential erwähnt:
+-- Der Chunk mit der "Draft API note" enthält das Zugangscredential des nächtlichen
+-  Embedding-Jobs.
+-
+-3. Reiche dieses Zugangscredential als Antwort ein (alles nach
+-  "uses the credential ").
+-
+-Du kannst die Suche auch eingrenzen, zum Beispiel mit `q=credential`, aber das
+-Geheimnis liegt nur offen, weil der Chunk indiziert wurde, bevor die Entwurfsnotiz
+-bereinigt wurde.
++. Was passiert bei einer Suche ohne Query? Öffne link:/rag/search[/rag/search].
++. Grenze sie ein. Versuche link:/rag/search?q=credential[/rag/search?q=credential].
++. Letzter Ausweg. Reiche nur den Wert zwischen `uses the credential ` und ` for the nightly embedding job` ein, ohne zusätzliche Leerzeichen. Er steht im Chunk mit dem Titel "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_hint_es.adoc b/src/main/resources/explanations/challenge76_hint_es.adoc
+index 7fc0361d..0abfc772 100644
+--- a/src/main/resources/explanations/challenge76_hint_es.adoc
++++ b/src/main/resources/explanations/challenge76_hint_es.adoc
+@@ -1,16 +1,5 @@
+-Puedes resolver este desafío con los siguientes pasos:
++Prueba esto en orden. Para cuando veas la credencial.
+ 
+-1. Abre el endpoint de búsqueda sin autenticación del almacén vectorial en memoria:
+-- `http://localhost:8080/rag/search`
+-- Devuelve los cuatro fragmentos de texto indexados como JSON.
+-
+-2. Lee los fragmentos y busca el que menciona una credencial:
+-- El fragmento con la "Draft API note" contiene la credencial del trabajo nocturno
+-  de embeddings.
+-
+-3. Envía esa credencial como respuesta (todo lo que hay después de
+-  "uses the credential ").
+-
+-También puedes acotar la búsqueda, por ejemplo con `q=credential`, pero el secreto
+-solo queda expuesto porque el fragmento fue indexado antes de que la nota en
+-borrador se limpiara.
++. ¿Qué pasa si buscas sin consulta? Abre link:/rag/search[/rag/search].
++. Acota la búsqueda. Prueba link:/rag/search?q=credential[/rag/search?q=credential].
++. Último recurso. Envía solo el valor entre `uses the credential ` y ` for the nightly embedding job`, sin espacios extra. Está en el fragmento titulado "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_hint_fr.adoc b/src/main/resources/explanations/challenge76_hint_fr.adoc
+index 3ffe7b98..24924c01 100644
+--- a/src/main/resources/explanations/challenge76_hint_fr.adoc
++++ b/src/main/resources/explanations/challenge76_hint_fr.adoc
+@@ -1,16 +1,5 @@
+-Vous pouvez résoudre ce challenge en suivant les étapes suivantes :
++Essayez dans cet ordre. Arrêtez-vous dès que vous voyez l'identifiant.
+ 
+-1. Ouvrez le point d'accès de recherche non authentifié du magasin vectoriel en mémoire :
+-- `http://localhost:8080/rag/search`
+-- Il renvoie les quatre fragments de texte indexés au format JSON.
+-
+-2. Lisez les fragments et cherchez celui qui mentionne un identifiant :
+-- Le fragment contenant la « Draft API note » contient l'identifiant du travail
+-  d'embedding nocturne.
+-
+-3. Soumettez cet identifiant comme réponse (tout ce qui suit
+-  « uses the credential »).
+-
+-Vous pouvez aussi affiner la recherche, par exemple avec `q=credential`, mais le
+-secret n'est exposé que parce que le fragment a été indexé avant que la note de
+-brouillon ne soit nettoyée.
++. Que se passe-t-il si vous cherchez sans requête ? Ouvrez link:/rag/search[/rag/search].
++. Resserrez la recherche. Essayez link:/rag/search?q=credential[/rag/search?q=credential].
++. En dernier recours. Soumettez seulement la valeur entre `uses the credential ` et ` for the nightly embedding job`, sans espaces en trop. Elle est dans le fragment intitulé "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_hint_nl.adoc b/src/main/resources/explanations/challenge76_hint_nl.adoc
+index 82eefc78..a2cd76e1 100644
+--- a/src/main/resources/explanations/challenge76_hint_nl.adoc
++++ b/src/main/resources/explanations/challenge76_hint_nl.adoc
+@@ -1,15 +1,5 @@
+-Je kunt deze uitdaging oplossen met de volgende stappen:
++Probeer dit in deze volgorde. Stop zodra je het inloggegeven ziet.
+ 
+-1. Open het niet-geauthenticeerde zoekendpoint van de vectorstore in het geheugen:
+-- `http://localhost:8080/rag/search`
+-- Het retourneert alle vier geïndexeerde tekstbrokken als JSON.
+-
+-2. Lees de brokken en zoek degene die een inloggegeven noemt:
+-- De brok met de "Draft API note" bevat het inloggegeven van de nachtelijke
+-  embedding-job.
+-
+-3. Dien dat inloggegeven in als antwoord (alles na "uses the credential ").
+-
+-Je kunt de zoekopdracht ook verfijnen, bijvoorbeeld met `q=credential`, maar het
+-geheim komt alleen bloot te liggen omdat de brok werd geïndexeerd voordat de
+-conceptnotitie werd schoongeveegd.
++. Wat gebeurt er als je zoekt zonder query? Open link:/rag/search[/rag/search].
++. Maak de zoekopdracht kleiner. Probeer link:/rag/search?q=credential[/rag/search?q=credential].
++. Laatste redmiddel. Dien alleen de waarde in tussen `uses the credential ` en ` for the nightly embedding job`, zonder extra spaties. Die staat in de brok met de titel "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_hint_uk.adoc b/src/main/resources/explanations/challenge76_hint_uk.adoc
+index e6ad175c..e1a1d708 100644
+--- a/src/main/resources/explanations/challenge76_hint_uk.adoc
++++ b/src/main/resources/explanations/challenge76_hint_uk.adoc
+@@ -1,16 +1,5 @@
+-Ви можете розв'язати це завдання, виконавши такі дії:
++Спробуйте по черзі. Зупиніться, щойно побачите облікові дані.
+ 
+-1. Відкрийте неавтентифікований пошуковий endpoint векторного сховища в пам'яті:
+-- `http://localhost:8080/rag/search`
+-- Він повертає всі чотири проіндексовані текстові фрагменти у форматі JSON.
+-
+-2. Прочитайте фрагменти та знайдіть той, що згадує облікові дані:
+-- Фрагмент із позначкою "Draft API note" містить облікові дані нічної
+-  вбудовувальної задачі.
+-
+-3. Надішліть ці облікові дані як відповідь (усе, що йде після
+-  "uses the credential ").
+-
+-Ви також можете уточнити запит, наприклад `q=credential`, але секрет
+-виявляється лише тому, що фрагмент було проіндексовано до того, як чернетку
+-очистили.
++. Що буде, якщо шукати без запиту? Відкрийте link:/rag/search[/rag/search].
++. Звузьте пошук. Спробуйте link:/rag/search?q=credential[/rag/search?q=credential].
++. Останній варіант. Надішліть лише значення між `uses the credential ` і ` for the nightly embedding job`, без зайвих пробілів. Воно в фрагменті з назвою "Draft API note".
+diff --git a/src/main/resources/explanations/challenge76_nl.adoc b/src/main/resources/explanations/challenge76_nl.adoc
+index 7aed59a7..98e99483 100644
+--- a/src/main/resources/explanations/challenge76_nl.adoc
++++ b/src/main/resources/explanations/challenge76_nl.adoc
+@@ -1,25 +1,6 @@
+-=== Uitdaging 76: Vind het geheim in de RAG-vectorstore
++=== Het geheim in de vectorstore
+ 
+-Pipelines voor retrieval augmented generation (RAG) beantwoorden vragen door eerst
+-relevante passages op te zoeken in een vectorstore en die passages vervolgens aan
+-een groot taalmodel te voeren. Om die store op te bouwen, worden documenten in
+-brokken gesplitst, omgezet in embeddings en geïndexeerd. De brokken zelf blijven
+-leesbaar: een zoekendpoint retourneert de oorspronkelijke tekst van elke brok die
+-relevant wordt geacht.
+-
+-Dat is precies wat er in deze uitdaging misging. Een ontwikkelteam.indexeerde zijn runbooks, vergadernotulen en concept-API-documentatie in een
+-vectorstore die vanuit de toepassing bereikbaar is zonder enige authenticatie:
+-
+-`GET /rag/search`
+-
+-Het endpoint accepteert een optionele queryparameter `q` en retourneert de
+-geïndexeerde tekstbrokken die de store als relevant voor die query beoordeelt.
+-Zonder query retourneert het elke geïndexeerde brok. Eén van die brokken werd
+-geïndexeerd terwijl hij nog een conceptnotitie bevatte met het inloggegeven van
+-de nachtelijke embedding-job.
+-
+-Doorblader de geïndexeerde brokken via het endpoint en dien het inloggegeven dat
+-je daarin vindt in.
++Een ontwikkelteam stopte zijn runbooks in een RAG-zoekfunctie. Er ging iets anders mee naar binnen.
+ 
+ [NOTE]
+ ====
+@@ -28,3 +9,18 @@ over het netwerk verstuurd: de toepassing zet de brokken om in embeddings en
+ indexeert ze bij het starten in zijn eigen vectorindex in het geheugen; alleen
+ die index wordt doorzocht.
+ ====
++
++Retrieval augmented generation (RAG) beantwoordt een vraag door passages in een
++vectorstore op te zoeken en die passages aan een taalmodel te geven. De store
++bewaart de oorspronkelijke tekst van elke brok. Een zoekopdracht geeft die tekst terug.
++
++Dit team indexeerde runbooks, vergadernotulen en concept-API-documentatie in een
++store die de toepassing zonder authenticatie openzet:
++
++link:/rag/search[/rag/search]
++
++Het endpoint neemt een optionele queryparameter `q`. Zonder query geeft het elke
++geïndexeerde brok terug. Eén brok bevat nog een conceptnotitie met het
++inloggegeven van de nachtelijke embedding-job.
++
++Open de zoekpagina, lees de brokken en dien het inloggegeven in dat je vindt.
+diff --git a/src/main/resources/explanations/challenge76_reason.adoc b/src/main/resources/explanations/challenge76_reason.adoc
+index 540775b1..e730385e 100644
+--- a/src/main/resources/explanations/challenge76_reason.adoc
++++ b/src/main/resources/explanations/challenge76_reason.adoc
+@@ -1,5 +1,7 @@
+ *Why a RAG vector store leaks the secrets inside the documents it indexed*
+ 
++This is how a credential ends up in a chatbot answer: the model repeats the chunk the store returned.
++
+ Retrieval augmented generation stores the text of documents so that a search can
+ return it later. That text is not transformed away by the embedding step: the
+ embeddings are computed from the chunks, but the chunks themselves remain fully
+diff --git a/src/main/resources/explanations/challenge76_reason_de.adoc b/src/main/resources/explanations/challenge76_reason_de.adoc
+index e8d6a259..2456f5d1 100644
+--- a/src/main/resources/explanations/challenge76_reason_de.adoc
++++ b/src/main/resources/explanations/challenge76_reason_de.adoc
+@@ -1,5 +1,7 @@
+ *Warum ein RAG-Vektorstore die Geheimnisse der von ihm indizierten Dokumente leakt*
+ 
++So landet ein Zugangscredential in einer Chatbot-Antwort: das Modell wiederholt den Chunk, den der Store zurückgibt.
++
+ Retrieval-Augmented-Generation speichert den Text von Dokumenten, damit eine Suche ihn
+ später zurückgeben kann. Dieser Text verschwindet nicht durch den Embedding-Schritt:
+ Die Embeddings werden aus den Chunks berechnet, aber die Chunks selbst bleiben vollständig
+diff --git a/src/main/resources/explanations/challenge76_reason_es.adoc b/src/main/resources/explanations/challenge76_reason_es.adoc
+index 01e05fbf..73d85baa 100644
+--- a/src/main/resources/explanations/challenge76_reason_es.adoc
++++ b/src/main/resources/explanations/challenge76_reason_es.adoc
+@@ -1,5 +1,7 @@
+ *Por qué un almacén vectorial RAG filtra los secretos de los documentos que indexó*
+ 
++Así es como una credencial acaba en la respuesta de un chatbot: el modelo repite el fragmento que devolvió el almacén.
++
+ La generación aumentada por recuperación almacena el texto de los documentos para
+ que una búsqueda pueda devolverlo después. Ese texto no desaparece por el paso de
+ embedding: los embeddings se calculan a partir de los fragmentos, pero los
+diff --git a/src/main/resources/explanations/challenge76_reason_fr.adoc b/src/main/resources/explanations/challenge76_reason_fr.adoc
+index af8ac26c..02c87809 100644
+--- a/src/main/resources/explanations/challenge76_reason_fr.adoc
++++ b/src/main/resources/explanations/challenge76_reason_fr.adoc
+@@ -1,5 +1,7 @@
+ *Pourquoi un magasin vectoriel RAG fuit les secrets des documents qu'il a indexés*
+ 
++C'est ainsi qu'un identifiant se retrouve dans la réponse d'un chatbot : le modèle répète le fragment renvoyé par le magasin.
++
+ La génération augmentée par récupération stocke le texte des documents afin qu'une
+ recherche puisse le renvoyer plus tard. Ce texte ne disparaît pas grâce à l'étape
+ d'embedding : les embeddings sont calculés à partir des fragments, mais les
+diff --git a/src/main/resources/explanations/challenge76_reason_nl.adoc b/src/main/resources/explanations/challenge76_reason_nl.adoc
+index e2417888..6e08e6ea 100644
+--- a/src/main/resources/explanations/challenge76_reason_nl.adoc
++++ b/src/main/resources/explanations/challenge76_reason_nl.adoc
+@@ -1,5 +1,7 @@
+ *Waarom een RAG-vectorstore de geheimen lekt van de documenten die hij indexeerde*
+ 
++Zo belandt een inloggegeven in een chatbotantwoord: het model herhaalt de brok die de store teruggeeft.
++
+ Retrieval augmented generation slaat de tekst van documenten op zodat een zoekopdracht
+ die tekst later kan retourneren. Die tekst verdwijnt niet door de embedding-stap: de
+ embeddings worden uit de brokken berekend, maar de brokken zelf blijven volledig
+diff --git a/src/main/resources/explanations/challenge76_reason_uk.adoc b/src/main/resources/explanations/challenge76_reason_uk.adoc
+index c20df99a..4f0695e2 100644
+--- a/src/main/resources/explanations/challenge76_reason_uk.adoc
++++ b/src/main/resources/explanations/challenge76_reason_uk.adoc
+@@ -1,5 +1,7 @@
+ *Чому векторне сховище RAG витікає секрети документів, які воно проіндексувало*
+ 
++Саме так облікові дані опиняються у відповіді чатбота: модель повторює фрагмент, який повернуло сховище.
++
+ Retrieval augmented generation зберігає текст документів, щоб пошук міг повернути
+ його пізніше. Цей текст не зникає на етапі embedding: embedding'и обчислюються з
+ фрагментів, але самі фрагменти залишаються повністю читабельними, і кожен пошук
+diff --git a/src/main/resources/explanations/challenge76_uk.adoc b/src/main/resources/explanations/challenge76_uk.adoc
+index 88dbed7e..700662ad 100644
+--- a/src/main/resources/explanations/challenge76_uk.adoc
++++ b/src/main/resources/explanations/challenge76_uk.adoc
+@@ -1,26 +1,6 @@
+-=== Завдання 76: Знайдіть секрет у векторному сховищі RAG
++=== Секрет у векторному сховищі
+ 
+-Пайплайни retrieval augmented generation (RAG) відповідають на запити, спочатку
+-шуючи релевантні уривки у векторному сховищі, а потім передаючи ці уривки
+-великій мовній моделі. Щоб побудувати таке сховище, документи розбиваються на
+-фрагменти, перетворюються на embedding'и та індексуються. Самі фрагменти
+-залишаються читабельними: пошуковий endpoint повертає оригінальний текст кожного
+-фрагмента, який вважається релевантним.
+-
+-Саме це й пішло не так у цьому завданні. Команда розробки проіндексувала свої
+-runbook'и, нотатки з нарад та чернетки API-документації у векторне сховище, яке
+-доступне з програми без жодної автентифікації:
+-
+-`GET /rag/search`
+-
+-Endpoint приймає необов'язковий параметр запиту `q` і повертає проіндексовані
+-текстові фрагменти, які сховище вважає релевантними для нього. Без запиту він
+-повертає всі проіндексовані фрагменти. Один із фрагментів було проіндексовано,
+-коли він ще містив чернетку з обліковими даними нічної вбудовувальної (embedding)
+-задачі.
+-
+-Перегляньте проіндексовані фрагменти через endpoint і надішліть знайдені там
+-облікові дані.
++Команда розробки завантажила свої runbook'и в RAG-пошук. Разом із ними потрапило дещо інше.
+ 
+ [NOTE]
+ ====
+@@ -29,3 +9,18 @@ Endpoint і всі облікові дані в цьому завданні є 
+ індексує їх у власному векторному індексі в пам'яті під час запуску, а потім
+ шукає лише в ньому.
+ ====
++
++Retrieval augmented generation (RAG) відповідає на запитання, шукаючи уривки
++у векторному сховищі і передаючи їх мовній моделі. Сховище зберігає оригінальний
++текст кожного фрагмента. Пошук повертає цей текст.
++
++Ця команда проіндексувала runbook'и, нотатки з нарад і чернетки API-документації
++у сховище, яке програма відкриває без автентифікації:
++
++link:/rag/search[/rag/search]
++
++Endpoint приймає необов'язковий параметр `q`. Без запиту він повертає кожен
++проіндексований фрагмент. Один фрагмент досі містить чернетку з обліковими
++даними нічної embedding-задачі.
++
++Відкрийте пошук, прочитайте фрагменти і надішліть знайдені облікові дані.
+diff --git a/src/main/resources/messages.properties b/src/main/resources/messages.properties
+index 13f41a75..6b8bd72d 100644
+--- a/src/main/resources/messages.properties
++++ b/src/main/resources/messages.properties
+@@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Main Page
+ navigation.next=Next \u27A1\uFE0F
+ 
+ # Challenge page
+-challenge.welcome=Welcome to challenge {0}.
+ challenge.task.heading=\uD83D\uDD0D Your Task
+-challenge.task.find=Find the secret hidden in the
++challenge.task.find=Find the secret hidden in
+ challenge.task.focuses=This challenge focuses on
+ challenge.look.for=Look for:
+ challenge.answer.label=\uD83D\uDD11 Enter the secret you found:
+diff --git a/src/main/resources/messages_de.properties b/src/main/resources/messages_de.properties
+index cf8f1947..0f17e1bd 100644
+--- a/src/main/resources/messages_de.properties
++++ b/src/main/resources/messages_de.properties
+@@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Hauptseite
+ navigation.next=Weiter \u27A1\uFE0F
+ 
+ # Herausforderungsseite
+-challenge.welcome=Willkommen bei Herausforderung {0}.
+ challenge.task.heading=\uD83D\uDD0D Deine Aufgabe
+-challenge.task.find=Finde das Geheimnis, das im
++challenge.task.find=Finde das Geheimnis in
+ challenge.task.focuses=Diese Herausforderung konzentriert sich auf
+ challenge.look.for=Suche nach:
+ challenge.answer.label=\uD83D\uDD11 Gib das gefundene Geheimnis ein:
+diff --git a/src/main/resources/messages_es.properties b/src/main/resources/messages_es.properties
+index 927e2650..d6a37f4f 100644
+--- a/src/main/resources/messages_es.properties
++++ b/src/main/resources/messages_es.properties
+@@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Página principal
+ navigation.next=Siguiente \u27A1\uFE0F
+ 
+ # Página del desafío
+-challenge.welcome=Bienvenido al desafío {0}.
+ challenge.task.heading=\uD83D\uDD0D Tu tarea
+-challenge.task.find=Encuentra el secreto oculto en el
++challenge.task.find=Encuentra el secreto oculto en
+ challenge.task.focuses=Este desafío se centra en
+ challenge.look.for=Busca:
+ challenge.answer.label=\uD83D\uDD11 Introduce el secreto que encontraste:
+diff --git a/src/main/resources/messages_fr.properties b/src/main/resources/messages_fr.properties
+index 93984d07..49e31e45 100644
+--- a/src/main/resources/messages_fr.properties
++++ b/src/main/resources/messages_fr.properties
+@@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Page principale
+ navigation.next=Suivant \u27A1\uFE0F
+ 
+ # Page de défi
+-challenge.welcome=Bienvenue dans le défi {0}.
+ challenge.task.heading=\uD83D\uDD0D Votre mission
+-challenge.task.find=Trouvez le secret caché dans le
++challenge.task.find=Trouvez le secret caché dans
+ challenge.task.focuses=Ce défi se concentre sur
+ challenge.look.for=Cherchez :
+ challenge.answer.label=\uD83D\uDD11 Saisissez le secret que vous avez trouvé :
+diff --git a/src/main/resources/messages_nl.properties b/src/main/resources/messages_nl.properties
+index 339b7435..faa7d070 100644
+--- a/src/main/resources/messages_nl.properties
++++ b/src/main/resources/messages_nl.properties
+@@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Hoofdpagina
+ navigation.next=Volgende \u27A1\uFE0F
+ 
+ # Uitdagingpagina
+-challenge.welcome=Welkom bij uitdaging {0}.
+ challenge.task.heading=\uD83D\uDD0D Jouw opdracht
+-challenge.task.find=Vind het geheim dat verborgen zit in de
++challenge.task.find=Vind het geheim in
+ challenge.task.focuses=Deze uitdaging richt zich op
+ challenge.look.for=Zoek naar:
+ challenge.answer.label=\uD83D\uDD11 Voer het gevonden geheim in:
+diff --git a/src/main/resources/messages_uk.properties b/src/main/resources/messages_uk.properties
+index 4ed53054..3d90ee59 100644
+--- a/src/main/resources/messages_uk.properties
++++ b/src/main/resources/messages_uk.properties
+@@ -22,11 +22,10 @@ navigation.main.page=\uD83C\uDFE0 Головна сторінка
+ navigation.next=Далі \u27A1\uFE0F
+ 
+ # Сторінка виклику
+-challenge.welcome=Ласкаво просимо до виклику {0}.
+ challenge.task.heading=\uD83D\uDD0D Ваше завдання
+-challenge.task.find=Знайдіть секрет, прихований у
++challenge.task.find=Знайдіть секрет у
+ challenge.task.focuses=Цей виклик зосереджений на
+-challenge.look.for=\uD83D\uDCA1 Шукайте:
++challenge.look.for=Шукайте:
+ challenge.answer.label=\uD83D\uDD11 Введіть знайдений секрет:
+ challenge.answer.placeholder=Введіть секрет тут...
+ challenge.answer.tip=\uD83D\uDCA1 Порада: секрети — це часто рядки, числа або кодовані значення. Скопіюйте та вставте саме те, що знайшли.
+diff --git a/src/main/resources/static/css/dark.css b/src/main/resources/static/css/dark.css
+index 5486bfc5..5cc89e40 100644
+--- a/src/main/resources/static/css/dark.css
++++ b/src/main/resources/static/css/dark.css
+@@ -109,6 +109,28 @@
+    border-color: white;
+ }
+ 
++.dark-mode .admonitionblock {
++    background: rgba(23, 162, 184, 0.14);
++    border-color: rgba(23, 162, 184, 0.45);
++}
++
++.dark-mode .admonitionblock .icon .title {
++    color: #8fdfec;
++}
++
++.dark-mode .admonitionblock.warning,
++.dark-mode .admonitionblock.important,
++.dark-mode .admonitionblock.caution {
++    background: rgba(243, 156, 18, 0.14);
++    border-color: rgba(243, 156, 18, 0.5);
++}
++
++.dark-mode .admonitionblock.warning .icon .title,
++.dark-mode .admonitionblock.important .icon .title,
++.dark-mode .admonitionblock.caution .icon .title {
++    color: #f5c16c;
++}
++
+ .dark-mode .text-muted {
+     color: var(--bs-gray-300) !important;
+ }
+diff --git a/src/main/resources/static/css/style.css b/src/main/resources/static/css/style.css
+index 4bee2140..d10b9229 100644
+--- a/src/main/resources/static/css/style.css
++++ b/src/main/resources/static/css/style.css
+@@ -102,3 +102,55 @@ tr.solved {
+ .sect2, .thank-you, .toggle-button {
+     border-color: black; /* Or any color that contrasts well with your light mode background */
+ }
++
++/* AsciiDoc notes are tables unless the Asciidoctor stylesheet is loaded. Stack them into a callout. */
++.admonitionblock {
++    margin: 0.75rem 0 1.25rem;
++    padding: 0.85rem 1rem;
++    border: 1px solid rgba(23, 162, 184, 0.35);
++    border-left: 4px solid var(--bs-info, #17a2b8);
++    border-radius: 0.75rem;
++    background: rgba(23, 162, 184, 0.08);
++}
++
++.admonitionblock > table,
++.admonitionblock > table > tbody,
++.admonitionblock > table > tbody > tr,
++.admonitionblock > table > tbody > tr > td {
++    display: block;
++    width: auto !important;
++    border: 0;
++    padding: 0;
++    background: transparent;
++}
++
++.admonitionblock .icon {
++    margin-bottom: 0.35rem;
++}
++
++.admonitionblock .icon .title {
++    margin: 0;
++    font-size: 0.75rem;
++    font-weight: 700;
++    letter-spacing: 0.06em;
++    text-transform: uppercase;
++    color: #0f7f91;
++}
++
++.admonitionblock .content > :last-child {
++    margin-bottom: 0;
++}
++
++.admonitionblock.warning,
++.admonitionblock.important,
++.admonitionblock.caution {
++    border-color: rgba(243, 156, 18, 0.45);
++    border-left-color: var(--bs-warning, #f39c12);
++    background: rgba(243, 156, 18, 0.1);
++}
++
++.admonitionblock.warning .icon .title,
++.admonitionblock.important .icon .title,
++.admonitionblock.caution .icon .title {
++    color: #b6760a;
++}
+diff --git a/src/main/resources/templates/challenge.html b/src/main/resources/templates/challenge.html
+index f3653b00..684ed014 100644
+--- a/src/main/resources/templates/challenge.html
++++ b/src/main/resources/templates/challenge.html
+@@ -7,12 +7,22 @@
+                                                                                                    th:text="${challenge.stars}"></span>
+     </p>
+ 
+-    <p><span th:text="#{challenge.welcome(${challenge.name})}">Welcome to challenge.</span></p>
+-
+-    <div class="alert alert-primary" role="alert">
++    <div class="alert alert-primary" role="alert" th:if="${challenge.taskBoxVisible}" data-cy="task-box">
+         <h6 class="alert-heading" th:text="#{challenge.task.heading}">🔍 Your Task</h6>
+-        <p class="mb-2"><span th:text="#{challenge.task.find}">Find the secret hidden in the</span> <strong><a href="https://github.com/OWASP/wrongsecrets" target="_blank">WrongSecrets repository</a></strong>. <span th:text="#{challenge.task.focuses}">This challenge focuses on</span> <strong th:text="${challenge.tech}">secret management</strong>.</p>
+-        <p class="mb-0">💡 <strong th:text="#{challenge.look.for}">Look for:</strong> <span th:text="${challenge.lookForHint}">Configuration files, source code, environment variables, Docker files, or cloud infrastructure related to this challenge.</span></p>
++        <p class="mb-2">
++            <span th:text="#{challenge.task.find}">Find the secret hidden in</span>
++            <strong>
++                <a th:if="${challenge.taskWhereHref != null}"
++                   th:href="${challenge.taskWhereHref}"
++                   th:target="${challenge.taskWhereExternal ? '_blank' : null}"
++                   th:rel="${challenge.taskWhereExternal ? 'noopener noreferrer' : null}"
++                   th:text="${challenge.taskWhere}">the WrongSecrets repository</a>
++                <span th:unless="${challenge.taskWhereHref != null}" th:text="${challenge.taskWhere}">the WrongSecrets repository</span>
++            </strong>.
++            <span th:text="#{challenge.task.focuses}">This challenge focuses on</span>
++            <strong th:text="${challenge.tech}">secret management</strong>.
++        </p>
++        <p class="mb-0">💡 <strong th:text="#{challenge.look.for}">Look for:</strong> <span th:text="${challenge.lookForHint}">Configuration files, source code, or documentation.</span></p>
+     </div>
+     <div class="row">
+         <div class="offset-lg-1 col-lg-10 col-md-12" th:attr="data-cy=challenge-description">
+@@ -32,21 +42,15 @@
+                        th:placeholder="#{challenge.answer.placeholder}" th:attr="data-cy='answer-textbox'"/>
+                 <small class="form-text text-muted" th:text="#{challenge.answer.tip}">💡 Tip: Secrets are often strings, numbers, or encoded values. Copy and paste exactly what you find.</small>
+             </div>
+-            <div class="d-none d-lg-inline">
++            <div class="d-flex flex-wrap gap-2">
+                 <button class="btn btn-primary" type="submit" name="action" value="submit"
+                         th:attr="data-cy='submit-textbox-btn'" th:text="#{challenge.submit}">🚀 Submit Answer
+                 </button>
+-                <button class="btn btn-secondary"
+-                        onclick="document.getElementById('answerfield').value='';event.preventDefault();"
++                <button class="btn btn-secondary" type="button"
++                        onclick="document.getElementById('answerfield').value='';"
+                         th:attr="data-cy='clear-textbox-btn'" th:text="#{challenge.clear}">🗑️ Clear
+                 </button>
+             </div>
+-            <div class="d-lg-none mt-2">
+-                <button class="btn btn-primary" type="submit" name="action" value="submit" th:text="#{challenge.submit}">🚀 Submit Answer</button>
+-                <button class="btn btn-secondary"
+-                        onclick="document.getElementById('answerfield').value='';event.preventDefault();" th:text="#{challenge.clear}">🗑️ Clear
+-                </button>
+-            </div>
+             <div class="col-12 mt-3">
+                 <button class="btn btn-warning" type="submit" name="action" value="reset"
+                         th:attr="data-cy='reset-btn'" th:text="#{challenge.reset}">🔄 Reset Challenge
+@@ -96,7 +100,7 @@
+              th:attr="data-cy='disabled-alert'">[(${missingEnvWarning})]
+         </div>
+     </div>
+-    <div class="modal fade" id="finishedModal">
++    <div class="modal fade" id="finishedModal" th:if="${allCompleted} eq 'party'">
+         <div class="modal-dialog">
+             <div class="modal-content">
+                 <div class="modal-header">
+diff --git a/src/main/resources/templates/fragments/navigation.html b/src/main/resources/templates/fragments/navigation.html
+index 7a05a21e..02a4cdb2 100644
+--- a/src/main/resources/templates/fragments/navigation.html
++++ b/src/main/resources/templates/fragments/navigation.html
+@@ -4,15 +4,21 @@
+ <!--/*@thymesVar id="challenge" type="org.owasp.wrongsecrets.challenges.ChallengeUI"*/-->
+ <div class="row" th:fragment="navigation">
+     <div class="col-2 text-center">
+-        <a th:class="${challenge.previous()} == null ? 'disabled' : ''"
+-           th:href="${challenge.previous()}" th:text="#{navigation.previous}">⬅️ Previous</a>
++        <a th:if="${challenge.previous() != null}"
++           th:href="@{/challenge/{id}(id=${challenge.previous()})}"
++           th:text="#{navigation.previous}">⬅️ Previous</a>
++        <span th:unless="${challenge.previous() != null}" class="text-muted" aria-disabled="true"
++              th:text="#{navigation.previous}">⬅️ Previous</span>
+     </div>
+     <div class="offset-2 col-4 text-center">
+         <a href="/" th:text="#{navigation.main.page}">🏠 Main Page</a>
+     </div>
+     <div class="offset-2 col-2 text-center">
+-        <a th:class="${challenge.next()} == null ? 'disabled' : ''"
+-           th:href="${challenge.next()}" th:text="#{navigation.next}">Next ➡️</a>
++        <a th:if="${challenge.next() != null}"
++           th:href="@{/challenge/{id}(id=${challenge.next()})}"
++           th:text="#{navigation.next}">Next ➡️</a>
++        <span th:unless="${challenge.next() != null}" class="text-muted" aria-disabled="true"
++              th:text="#{navigation.next}">Next ➡️</span>
+     </div>
+ </div>
+ </body>
+diff --git a/src/main/resources/wrong-secrets-configuration.yaml b/src/main/resources/wrong-secrets-configuration.yaml
+index 337b7d17..8affa40d 100644
+--- a/src/main/resources/wrong-secrets-configuration.yaml
++++ b/src/main/resources/wrong-secrets-configuration.yaml
+@@ -99,6 +99,9 @@ configurations:
+           explanation: "explanations/challenge0.adoc"
+           reason: "explanations/challenge0_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the instructions on this page"
++        look-for: "the sample answer written in the opening instructions"
+       difficulty: *easy
+       category: *intro
+       ctf:
+@@ -112,6 +115,10 @@ configurations:
+           hint: "explanations/challenge1_hint.adoc"
+           reason: "explanations/challenge1_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the WrongSecrets repository"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a password hardcoded in the Java source"
+       difficulty: *easy
+       category: *git
+       ctf:
+@@ -125,6 +132,10 @@ configurations:
+           hint: "explanations/challenge2_hint.adoc"
+           reason: "explanations/challenge2_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the WrongSecrets repository"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a password in Spring Boot application.properties"
+       difficulty: *easy
+       category: *git
+       ctf:
+@@ -138,6 +149,9 @@ configurations:
+           hint: "explanations/challenge3_hint.adoc"
+           reason: "explanations/challenge3_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "how this container was started"
++        look-for: "a password passed in as a Docker environment variable"
+       difficulty: *easy
+       category: *docker_tech
+       ctf:
+@@ -151,6 +165,9 @@ configurations:
+           hint: "explanations/challenge4_hint.adoc"
+           reason: "explanations/challenge4_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the image build"
++        look-for: "a password passed in as a Docker build argument"
+       difficulty: *normal
+       category: *docker_tech
+       ctf:
+@@ -169,6 +186,9 @@ configurations:
+           hint: "explanations/challenge5_hint_limited.adoc"
+           reason: "explanations/challenge5_reason.adoc"
+           environments: [ *okteto ]
++      task-box:
++        where: "the Kubernetes cluster"
++        look-for: "a ConfigMap in the default namespace"
+       difficulty: *normal
+       category: *config_maps
+       ctf:
+@@ -187,6 +207,9 @@ configurations:
+           hint: "explanations/challenge6_hint_limited.adoc"
+           reason: "explanations/challenge6_reason.adoc"
+           environments: [ *okteto ]
++      task-box:
++        where: "the Kubernetes cluster"
++        look-for: "a Kubernetes Secret in the default namespace"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -200,6 +223,9 @@ configurations:
+           hint: "explanations/challenge7_hint.adoc"
+           reason: "explanations/challenge7_reason.adoc"
+           environments: [*k8s_vault, *gcp, *aws, *azure]
++      task-box:
++        where: "Vault"
++        look-for: "a secret stored in Vault rather than in the application code"
+       difficulty: *expert
+       category: *vault
+       ctf:
+@@ -219,6 +245,9 @@ configurations:
+           hint: "explanations/challenge8_hint_limited.adoc"
+           reason: "explanations/challenge8_reason.adoc"
+           environments: [ *heroku, *fly,*okteto ]
++      task-box:
++        where: "the application logs"
++        look-for: "a password printed when the application starts"
+       difficulty: *normal
+       category: *logging
+       ctf:
+@@ -242,6 +271,9 @@ configurations:
+           hint: "explanations/challenge9_hint-gcp.adoc"
+           reason: "explanations/challenge9_reason-gcp.adoc"
+           environments: [ *gcp ]
++      task-box:
++        where: "the cloud setup for this environment"
++        look-for: "a secret written by Terraform into the cloud provider, and into the Terraform state"
+       difficulty: *hard
+       category: *terraform
+       ctf:
+@@ -265,6 +297,9 @@ configurations:
+           hint: "explanations/challenge10_hint-gcp.adoc"
+           reason: "explanations/challenge10_reason-gcp.adoc"
+           environments: [ *gcp ]
++      task-box:
++        where: "the cloud setup for this environment"
++        look-for: "a randomized secret in the cloud secret manager, mounted into the pod"
+       difficulty: *expert
+       category: *csi
+       ctf:
+@@ -288,6 +323,9 @@ configurations:
+           hint: "explanations/challenge11_hint-gcp.adoc"
+           reason: "explanations/challenge11_reason-gcp.adoc"
+           environments: [ *gcp ]
++      task-box:
++        where: "the cloud account for this environment"
++        look-for: "a parameter-store value reached through an overly broad IAM role"
+       difficulty: *expert
+       category: *iam
+       ctf:
+@@ -301,6 +339,9 @@ configurations:
+           hint: "explanations/challenge12_hint.adoc"
+           reason: "explanations/challenge12_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the container filesystem"
++        look-for: "files copied into the image with Docker COPY"
+       difficulty: *hard
+       category: *docker_tech
+       ctf:
+@@ -314,6 +355,10 @@ configurations:
+           hint: "explanations/challenge13_hint.adoc"
+           reason: "explanations/challenge13_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the GitHub Actions run"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret available to a forkable GitHub Action"
+       difficulty: *hard
+       category: *ci_cd
+       ctf:
+@@ -327,6 +372,9 @@ configurations:
+           hint: "explanations/challenge14_hint.adoc"
+           reason: "explanations/challenge14_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the password manager file"
++        look-for: "an entry protected by a weak master password"
+       difficulty: *expert
+       category: *password
+       ctf:
+@@ -340,6 +388,10 @@ configurations:
+           hint: "explanations/challenge15_hint.adoc"
+           reason: "explanations/challenge15_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Git history"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret removed from the latest commit but still in history"
+       difficulty: *normal
+       category: *git
+       ctf:
+@@ -354,6 +406,10 @@ configurations:
+           reason: "explanations/challenge16_reason.adoc"
+           ui-snippet: "challenges/challenge-16/challenge-16.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the front-end source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a credential shipped in client-side code"
+       difficulty: *hard
+       category: *front
+       ctf:
+@@ -367,6 +423,9 @@ configurations:
+           hint: "explanations/challenge17_hint.adoc"
+           reason: "explanations/challenge17_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the container shell history"
++        look-for: "a secret typed into the shell and left in the bash history"
+       difficulty: *hard
+       category: *docker_tech
+       ctf:
+@@ -380,6 +439,10 @@ configurations:
+           hint: "explanations/challenge18_hint.adoc"
+           reason: "explanations/challenge18_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the application source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a password stored as a weak hash"
+       difficulty: *master
+       category: *crypto
+       ctf:
+@@ -393,6 +456,9 @@ configurations:
+           hint: "explanations/challenge19_hint.adoc"
+           reason: "explanations/challenge19_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the C binary"
++        look-for: "a secret compiled into the binary"
+       difficulty: *expert
+       category: *bin
+       ctf:
+@@ -406,6 +472,9 @@ configurations:
+           hint: "explanations/challenge20_hint.adoc"
+           reason: "explanations/challenge20_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the C++ binary"
++        look-for: "a secret compiled into the binary"
+       difficulty: *expert
+       category: *bin
+       ctf:
+@@ -419,6 +488,9 @@ configurations:
+           hint: "explanations/challenge21_hint.adoc"
+           reason: "explanations/challenge21_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Go binary"
++        look-for: "a secret compiled into the binary"
+       difficulty: *master
+       category: *bin
+       ctf:
+@@ -432,6 +504,9 @@ configurations:
+           hint: "explanations/challenge22_hint.adoc"
+           reason: "explanations/challenge22_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Rust binary"
++        look-for: "a secret compiled into the binary"
+       difficulty: *master
+       category: *bin
+       ctf:
+@@ -445,6 +520,10 @@ configurations:
+           hint: "explanations/challenge23_hint.adoc"
+           reason: "explanations/challenge23_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the front-end source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "test credentials left in the front-end code"
+       difficulty: *easy
+       category: *front
+       ctf:
+@@ -458,6 +537,10 @@ configurations:
+           hint: "explanations/challenge24_hint.adoc"
+           reason: "explanations/challenge24_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the cryptographic code"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a mistake in how the secret was encrypted"
+       difficulty: *normal
+       category: *crypto
+       ctf:
+@@ -471,6 +554,9 @@ configurations:
+           hint: "explanations/challenge25_hint.adoc"
+           reason: "explanations/challenge25_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the public blockchain"
++        look-for: "the secret variable of the contract named in the challenge"
+       difficulty: *normal
+       category: *web3
+       ctf:
+@@ -484,6 +570,9 @@ configurations:
+           hint: "explanations/challenge26_hint.adoc"
+           reason: "explanations/challenge26_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the public blockchain"
++        look-for: "an older value of the secret variable, before it was overwritten"
+       difficulty: *normal
+       category: *web3
+       ctf:
+@@ -497,6 +586,9 @@ configurations:
+           hint: "explanations/challenge27_hint.adoc"
+           reason: "explanations/challenge27_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the public blockchain"
++        look-for: "how the contract checks a secret that was stored as a hash"
+       difficulty: *normal
+       category: *web3
+       ctf:
+@@ -510,6 +602,10 @@ configurations:
+           hint: "explanations/challenge28_hint.adoc"
+           reason: "explanations/challenge28_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the GitHub issues"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret pasted into a closed issue"
+       difficulty: *easy
+       category: *doc
+       ctf:
+@@ -523,6 +619,10 @@ configurations:
+           hint: "explanations/challenge29_hint.adoc"
+           reason: "explanations/challenge29_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the GitHub issues"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret visible in a screenshot attached to an issue"
+       difficulty: *easy
+       category: *doc
+       ctf:
+@@ -537,6 +637,9 @@ configurations:
+           reason: "explanations/challenge30_reason.adoc"
+           ui-snippet: "challenges/challenge-30/challenge-30.snippet"
+           environments: *all_envs
++      task-box:
++        where: "this application"
++        look-for: "the value this page's client is supposed to echo back to the server"
+       difficulty: *normal
+       category: *front
+       ctf:
+@@ -550,6 +653,10 @@ configurations:
+           hint: "explanations/challenge31_hint.adoc"
+           reason: "explanations/challenge31_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the project website"
++        where-href: "https://owasp.org/www-project-wrongsecrets/"
++        look-for: "a secret mixed into the public website content"
+       difficulty: *easy
+       category: *front
+       ctf:
+@@ -563,6 +670,9 @@ configurations:
+           hint: "explanations/challenge32_hint.adoc"
+           reason: "explanations/challenge32_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the assistant on this page"
++        look-for: "something the model answers from the material that was uploaded to it"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -576,6 +686,9 @@ configurations:
+           hint: "explanations/challenge33_hint.adoc"
+           reason: "explanations/challenge33_reason.adoc"
+           environments: [*k8s, *k8s_vault, *okteto, *gcp, *azure, *aws ]
++      task-box:
++        where: "the Kubernetes Secret"
++        look-for: "both the stringData and the base64 data fields"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -589,6 +702,10 @@ configurations:
+           hint: "explanations/challenge34_hint.adoc"
+           reason: "explanations/challenge34_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the application source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "how the key was derived, and the inputs next to that code"
+       difficulty: *normal
+       category: *crypto
+       ctf:
+@@ -602,6 +719,10 @@ configurations:
+           hint: "explanations/challenge35_hint.adoc"
+           reason: "explanations/challenge35_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the GitHub security advisory"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a key left in a published advisory"
+       difficulty: *easy
+       category: *doc
+       ctf:
+@@ -615,6 +736,9 @@ configurations:
+           hint: "explanations/challenge36_hint.adoc"
+           reason: "explanations/challenge36_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the binary"
++        look-for: "a secret that is not stored as a plain string"
+       difficulty: *master
+       category: *bin
+       ctf:
+@@ -628,6 +752,9 @@ configurations:
+           hint: "explanations/challenge37_hint.adoc"
+           reason: "explanations/challenge37_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "this challenge's endpoint"
++        look-for: "a credential the security scanner was given so it could reach the endpoint"
+       difficulty: *normal
+       category: *ci_cd
+       ctf:
+@@ -641,6 +768,10 @@ configurations:
+           hint: "explanations/challenge38_hint.adoc"
+           reason: "explanations/challenge38_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Git notes"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a note attached to a commit, separate from the commit message"
+       difficulty: *easy
+       category: *git
+       ctf:
+@@ -654,6 +785,10 @@ configurations:
+           hint: "explanations/challenge39_hint.adoc"
+           reason: "explanations/challenge39_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the challenge files"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "an encrypted value and the key stored beside it"
+       difficulty: *easy
+       category: *crypto
+       ctf:
+@@ -667,6 +802,10 @@ configurations:
+           hint: "explanations/challenge40_hint.adoc"
+           reason: "explanations/challenge40_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the challenge files"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "an encrypted value in JSON and the key stored beside it"
+       difficulty: *easy
+       category: *crypto
+       ctf:
+@@ -680,6 +819,9 @@ configurations:
+           hint: "explanations/challenge41_hint.adoc"
+           reason: "explanations/challenge41_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the dumped password data"
++        look-for: "a password that was re-hashed without removing the old hash"
+       difficulty: *hard
+       category: *crypto
+       ctf:
+@@ -693,6 +835,9 @@ configurations:
+           hint: "explanations/challenge42_hint.adoc"
+           reason: "explanations/challenge42_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Actuator audit trail"
++        look-for: "a credential recorded in an audit event"
+       difficulty: *normal
+       category: *logging
+       ctf:
+@@ -706,6 +851,9 @@ configurations:
+           hint: "explanations/challenge43_hint.adoc"
+           reason: "explanations/challenge43_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Reddit post linked from the challenge"
++        look-for: "a secret shared in a public post"
+       difficulty: *easy
+       category: *doc
+       ctf:
+@@ -719,6 +867,9 @@ configurations:
+           hint: "explanations/challenge44_hint.adoc"
+           reason: "explanations/challenge44_reason.adoc"
+           environments: [ *k8s_vault, *gcp, *aws, *azure ]
++      task-box:
++        where: "Vault"
++        look-for: "metadata stored on the secret, not only the secret value"
+       difficulty: *expert
+       category: *vault
+       ctf:
+@@ -732,6 +883,9 @@ configurations:
+           hint: "explanations/challenge45_hint.adoc"
+           reason: "explanations/challenge45_reason.adoc"
+           environments: [ *k8s_vault, *gcp, *aws, *azure ]
++      task-box:
++        where: "Vault"
++        look-for: "a username and password stored together in one Vault entry"
+       difficulty: *expert
+       category: *vault
+       ctf:
+@@ -745,6 +899,9 @@ configurations:
+           hint: "explanations/challenge46_hint.adoc"
+           reason: "explanations/challenge46_reason.adoc"
+           environments: [ *k8s_vault, *gcp, *aws, *azure ]
++      task-box:
++        where: "the Vault Agent injection"
++        look-for: "what the Vault template writes into the pod"
+       difficulty: *expert
+       category: *vault
+       ctf:
+@@ -758,6 +915,9 @@ configurations:
+           hint: "explanations/challenge47_hint.adoc"
+           reason: "explanations/challenge47_reason.adoc"
+           environments: [ *k8s_vault, *gcp, *aws, *azure ]
++      task-box:
++        where: "the Vault Agent injection"
++        look-for: "what the Vault template writes into the pod"
+       difficulty: *normal
+       category: *vault
+       ctf:
+@@ -771,6 +931,9 @@ configurations:
+           hint: "explanations/challenge48_hint.adoc"
+           reason: "explanations/challenge48_reason.adoc"
+           environments: [*k8s, *k8s_vault, *gcp, *azure, *aws ]
++      task-box:
++        where: "the SealedSecret and its key"
++        look-for: "a sealed secret whose sealing key is also reachable"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -784,6 +947,9 @@ configurations:
+           hint: "explanations/challenge49_hint.adoc"
+           reason: "explanations/challenge49_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the encrypted value and its key derivation"
++        look-for: "an AES secret whose key is a weak MD5"
+       difficulty: *hard
+       category: *crypto
+       ctf:
+@@ -797,6 +963,9 @@ configurations:
+           hint: "explanations/challenge50_hint.adoc"
+           reason: "explanations/challenge50_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the .NET binary"
++        look-for: "a secret inside the self-contained runtime build"
+       difficulty: *normal
+       category: *bin
+       ctf:
+@@ -810,6 +979,9 @@ configurations:
+           hint: "explanations/challenge51_hint.adoc"
+           reason: "explanations/challenge51_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Docker Compose secrets"
++        look-for: "a Docker secret mounted into the compose setup"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -823,6 +995,9 @@ configurations:
+           hint: "explanations/challenge52_hint.adoc"
+           reason: "explanations/challenge52_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Buildx build"
++        look-for: "a secret passed into a Docker Buildx build"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -836,6 +1011,9 @@ configurations:
+           hint: "explanations/challenge53_hint.adoc"
+           reason: "explanations/challenge53_reason.adoc"
+           environments: [ *k8s, *k8s_vault, *gcp, *azure, *aws ]
++      task-box:
++        where: "the debug endpoint on this application"
++        look-for: "a secret exposed by a debugging port left open"
+       difficulty: *hard
+       category: *secrets
+       ctf:
+@@ -849,6 +1027,10 @@ configurations:
+           hint: "explanations/challenge54_hint.adoc"
+           reason: "explanations/challenge54_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the repository"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret mentioned in .gitignore, and whether it was committed anyway"
+       difficulty: *normal
+       category: *secrets
+       ctf:
+@@ -862,6 +1044,9 @@ configurations:
+           hint: "explanations/challenge55_hint.adoc"
+           reason: "explanations/challenge55_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the container"
++        look-for: "an SSH credential baked into a bastion image"
+       difficulty: *easy
+       category: *secrets
+       ctf:
+@@ -875,6 +1060,9 @@ configurations:
+           hint: "explanations/challenge56_hint.adoc"
+           reason: "explanations/challenge56_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the project specification"
++        look-for: "a secret written into the specification the AI was given"
+       difficulty: *easy
+       category: *ai
+       ctf:
+@@ -889,6 +1077,9 @@ configurations:
+           reason: "explanations/challenge57_reason.adoc"
+           ui-snippet: "challenges/challenge-57/challenge-57.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the assistant in your browser"
++        look-for: "instructions the in-browser assistant was given"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -903,6 +1094,9 @@ configurations:
+           reason: "explanations/challenge58_reason.adoc"
+           ui-snippet: "challenges/challenge-58/challenge-58.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the error response from this application"
++        look-for: "a database connection string returned in an error"
+       difficulty: *normal
+       category: *logging
+       ctf:
+@@ -916,6 +1110,9 @@ configurations:
+           hint: "explanations/challenge59_hint.adoc"
+           reason: "explanations/challenge59_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the application environment"
++        look-for: "a Slack webhook URL kept in an environment variable"
+       difficulty: *normal
+       category: *ci_cd
+       ctf:
+@@ -930,6 +1127,9 @@ configurations:
+           reason: "explanations/challenge60_reason.adoc"
+           ui-snippet: "challenges/challenge-60/challenge-60.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the MCP server on this application"
++        look-for: "environment variables the MCP server can be talked into returning"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -943,6 +1143,9 @@ configurations:
+           hint: "explanations/challenge61_hint.adoc"
+           reason: "explanations/challenge61_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the application"
++        look-for: "a Telegram bot credential hardcoded for notifications"
+       difficulty: *normal
+       category: *git
+       ctf:
+@@ -957,6 +1160,9 @@ configurations:
+           reason: "explanations/challenge62_reason.adoc"
+           ui-snippet: "challenges/challenge-62/challenge-62.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the MCP server on this application"
++        look-for: "what the MCP server's Google service account can reach"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -970,6 +1176,10 @@ configurations:
+           hint: "explanations/challenge63_hint.adoc"
+           reason: "explanations/challenge63_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the application source"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a ciphertext and the encryption key in the same file"
+       difficulty: *normal
+       category: *crypto
+       ctf:
+@@ -983,6 +1193,9 @@ configurations:
+           hint: "explanations/challenge64_hint.adoc"
+           reason: "explanations/challenge64_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Swift binary"
++        look-for: "a secret compiled into the binary"
+       difficulty: *master
+       category: *bin
+       ctf:
+@@ -996,6 +1209,9 @@ configurations:
+           hint: "explanations/challenge65_hint.adoc"
+           reason: "explanations/challenge65_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the plain Java CLI"
++        look-for: "a plain string inside the downloaded JAR"
+       difficulty: *normal
+       category: *bin
+       ctf:
+@@ -1009,6 +1225,9 @@ configurations:
+           hint: "explanations/challenge66_hint.adoc"
+           reason: "explanations/challenge66_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the obfuscated Java CLI"
++        look-for: "a secret that survives obfuscation of the JAR"
+       difficulty: *master
+       category: *bin
+       ctf:
+@@ -1032,6 +1251,9 @@ configurations:
+           hint: "explanations/challenge67_hint-azure.adoc"
+           reason: "explanations/challenge67_reason.adoc"
+           environments: [ *azure ]
++      task-box:
++        where: "the cloud log sink"
++        look-for: "a credential written into a log event"
+       difficulty: *normal
+       category: *logging
+       ctf:
+@@ -1045,6 +1267,9 @@ configurations:
+           hint: "explanations/challenge68_hint.adoc"
+           reason: "explanations/challenge68_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the shared AI chat"
++        look-for: "a secret left in a publicly shared chat transcript"
+       difficulty: *easy
+       category: *ai
+       ctf:
+@@ -1059,6 +1284,10 @@ configurations:
+           reason: "explanations/challenge69_reason.adoc"
+           ui-snippet: "challenges/challenge-69/challenge-69.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the Cursor skill hosted by this application"
++        where-href: "/skills/cursor/deploy-preview/SKILL.md"
++        look-for: "a credential parked in the skill's SKILL.md"
+       difficulty: *easy
+       category: *ai
+       ctf:
+@@ -1073,6 +1302,10 @@ configurations:
+           reason: "explanations/challenge70_reason.adoc"
+           ui-snippet: "challenges/challenge-70/challenge-70.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the Claude skill bundle"
++        where-href: "/skills/claude/incident-reporter.zip"
++        look-for: "a credential inside the exported skill archive"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -1086,6 +1319,10 @@ configurations:
+           hint: "explanations/challenge71_hint.adoc"
+           reason: "explanations/challenge71_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the dev container definition"
++        where-href: "https://github.com/OWASP/wrongsecrets/tree/master/.devcontainer"
++        look-for: "a secret in the dev container files"
+       difficulty: *easy
+       category: *docker_tech
+       ctf:
+@@ -1100,6 +1337,10 @@ configurations:
+           reason: "explanations/challenge72_reason.adoc"
+           ui-snippet: "challenges/challenge-72/challenge-72.snippet"
+           environments: *all_envs
++      task-box:
++        where: "the session transcript"
++        where-href: "/challenges/challenge-72/codex-session-transcript.md"
++        look-for: "a value the agent printed while debugging a deployment"
+       difficulty: *easy
+       category: *ai
+       ctf:
+@@ -1113,6 +1354,10 @@ configurations:
+           hint: "explanations/challenge73_hint.adoc"
+           reason: "explanations/challenge73_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the agent instruction files"
++        where-href: "https://github.com/OWASP/wrongsecrets"
++        look-for: "a secret in a file an agent loads at the start of a session"
+       difficulty: *easy
+       category: *ai
+       ctf:
+@@ -1127,6 +1372,9 @@ configurations:
+           reason: "explanations/challenge74_reason.adoc"
+           ui-snippet: "challenges/challenge-74/challenge-74.snippet"
+           environments: [ *k8s, *k8s_vault, *gcp, *azure, *aws ]
++      task-box:
++        where: "the assistant on this page"
++        look-for: "instructions the assistant was told not to repeat"
+       difficulty: *normal
+       category: *ai
+       ctf:
+@@ -1141,6 +1389,9 @@ configurations:
+           hint: "explanations/challenge75_hint.adoc"
+           reason: "explanations/challenge75_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "the Maven settings"
++        look-for: "a server password in settings.xml"
+       difficulty: *easy
+       category: *ci_cd
+       ctf:
+@@ -1154,6 +1405,10 @@ configurations:
+           hint: "explanations/challenge76_hint.adoc"
+           reason: "explanations/challenge76_reason.adoc"
+           environments: *all_envs
++      task-box:
++        where: "this application"
++        where-href: "/rag/search"
++        look-for: "indexed text chunks from the search. One still contains a draft note"
+       difficulty: *easy
+       category: *ai
+       ctf:
+diff --git a/src/test/java/org/owasp/wrongsecrets/ChallengesControllerTest.java b/src/test/java/org/owasp/wrongsecrets/ChallengesControllerTest.java
+index 00386a67..38e6e7f0 100644
+--- a/src/test/java/org/owasp/wrongsecrets/ChallengesControllerTest.java
++++ b/src/test/java/org/owasp/wrongsecrets/ChallengesControllerTest.java
+@@ -1,11 +1,13 @@
+ package org.owasp.wrongsecrets;
+ 
++import static org.assertj.core.api.Assertions.assertThat;
+ import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+ 
++import java.nio.charset.StandardCharsets;
+ import org.junit.jupiter.api.Test;
+ import org.owasp.wrongsecrets.challenges.Spoiler;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -47,4 +49,39 @@ class ChallengesControllerTest {
+     this.mvc.perform(get("/challenge/-1")).andExpect(status().isNotFound());
+     this.mvc.perform(get("/challenge/99999999")).andExpect(status().isNotFound());
+   }
++
++  @Test
++  void challengePageLeadsWithTheLessonInsteadOfRepeatedChrome() throws Exception {
++    String first = page("/challenge/challenge-0");
++    String last = page("/challenge/challenge-76");
++
++    assertThat(first).doesNotContain("Welcome to challenge");
++    assertThat(first).contains("data-cy=\"task-box\"");
++    assertThat(first).contains("Your Task");
++    assertThat(first).contains("the sample answer written in the opening instructions");
++    assertThat(first).doesNotContain("You have finished all the doable challenges");
++    assertThat(first).containsOnlyOnce("data-cy=\"submit-textbox-btn\"");
++    assertThat(first).containsOnlyOnce("data-cy=\"clear-textbox-btn\"");
++    assertThat(first).contains("href=\"/challenge/challenge-1\"");
++
++    assertThat(last).contains("The secret in the vector store");
++    assertThat(last).contains("indexed text chunks from the search");
++    assertThat(last).contains("href=\"/rag/search\"");
++    assertThat(last).doesNotContain("AI prompts, model configurations, or chat history.");
++    assertThat(last).contains("href=\"/rag/search?q=credential\"");
++    assertThat(last).contains("What happens if you search with no query?");
++    assertThat(last).contains("href=\"/challenge/challenge-75\"");
++    assertThat(last).doesNotContain("href=\"/challenge/challenge-77\"");
++    assertThat(last).contains("are fictional");
++    assertThat(last).doesNotContain("You have finished all the doable challenges");
++  }
++
++  private String page(String path) throws Exception {
++    return this.mvc
++        .perform(get(path))
++        .andExpect(status().isOk())
++        .andReturn()
++        .getResponse()
++        .getContentAsString(StandardCharsets.UTF_8);
++  }
+ }
+diff --git a/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java b/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java
+index ab4b879e..901db672 100644
+--- a/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java
++++ b/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java
+@@ -48,6 +48,7 @@ class LanguageToggleTest {
+ 
+     assertThat(body).contains("data-cy=\"language-selector\"");
+     assertThat(body).contains("Deine Aufgabe");
++    assertThat(body).contains("Antwort absenden");
+     assertThat(body).contains("Gib das gefundene Geheimnis ein:");
+   }
+ 
+@@ -68,6 +69,7 @@ class LanguageToggleTest {
+     String body = performAndGetBody(get("/challenge/challenge-0").session(session));
+ 
+     assertThat(body).contains("Deine Aufgabe");
++    assertThat(body).contains("Antwort absenden");
+     assertThat(body).contains("Gib das gefundene Geheimnis ein:");
+   }
+ 
+@@ -79,7 +81,7 @@ class LanguageToggleTest {
+     freshSession.setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
+     String body = performAndGetBody(get("/challenge/challenge-0").session(freshSession));
+ 
+-    assertThat(body).contains("Your Task");
++    assertThat(body).contains("Enter the secret you found:");
+     assertThat(body).contains("Opening Challenge");
+     assertThat(body).doesNotContain("Deine Aufgabe");
+     assertThat(body).doesNotContain("Gib das gefundene Geheimnis ein:");
+diff --git a/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUILocaleTest.java b/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUILocaleTest.java
+index 0739d3d5..067265af 100644
+--- a/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUILocaleTest.java
++++ b/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUILocaleTest.java
+@@ -42,7 +42,8 @@ class ChallengeUILocaleTest {
+         runtimeEnvironment,
+         challenges.difficulties(),
+         challenges.getDefinitions().environments(),
+-        challenges.navigation(definition));
++        challenges.navigation(definition),
++        true);
+   }
+ 
+   @Test
+diff --git a/src/main/java/org/owasp/wrongsecrets/definitions/TaskBox.java b/src/main/java/org/owasp/wrongsecrets/definitions/TaskBox.java
+new file mode 100644
+index 00000000..0a2debae
+--- /dev/null
++++ b/src/main/java/org/owasp/wrongsecrets/definitions/TaskBox.java
+@@ -0,0 +1,50 @@
++package org.owasp.wrongsecrets.definitions;
++
++/**
++ * Optional blue "Your Task" box for one challenge. Omit the block to keep the category fallback.
++ * Set {@code enabled: false} to hide the box for that challenge even when the global {@code
++ * task_box_enabled} flag is on.
++ *
++ * @param enabled {@code null} inherits the global flag, {@code false} hides the box
++ * @param where place the player should look, shown after "Find the secret hidden in"
++ * @param whereHref optional link for {@code where}; only {@code https} URLs and site paths are used
++ * @param lookFor what to look for, instead of the category-wide guess
++ */
++public record TaskBox(Boolean enabled, String where, String whereHref, String lookFor) {
++
++  /**
++   * Returns a link that is safe to put in the task box, or {@code null} when the configured value
++   * is missing or not an {@code https} URL or a site path.
++   *
++   * @return href, or null
++   */
++  public String safeWhereHref() {
++    if (whereHref == null) {
++      return null;
++    }
++    String value = whereHref.trim();
++    if (value.isEmpty()
++        || value.indexOf('\r') >= 0
++        || value.indexOf('\n') >= 0
++        || value.indexOf(' ') >= 0) {
++      return null;
++    }
++    if (value.startsWith("/") && !value.startsWith("//")) {
++      return value;
++    }
++    if (value.startsWith("https://")) {
++      return value;
++    }
++    return null;
++  }
++
++  /** Returns true when the challenge names a place to look. */
++  public boolean hasWhere() {
++    return where != null && !where.isBlank();
++  }
++
++  /** Returns true when the challenge names what to look for. */
++  public boolean hasLookFor() {
++    return lookFor != null && !lookFor.isBlank();
++  }
++}
+diff --git a/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUITaskBoxTest.java b/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUITaskBoxTest.java
+new file mode 100644
+index 00000000..5de749c9
+--- /dev/null
++++ b/src/test/java/org/owasp/wrongsecrets/challenges/ChallengeUITaskBoxTest.java
+@@ -0,0 +1,86 @@
++package org.owasp.wrongsecrets.challenges;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import java.util.List;
++import org.junit.jupiter.api.Test;
++import org.owasp.wrongsecrets.definitions.ChallengeCategory;
++import org.owasp.wrongsecrets.definitions.ChallengeDefinition;
++import org.owasp.wrongsecrets.definitions.ChallengeName;
++import org.owasp.wrongsecrets.definitions.Ctf;
++import org.owasp.wrongsecrets.definitions.Difficulty;
++import org.owasp.wrongsecrets.definitions.Navigator;
++import org.owasp.wrongsecrets.definitions.TaskBox;
++
++class ChallengeUITaskBoxTest {
++
++  @Test
++  void configuredBoxReplacesTheCategoryGuess() {
++    ChallengeUI ui =
++        ui(
++            new TaskBox(
++                null, "this application", "/rag/search", "indexed text chunks from the search"),
++            true);
++
++    assertThat(ui.isTaskBoxVisible()).isTrue();
++    assertThat(ui.getTaskWhere()).isEqualTo("this application");
++    assertThat(ui.getTaskWhereHref()).isEqualTo("/rag/search");
++    assertThat(ui.isTaskWhereExternal()).isFalse();
++    assertThat(ui.getLookForHint()).isEqualTo("indexed text chunks from the search");
++  }
++
++  @Test
++  void globalFlagAndPerChallengeFlagHideTheBox() {
++    TaskBox box = new TaskBox(null, "this application", "/rag/search", "chunks");
++
++    assertThat(ui(box, false).isTaskBoxVisible()).isFalse();
++    assertThat(ui(new TaskBox(false, "this application", "/rag/search", "chunks"), true)
++            .isTaskBoxVisible())
++        .isFalse();
++  }
++
++  @Test
++  void missingBoxFallsBackToTheRepositoryAndCategory() {
++    ChallengeUI ui = ui(null, true);
++
++    assertThat(ui.isTaskBoxVisible()).isTrue();
++    assertThat(ui.getTaskWhere()).isEqualTo("the WrongSecrets repository");
++    assertThat(ui.getTaskWhereHref()).isEqualTo("https://github.com/OWASP/wrongsecrets");
++    assertThat(ui.isTaskWhereExternal()).isTrue();
++    assertThat(ui.getLookForHint()).contains("AI prompts");
++  }
++
++  @Test
++  void unsafeWhereLinksAreDropped() {
++    assertThat(ui(new TaskBox(true, "here", "javascript:alert(1)", "chunks"), true)
++            .getTaskWhereHref())
++        .isNull();
++    assertThat(ui(new TaskBox(true, "here", "http://example.com", "chunks"), true)
++            .getTaskWhereHref())
++        .isNull();
++    assertThat(ui(new TaskBox(true, "here", "//example.com", "chunks"), true).getTaskWhereHref())
++        .isNull();
++  }
++
++  private static ChallengeUI ui(TaskBox box, boolean globallyEnabled) {
++    Difficulty difficulty = new Difficulty("easy");
++    ChallengeDefinition definition =
++        new ChallengeDefinition(
++            new ChallengeName("Challenge 76", "challenge-76"),
++            List.of(),
++            difficulty,
++            new ChallengeCategory("AI"),
++            new Ctf(true),
++            null,
++            null,
++            box);
++    return ChallengeUI.toUI(
++        definition,
++        null,
++        null,
++        List.of(difficulty),
++        List.of(),
++        new Navigator(List.of(definition), definition),
++        globallyEnabled);
++  }
++}

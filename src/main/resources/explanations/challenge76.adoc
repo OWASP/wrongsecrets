@@ -1,25 +1,6 @@
-=== Challenge 76: Find the Secret Indexed in the RAG Vector Store
+=== The secret in the vector store
 
-Retrieval augmented generation (RAG) pipelines answer questions by first looking
-up relevant passages in a vector store and then feeding those passages to a large
-language model. To build that store, documents are split into chunks, turned into
-embeddings and indexed. The chunks themselves stay readable: a search endpoint
-returns the original text of every chunk it considers relevant.
-
-That is exactly what went wrong in this challenge. A development team indexed its
-runbooks, meeting notes and draft API documentation into a vector store that is
-reachable from the application without any authentication:
-
-GET link:/rag/search[/rag/search]
-
-The endpoint takes an optional query parameter `q` and returns the indexed text
-chunks that the vector store scores as relevant to it. Without a query it returns
-every indexed chunk. One of the
-chunks was indexed while it still contained a draft note with the credential of
-the nightly embedding job.
-
-Browse the indexed chunks through the endpoint and submit the credential you find
-in them.
+A dev team fed their runbooks into a RAG search. Something else went in with them.
 
 [NOTE]
 ====
@@ -27,3 +8,18 @@ The endpoint and every credential in this challenge are fictional. Nothing is
 sent over the network: the application embeds the chunks and searches its own
 in-memory vector index at startup.
 ====
+
+Retrieval augmented generation (RAG) answers a question by looking up passages
+in a vector store, then handing those passages to a language model. The store
+keeps the original text of each chunk. A search returns that text.
+
+This team indexed runbooks, meeting notes, and draft API documentation into a
+store the application exposes with no authentication:
+
+link:/rag/search[/rag/search]
+
+The endpoint takes an optional query parameter `q`. With no query it returns
+every indexed chunk. One chunk still contains a draft note with the credential
+of the nightly embedding job.
+
+Open the search, read the chunks, and submit the credential you find.

@@ -1,5 +1,7 @@
 *Pourquoi un magasin vectoriel RAG fuit les secrets des documents qu'il a indexés*
 
+C'est ainsi qu'un identifiant se retrouve dans la réponse d'un chatbot : le modèle répète le fragment renvoyé par le magasin.
+
 La génération augmentée par récupération stocke le texte des documents afin qu'une
 recherche puisse le renvoyer plus tard. Ce texte ne disparaît pas grâce à l'étape
 d'embedding : les embeddings sont calculés à partir des fragments, mais les

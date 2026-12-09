@@ -1,16 +1,5 @@
-Puedes resolver este desafío con los siguientes pasos:
+Prueba esto en orden. Para cuando veas la credencial.
 
-1. Abre el endpoint de búsqueda sin autenticación del almacén vectorial en memoria:
-- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
-- Devuelve los cuatro fragmentos de texto indexados como JSON.
-
-2. Lee los fragmentos y busca el que menciona una credencial:
-- El fragmento con la "Draft API note" contiene la credencial del trabajo nocturno
-  de embeddings.
-
-3. Envía esa credencial como respuesta (todo lo que hay después de
-  "uses the credential ").
-
-También puedes acotar la búsqueda, por ejemplo con `q=credential`, pero el secreto
-solo queda expuesto porque el fragmento fue indexado antes de que la nota en
-borrador se limpiara.
+. ¿Qué pasa si buscas sin consulta? Abre link:/rag/search[/rag/search].
+. Acota la búsqueda. Prueba link:/rag/search?q=credential[/rag/search?q=credential].
+. Último recurso. Envía solo el valor entre `uses the credential ` y ` for the nightly embedding job`, sin espacios extra. Está en el fragmento titulado "Draft API note".

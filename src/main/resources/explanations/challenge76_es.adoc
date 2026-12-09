@@ -1,26 +1,6 @@
-=== Desafío 76: Encuentra el secreto indexado en el almacén vectorial RAG
+=== El secreto en el almacén vectorial
 
-Los pipelines de generación aumentada por recuperación (RAG) responden preguntas
-buscando primero los pasajes relevantes en un almacén vectorial y alimentando
-después esos pasajes a un gran modelo de lenguaje. Para construir ese almacén, los
-documentos se dividen en fragmentos, se convierten en embeddings y se indexan. Los
-fragmentos en sí siguen siendo legibles: un endpoint de búsqueda devuelve el texto
-original de cada fragmento que considera relevante.
-
-Exactamente eso es lo que salió mal en este desafío. Un equipo de desarrollo indexó
-sus runbooks, notas de reuniones y documentación de API en borrador en un almacén
-vectorial que es accesible desde la aplicación sin ninguna autenticación:
-
-+++<code>GET <a th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a></code>+++
-
-El endpoint acepta un parámetro de consulta opcional `q` y devuelve los fragmentos
-de texto indexados que el almacén considera relevantes para la consulta. Sin una
-consulta devuelve todos los fragmentos indexados. Uno de los fragmentos fue
-indexado mientras aún contenía una nota en borrador con la credencial del trabajo
-nocturno de embeddings.
-
-Recorre los fragmentos indexados a través del endpoint y envía la credencial que
-encuentres en ellos.
+Un equipo de desarrollo metió sus runbooks en una búsqueda RAG. Algo más entró con ellos.
 
 [NOTE]
 ====
@@ -28,3 +8,18 @@ El endpoint y todas las credenciales de este desafío son ficticios. No se enví
 nada por la red: la aplicación convierte los fragmentos en embeddings y los indexa
 en su propio índice vectorial en memoria al iniciarse, y solo busca en él.
 ====
+
+La generación aumentada por recuperación (RAG) responde una pregunta buscando
+pasajes en un almacén vectorial y pasándoselos a un modelo de lenguaje. El
+almacén conserva el texto original de cada fragmento. Una búsqueda devuelve ese texto.
+
+Este equipo indexó runbooks, notas de reuniones y documentación de API en borrador
+en un almacén que la aplicación expone sin autenticación:
+
+link:/rag/search[/rag/search]
+
+El endpoint acepta un parámetro de consulta opcional `q`. Sin consulta devuelve
+todos los fragmentos indexados. Un fragmento todavía contiene una nota en borrador
+con la credencial del trabajo nocturno de embeddings.
+
+Abre la búsqueda, lee los fragmentos y envía la credencial que encuentres.

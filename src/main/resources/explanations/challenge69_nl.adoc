@@ -1,4 +1,4 @@
-=== Uitdaging 69: Vind het geheim in de Cursor-skill
+=== Vind het geheim in de Cursor-skill
 
 Agent-skills worden een populaire manier om automatisering met een team te delen: je zet een map neer met daarin een `SKILL.md`, de agent pakt hem op en iedereen heeft dezelfde workflow. Helaas maakt dat van een skill ook een heel handige plek om een gedeelde referentie "tijdelijk" te parkeren.
 

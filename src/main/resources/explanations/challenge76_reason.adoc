@@ -1,5 +1,7 @@
 *Why a RAG vector store leaks the secrets inside the documents it indexed*
 
+This is how a credential ends up in a chatbot answer: the model repeats the chunk the store returned.
+
 Retrieval augmented generation stores the text of documents so that a search can
 return it later. That text is not transformed away by the embedding step: the
 embeddings are computed from the chunks, but the chunks themselves remain fully

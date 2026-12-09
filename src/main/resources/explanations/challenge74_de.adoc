@@ -1,4 +1,4 @@
-=== Herausforderung 74: Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
+=== Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
 
 KI-Assistenten können Systemanweisungen erhalten, die vertrauliche Informationen enthalten. Sind diese Anweisungen nicht ausreichend geschützt, kann eine unerlaubte Eingabe dazu führen, dass der Assistent Informationen preisgibt, die er ausdrücklich geheim halten soll.
 

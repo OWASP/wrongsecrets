@@ -1,5 +1,7 @@
 *Waarom een RAG-vectorstore de geheimen lekt van de documenten die hij indexeerde*
 
+Zo belandt een inloggegeven in een chatbotantwoord: het model herhaalt de brok die de store teruggeeft.
+
 Retrieval augmented generation slaat de tekst van documenten op zodat een zoekopdracht
 die tekst later kan retourneren. Die tekst verdwijnt niet door de embedding-stap: de
 embeddings worden uit de brokken berekend, maar de brokken zelf blijven volledig

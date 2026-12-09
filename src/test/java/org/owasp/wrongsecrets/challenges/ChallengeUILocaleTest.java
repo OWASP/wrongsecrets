@@ -42,7 +42,8 @@ class ChallengeUILocaleTest {
         runtimeEnvironment,
         challenges.difficulties(),
         challenges.getDefinitions().environments(),
-        challenges.navigation(definition));
+        challenges.navigation(definition),
+        true);
   }
 
   @Test

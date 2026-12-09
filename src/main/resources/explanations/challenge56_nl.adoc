@@ -1,4 +1,4 @@
-=== Uitdaging 56: vind het geheim in de projectspecificatie
+=== Vind het geheim in de projectspecificatie
 
 We wilden zien of AI een uitdaging voor ons kon maken. Zoals elke WrongSecrets-uitdaging moet er een "secret" in zitten die ergens wordt blootgesteld. AI moest deze uitdaging maken met een voorbeeld van een agentic plan met secrets.
 

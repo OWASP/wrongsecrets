@@ -1,15 +1,5 @@
-Je kunt deze uitdaging oplossen met de volgende stappen:
+Probeer dit in deze volgorde. Stop zodra je het inloggegeven ziet.
 
-1. Open het niet-geauthenticeerde zoekendpoint van de vectorstore in het geheugen:
-- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
-- Het retourneert alle vier geïndexeerde tekstbrokken als JSON.
-
-2. Lees de brokken en zoek degene die een inloggegeven noemt:
-- De brok met de "Draft API note" bevat het inloggegeven van de nachtelijke
-  embedding-job.
-
-3. Dien dat inloggegeven in als antwoord (alles na "uses the credential ").
-
-Je kunt de zoekopdracht ook verfijnen, bijvoorbeeld met `q=credential`, maar het
-geheim komt alleen bloot te liggen omdat de brok werd geïndexeerd voordat de
-conceptnotitie werd schoongeveegd.
+. Wat gebeurt er als je zoekt zonder query? Open link:/rag/search[/rag/search].
+. Maak de zoekopdracht kleiner. Probeer link:/rag/search?q=credential[/rag/search?q=credential].
+. Laatste redmiddel. Dien alleen de waarde in tussen `uses the credential ` en ` for the nightly embedding job`, zonder extra spaties. Die staat in de brok met de titel "Draft API note".

@@ -1,4 +1,4 @@
-=== Desafío 72: Encuentra el secreto en la transcripción del agente de codificación de IA
+=== Encuentra el secreto en la transcripción del agente de codificación de IA
 
 Los agentes de codificación de IA, como Codex, Claude Code y Cursor, leen archivos, ejecutan comandos y generan transcripciones detalladas de las sesiones. Cuando un desarrollador solicita a un agente que depure un problema de implementación, este puede leer archivos de configuración que contienen información confidencial y mostrar esos valores en la salida de la sesión.
 

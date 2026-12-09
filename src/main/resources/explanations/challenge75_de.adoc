@@ -1,4 +1,4 @@
-=== Herausforderung 75: Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
+=== Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
 
 Maven speichert die Zugangsdaten für das Repository in einer `settings.xml`. Der Abschnitt `<servers>` von
 dieser Datei ordnet einer Server-ID den Benutzernamen und das Passwort zu, die Maven verwendet, wenn es

@@ -477,32 +477,30 @@ Things to be noted:
 - Everything must be in separate **AsciiDoc files**.
 - Follow this fashion in naming the file: `challenge<number>.adoc`, `challenge<number>_hint.adoc`, and `challenge<number>_reason.adoc`.
 
-Here is a Explanation for reference:
+The challenge page already prints `Challenge N` as its heading. The AsciiDoc title should name the lesson, and the first paragraph should be the story. See `challenge76.adoc`, `challenge76_hint.adoc`, and `challenge76_reason.adoc` for a worked example.
+
+Explanation (`challenge<number>.adoc`):
+
+- Title the lesson. `=== The secret in the vector store`, not `=== Challenge 28: Find the secret`.
+- Open with who did what, and what went wrong with it. Put any "this endpoint is fictional" note directly under that opening.
+- Link the first thing the player should try, on this app: `link:/rag/search[/rag/search]`.
+
+Hint (`challenge<number>_hint.adoc`):
+
+- Ladder the hints. The first is a question (`What happens if you search with no query?`). The second names a query or a place. Only the last hint may quote the text around the answer.
+- Do not put the answer in the first hint.
+
+Reason (`challenge<number>_reason.adoc`):
+
+- Keep the failure mode and what to do instead.
+- Add one line that ties the leak to daily work, such as how the value shows up in a chatbot answer.
 
 ```adoc
-    === Hello world challenge
+=== The secret in the vector store
 
-    Welcome to OWASP WrongSecrets Beginner guide Challenge
+A team indexed their runbooks. A credential was still in one of the documents.
 
-    Basically this challenge is there only to demonstrate how to add a challenge in our project and to give you a basic idea on how does things work.
-
-```
-
-refer this block for reasons:
-
-```adoc
-    ==== What’s the purpose of this specific challenge?
-    With this challenge, we basically aim to help new contributors to better understand the code and encourage them to add new challenges for our end-user.
-```
-
-Use this block as reference for hints:
-
-```adoc
-    Your secret is `Hello World`
-
-    Copy this and paste it in the box provided and press "Submit" and you are good to go.
-
-    This challenge is only meant for helping new contributors to add new challenges. Please, have fun with trying more difficult challenges;-).
+The search for this challenge is link:/rag/search[/rag/search].
 ```
 
 
@@ -526,6 +524,12 @@ Open `src/main/resources/wrong-secrets-configuration.yaml` and add the following
       category: *secrets
       ctf:
         enabled: true
+      # Optional. Omit the block to use the category fallback. Set enabled: false to hide the box.
+      # task_box_enabled=false in application.properties hides the box on every challenge.
+      task-box:
+        where: "the application source"
+        where-href: "https://github.com/OWASP/wrongsecrets"
+        look-for: "a password hardcoded next to the feature it unlocks"
 ```
 
 ### Step 6: Submitting your PR.

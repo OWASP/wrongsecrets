@@ -4,15 +4,21 @@
 <!--/*@thymesVar id="challenge" type="org.owasp.wrongsecrets.challenges.ChallengeUI"*/-->
 <div class="row" th:fragment="navigation">
     <div class="col-2 text-center">
-        <a th:class="${challenge.previous()} == null ? 'disabled' : ''"
-           th:href="${challenge.previous()}" th:text="#{navigation.previous}">⬅️ Previous</a>
+        <a th:if="${challenge.previous() != null}"
+           th:href="@{/challenge/{id}(id=${challenge.previous()})}"
+           th:text="#{navigation.previous}">⬅️ Previous</a>
+        <span th:unless="${challenge.previous() != null}" class="text-muted" aria-disabled="true"
+              th:text="#{navigation.previous}">⬅️ Previous</span>
     </div>
     <div class="offset-2 col-4 text-center">
         <a href="/" th:text="#{navigation.main.page}">🏠 Main Page</a>
     </div>
     <div class="offset-2 col-2 text-center">
-        <a th:class="${challenge.next()} == null ? 'disabled' : ''"
-           th:href="${challenge.next()}" th:text="#{navigation.next}">Next ➡️</a>
+        <a th:if="${challenge.next() != null}"
+           th:href="@{/challenge/{id}(id=${challenge.next()})}"
+           th:text="#{navigation.next}">Next ➡️</a>
+        <span th:unless="${challenge.next() != null}" class="text-muted" aria-disabled="true"
+              th:text="#{navigation.next}">Next ➡️</span>
     </div>
 </div>
 </body>

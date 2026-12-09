@@ -1,4 +1,4 @@
-=== Uitdaging 70: Vind het geheim in de Claude-skillbundle
+=== Vind het geheim in de Claude-skillbundle
 
 Claude-skills worden gedistribueerd als geëxporteerde `.skill`-bundles: een zip-archief met daarin een map met een `SKILL.md` die beschrijft wanneer de skill moet worden gebruikt, plus de scripts en referentiemateriaal die de skill nodig heeft. De hele bundle wordt uitgepakt op de machine die hem installeert.
 

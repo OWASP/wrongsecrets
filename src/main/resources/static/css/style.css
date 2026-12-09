@@ -102,3 +102,55 @@ tr.solved {
 .sect2, .thank-you, .toggle-button {
     border-color: black; /* Or any color that contrasts well with your light mode background */
 }
+
+/* AsciiDoc notes are tables unless the Asciidoctor stylesheet is loaded. Stack them into a callout. */
+.admonitionblock {
+    margin: 0.75rem 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(23, 162, 184, 0.35);
+    border-left: 4px solid var(--bs-info, #17a2b8);
+    border-radius: 0.75rem;
+    background: rgba(23, 162, 184, 0.08);
+}
+
+.admonitionblock > table,
+.admonitionblock > table > tbody,
+.admonitionblock > table > tbody > tr,
+.admonitionblock > table > tbody > tr > td {
+    display: block;
+    width: auto !important;
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.admonitionblock .icon {
+    margin-bottom: 0.35rem;
+}
+
+.admonitionblock .icon .title {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #0f7f91;
+}
+
+.admonitionblock .content > :last-child {
+    margin-bottom: 0;
+}
+
+.admonitionblock.warning,
+.admonitionblock.important,
+.admonitionblock.caution {
+    border-color: rgba(243, 156, 18, 0.45);
+    border-left-color: var(--bs-warning, #f39c12);
+    background: rgba(243, 156, 18, 0.1);
+}
+
+.admonitionblock.warning .icon .title,
+.admonitionblock.important .icon .title,
+.admonitionblock.caution .icon .title {
+    color: #b6760a;
+}

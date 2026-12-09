@@ -1,4 +1,4 @@
-=== Challenge 75: Find the Nexus Deployment Credentials in Maven settings.xml
+=== Find the Nexus Deployment Credentials in Maven settings.xml
 
 Maven keeps repository credentials in a `settings.xml`. The `<servers>` section of
 that file maps a server id to the username and password that Maven uses when it

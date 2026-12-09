@@ -1,15 +1,5 @@
-You can solve this challenge using the following steps:
+Try these in order. Stop when you can see the credential.
 
-1. Open the unauthenticated search endpoint of the in-memory vector store:
-- +++<code><span th:text="${baseUrl} + '/rag/search'">/rag/search</span></code>+++
-- It returns all indexed text chunks as JSON.
-
-2. Read the chunks and look for the one that mentions a credential:
-- The chunk with the "Draft API note" contains the credential of the nightly
-  embedding job.
-
-3. Submit only the credential between "uses the credential " and
-  " for the nightly embedding job", without surrounding whitespace.
-
-You can also narrow the search, for example with `q=credential`, but the secret is
-only exposed because the chunk was indexed before the draft note was scrubbed.
+. What happens if you search with no query? Open link:/rag/search[/rag/search].
+. Narrow it. Try link:/rag/search?q=credential[/rag/search?q=credential].
+. Last resort. Submit only the value between `uses the credential ` and ` for the nightly embedding job`, with no extra spaces. It is in the chunk titled "Draft API note".

@@ -1,4 +1,4 @@
-=== Desafío 69: Encuentra el secreto en la habilidad del cursor
+=== Encuentra el secreto en la habilidad del cursor
 
 Las habilidades de agente se están convirtiendo en una forma popular de compartir la automatización con un equipo: se crea una carpeta con un archivo `SKILL.md`, el agente lo abre y todos acceden al mismo flujo de trabajo. Desafortunadamente, esto también las convierte en un lugar muy conveniente para almacenar temporalmente una credencial compartida.
 

@@ -7,12 +7,22 @@
                                                                                                    th:text="${challenge.stars}"></span>
     </p>
 
-    <p><span th:text="#{challenge.welcome(${challenge.name})}">Welcome to challenge.</span></p>
-
-    <div class="alert alert-primary" role="alert">
+    <div class="alert alert-primary" role="alert" th:if="${challenge.taskBoxVisible}" data-cy="task-box">
         <h6 class="alert-heading" th:text="#{challenge.task.heading}">🔍 Your Task</h6>
-        <p class="mb-2"><span th:text="#{challenge.task.find}">Find the secret hidden in the</span> <strong><a href="https://github.com/OWASP/wrongsecrets" target="_blank">WrongSecrets repository</a></strong>. <span th:text="#{challenge.task.focuses}">This challenge focuses on</span> <strong th:text="${challenge.tech}">secret management</strong>.</p>
-        <p class="mb-0">💡 <strong th:text="#{challenge.look.for}">Look for:</strong> <span th:text="${challenge.lookForHint}">Configuration files, source code, environment variables, Docker files, or cloud infrastructure related to this challenge.</span></p>
+        <p class="mb-2">
+            <span th:text="#{challenge.task.find}">Find the secret hidden in</span>
+            <strong>
+                <a th:if="${challenge.taskWhereHref != null}"
+                   th:href="${challenge.taskWhereHref}"
+                   th:target="${challenge.taskWhereExternal ? '_blank' : null}"
+                   th:rel="${challenge.taskWhereExternal ? 'noopener noreferrer' : null}"
+                   th:text="${challenge.taskWhere}">the WrongSecrets repository</a>
+                <span th:unless="${challenge.taskWhereHref != null}" th:text="${challenge.taskWhere}">the WrongSecrets repository</span>
+            </strong>.
+            <span th:text="#{challenge.task.focuses}">This challenge focuses on</span>
+            <strong th:text="${challenge.tech}">secret management</strong>.
+        </p>
+        <p class="mb-0">💡 <strong th:text="#{challenge.look.for}">Look for:</strong> <span th:text="${challenge.lookForHint}">Configuration files, source code, or documentation.</span></p>
     </div>
     <div class="row">
         <div class="offset-lg-1 col-lg-10 col-md-12" th:attr="data-cy=challenge-description">
@@ -32,19 +42,13 @@
                        th:placeholder="#{challenge.answer.placeholder}" th:attr="data-cy='answer-textbox'"/>
                 <small class="form-text text-muted" th:text="#{challenge.answer.tip}">💡 Tip: Secrets are often strings, numbers, or encoded values. Copy and paste exactly what you find.</small>
             </div>
-            <div class="d-none d-lg-inline">
+            <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-primary" type="submit" name="action" value="submit"
                         th:attr="data-cy='submit-textbox-btn'" th:text="#{challenge.submit}">🚀 Submit Answer
                 </button>
-                <button class="btn btn-secondary"
-                        onclick="document.getElementById('answerfield').value='';event.preventDefault();"
+                <button class="btn btn-secondary" type="button"
+                        onclick="document.getElementById('answerfield').value='';"
                         th:attr="data-cy='clear-textbox-btn'" th:text="#{challenge.clear}">🗑️ Clear
-                </button>
-            </div>
-            <div class="d-lg-none mt-2">
-                <button class="btn btn-primary" type="submit" name="action" value="submit" th:text="#{challenge.submit}">🚀 Submit Answer</button>
-                <button class="btn btn-secondary"
-                        onclick="document.getElementById('answerfield').value='';event.preventDefault();" th:text="#{challenge.clear}">🗑️ Clear
                 </button>
             </div>
             <div class="col-12 mt-3">
@@ -96,7 +100,7 @@
              th:attr="data-cy='disabled-alert'">[(${missingEnvWarning})]
         </div>
     </div>
-    <div class="modal fade" id="finishedModal">
+    <div class="modal fade" id="finishedModal" th:if="${allCompleted} eq 'party'">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">

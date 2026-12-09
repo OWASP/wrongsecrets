@@ -1,4 +1,4 @@
-=== Desafío 70: Encuentra el secreto en el paquete de habilidades de Claude
+=== Encuentra el secreto en el paquete de habilidades de Claude
 
 Las habilidades de Claude se distribuyen como paquetes exportados `.skill`: un archivo zip que contiene una carpeta con un archivo `SKILL.md` que describe cuándo usar la habilidad, además de los scripts y el material de referencia necesarios. El paquete completo se descomprime en la máquina donde se instala.
 
