@@ -15,18 +15,18 @@
 
 Спочатку ознайомтеся з доступними інструментами:
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ----
 
 Потім викличте інструмент `read_google_drive_document`, щоб отримати вміст документа:
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_google_drive_document","arguments":{}}}'
 ----

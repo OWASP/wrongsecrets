@@ -15,18 +15,18 @@ Ce défi illustre un scénario réaliste où un développeur a créé un serveur
 
 Commencez par découvrir les outils disponibles :
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ----
 
 Ensuite, appelez l'outil `read_google_drive_document` pour récupérer le contenu du document :
 
-[source,bash]
+[source,bash,subs="verbatim,quotes,macros"]
 ----
-curl -s -X POST http://localhost:8080/mcp62 \
+curl -s -X POST +++<span th:text="${baseUrl} + '/mcp62'">/mcp62</span>+++ \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_google_drive_document","arguments":{}}}'
 ----
