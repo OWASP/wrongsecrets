@@ -1,0 +1,15 @@
+Suivez les instructions du fournisseur cloud sur lequel WrongSecrets s'exécute.
+
+1. Trouvez le bucket ou le conteneur nommé `backupchallenge`. Les noms de buckets AWS et GCP peuvent avoir un suffixe pour être uniques au niveau mondial ; Azure utilise un nom de compte de stockage unique.
+2. Téléchargez l'objet contenant la clé. L'énumération est volontairement bloquée, mais l'objet peut être récupéré anonymement :
++
+[source,shell]
+----
+AWS:   curl https://<bucket>.s3.<region>.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/<bucket>/backups/id_ed25519
+Azure: curl https://<account>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+----
++
+La configuration Terraform affiche également l'URL exacte sous `backup_key_object_url`.
+
+3. Collez le fichier de clé complet dans le champ de réponse. Les retours à la ligne, les tabulations et les espaces sont ignorés lors de la vérification.

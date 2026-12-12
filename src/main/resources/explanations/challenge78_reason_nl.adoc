@@ -1,0 +1,9 @@
+*Waarom openbaar leesbare back-upopslag een probleem is*
+
+Met openbare objectrechten kan een back-up zonder aanmelding worden gedownload. Back-ups bevatten vaak inloggegevens die van buildmachines of configuratiebestanden zijn gekopieerd. Eén blootgesteld object kan daarom alle systemen in gevaar brengen waartoe de sleutel toegang geeft. Voorspelbare resourcenamen worden bovendien voortdurend gescand; onduidelijkheid is geen beveiligingsmaatregel.
+
+Versleuteling in rust voorkomt deze blootstelling niet: de provider ontsleutelt het object voor iedereen die het mag lezen.
+
+Schakel openbare toegang standaard uit en geef alleen specifieke identiteiten toegang. Houd geheimen buiten back-ups, bewaar ze in een aparte secrets manager en beperk back-upopslag tot een ander account of project. Is een sleutel blootgesteld, roteer hem dan en controleer waartoe hij toegang gaf.
+
+De sleutel in deze uitdaging is alleen voor niet-productie bedoeld, maar de openbare opslagconfiguratie is echt.

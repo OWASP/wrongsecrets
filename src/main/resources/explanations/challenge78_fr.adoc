@@ -1,0 +1,7 @@
+=== Le stockage de sauvegarde qui a oublié de fermer sa porte
+
+Les équipes copient des archives de configuration, des sauvegardes de bases de données et des clés de machines de compilation dans un stockage d'objets. Pour ce défi, un petit ensemble de sauvegarde a été copié dans un bucket ou un conteneur public de votre compte AWS, GCP ou Azure.
+
+L'objet peut être téléchargé anonymement, mais l'énumération du bucket ou du conteneur est bloquée. Toute personne qui connaît ou devine l'URL de l'objet peut néanmoins le récupérer.
+
+L'objet est une clé privée ed25519 créée uniquement pour ce défi. Trouvez-la et téléchargez-la, puis collez le fichier de clé complet dans le champ de réponse.
