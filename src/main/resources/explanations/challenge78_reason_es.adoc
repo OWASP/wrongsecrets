@@ -1,0 +1,9 @@
+*Por qué es un problema que las copias de seguridad sean públicas*
+
+Un permiso público para un objeto permite descargar una copia de seguridad sin autenticación. Estas copias suelen contener credenciales copiadas de máquinas de compilación o archivos de configuración, por lo que un solo objeto expuesto puede poner en riesgo todos los sistemas a los que tenga acceso la clave. Además, se buscan continuamente nombres de recursos predecibles; la oscuridad no es una medida de seguridad.
+
+El cifrado en reposo no evita esta exposición: el proveedor descifra el objeto para cualquiera que tenga permiso para leerlo.
+
+Desactiva el acceso público de forma predeterminada y concede acceso solo a identidades concretas. No incluyas secretos en las copias de seguridad, guárdalos en un gestor de secretos dedicado y restringe el almacenamiento de copias a otra cuenta o proyecto. Si se expone una clave, rótala y revisa a qué podía acceder.
+
+La clave de este reto es una clave dedicada que no se usa en producción, pero la configuración de almacenamiento público es real.

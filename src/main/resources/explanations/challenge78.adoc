@@ -1,0 +1,7 @@
+=== The backup storage that forgot to lock its door
+
+Teams copy configuration archives, database dumps, and build-machine key material into object storage. For this exercise, a small backup set was copied to a public bucket or container in your AWS, GCP, or Azure account.
+
+The object can be downloaded anonymously, but listing the bucket or container is blocked. Anyone who knows or guesses the object's URL can still retrieve it.
+
+The object is an ed25519 private key created only for this exercise. Find and download it, then paste the complete key file into the answer box.

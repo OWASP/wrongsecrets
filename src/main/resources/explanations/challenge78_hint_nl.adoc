@@ -1,0 +1,15 @@
+Gebruik de instructies voor de cloudprovider waarop WrongSecrets draait.
+
+1. Zoek de bucket of container met de naam `backupchallenge`. AWS- en GCP-bucketnamen kunnen een achtervoegsel hebben om wereldwijd uniek te zijn; Azure gebruikt een unieke naam voor het opslagaccount.
+2. Download het sleutelobject. Weergeven is bewust geblokkeerd, maar het object zelf kan anoniem worden opgehaald:
++
+[source,shell]
+----
+AWS:   curl https://<bucket>.s3.<region>.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/<bucket>/backups/id_ed25519
+Azure: curl https://<account>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+----
++
+De Terraform-configuratie toont de exacte URL ook als `backup_key_object_url`.
+
+3. Plak het volledige sleutelbestand in het antwoordveld. Regeleinden, tabs en spaties worden bij de controle genegeerd.

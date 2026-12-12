@@ -1,0 +1,15 @@
+Скористайтеся інструкціями для хмарного провайдера, у якому запущено WrongSecrets.
+
+1. Знайдіть бакет або контейнер із назвою `backupchallenge`. Назви бакетів AWS і GCP можуть мати суфікс для глобальної унікальності; в Azure використовується унікальна назва облікового запису сховища.
+2. Завантажте об’єкт із ключем. Перегляд списку навмисно заблоковано, але сам об’єкт можна отримати анонімно:
++
+[source,shell]
+----
+AWS:   curl https://<bucket>.s3.<region>.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/<bucket>/backups/id_ed25519
+Azure: curl https://<account>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+----
++
+Точна URL-адреса також доступна у виводі Terraform як `backup_key_object_url`.
+
+3. Вставте повний файл ключа у поле відповіді. Під час перевірки ігноруються переноси рядків, табуляції та пробіли.

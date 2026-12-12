@@ -1,0 +1,7 @@
+=== De back-upopslag die vergat de deur op slot te doen
+
+Teams kopiëren configuratiearchieven, database-dumps en sleutelmateriaal van buildmachines naar objectopslag. Voor deze uitdaging is een kleine back-up gekopieerd naar een openbare bucket of container in je AWS-, GCP- of Azure-account.
+
+Het object kan anoniem worden gedownload, maar het weergeven van de bucket of container is geblokkeerd. Iedereen die de URL van het object kent of raadt, kan het alsnog ophalen.
+
+Het object is een ed25519-privésleutel die alleen voor deze uitdaging is gemaakt. Zoek de sleutel en download hem; plak daarna het volledige sleutelbestand in het antwoordveld.

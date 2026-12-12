@@ -1,0 +1,9 @@
+*Warum öffentlich lesbarer Backup-Speicher ein Problem ist*
+
+Eine öffentliche Objektberechtigung macht ein Backup ohne Anmeldung herunterladbar. Backups enthalten häufig Zugangsdaten aus Build-Rechnern oder Konfigurationsdateien. Ein einziges offengelegtes Objekt kann daher alle Systeme gefährden, auf die der enthaltene Schlüssel zugreifen kann. Vorhersehbare Ressourcennamen werden außerdem fortlaufend gescannt; Verschleierung ist kein Sicherheitsmechanismus.
+
+Verschlüsselung im Ruhezustand verhindert diese Offenlegung nicht: Der Anbieter entschlüsselt das Objekt für alle, die es lesen dürfen.
+
+Deaktiviere öffentlichen Zugriff standardmäßig und gewähre Zugriff nur bestimmten Identitäten. Halte Geheimnisse aus Backups heraus, speichere sie in einem dedizierten Secret-Manager und beschränke Backup-Speicher auf ein separates Konto oder Projekt. Wenn ein Schlüssel offengelegt wurde, rotiere ihn und prüfe, worauf er zugreifen konnte.
+
+Der Schlüssel dieser Challenge ist ein dedizierter Nicht-Produktionsschlüssel, aber die öffentliche Speicherkonfiguration ist echt.
