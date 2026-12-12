@@ -1,9 +1,7 @@
-=== The backup bucket that forgot to lock its door
+=== The backup storage that forgot to lock its door
 
-Teams regularly copy "backups" to object storage: configuration archives, database dumps, and the key material that happened to be lying around on a build machine. For this exercise a small backup set was copied to an S3 bucket of the account you are running in.
+Teams copy configuration archives, database dumps, and build-machine key material into object storage. For this exercise, a small backup set was copied to a public bucket or container in your AWS, GCP, or Azure account.
 
-That bucket is readable by anybody. Listing the bucket is blocked, so you cannot simply browse its contents, but everybody who knows (or guesses) where the objects live can download them without any credentials at all.
+The object can be downloaded anonymously, but listing the bucket or container is blocked. Anyone who knows or guesses the object's URL can still retrieve it.
 
-One of the objects in there is an ed25519 private key. It is a dedicated, non-production key which was created for this exercise only, but it is a real key and it is exactly the kind of material you never want to find in a backup.
-
-Find the bucket, download the key and paste the contents of the key file into the answer box below.
+The object is an ed25519 private key created only for this exercise. Find and download it, then paste the complete key file into the answer box.

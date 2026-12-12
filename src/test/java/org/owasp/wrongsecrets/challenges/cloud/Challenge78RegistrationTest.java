@@ -14,14 +14,14 @@ class Challenge78RegistrationTest {
   @Autowired private Challenges challenges;
 
   @Test
-  void challenge78ShouldBeRegisteredForTheAwsEnvironment() {
+  void challenge78ShouldBeRegisteredForAllCloudEnvironments() {
     var definition = challenges.findByShortName("challenge-78").orElseThrow();
 
     assertThat(challenges.getChallenge(definition)).hasSize(1);
     assertThat(challenges.getChallenge(definition).getFirst()).isInstanceOf(Challenge78.class);
     assertThat(definition.supportedEnvironments())
         .extracting(Environment::name)
-        .containsExactly("aws");
+        .containsExactlyInAnyOrder("aws", "gcp", "azure");
     assertThat(definition.difficulty().difficulty()).isEqualTo("normal");
     assertThat(definition.category().category()).isEqualTo("Terraform");
     assertThat(definition.ctf().enabled()).isTrue();
