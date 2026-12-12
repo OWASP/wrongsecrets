@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Cloud challenge in which the participant has to retrieve an ed25519 private key from
- * deliberately public object storage.
+ * Cloud challenge in which the participant has to retrieve an ed25519 private key from deliberately
+ * public object storage.
  *
  * <p>The application never holds the key as a literal in the sources: the expected value is
  * injected through the {@code challenge78_backup_key} property, which the deployment fills with the
