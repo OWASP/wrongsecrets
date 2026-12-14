@@ -5,3 +5,11 @@ Teams kopiëren configuratiearchieven, database-dumps en sleutelmateriaal van bu
 Het object kan anoniem worden gedownload, maar het weergeven van de bucket of container is geblokkeerd. Iedereen die de URL van het object kent of raadt, kan het alsnog ophalen.
 
 Het object is een ed25519-privésleutel die alleen voor deze uitdaging is gemaakt. Zoek de sleutel en download hem; plak daarna het volledige sleutelbestand in het antwoordveld.
+
+=== Jouw opdracht
+
+Deze instantie draait in een AWS-, GCP- of Azure-account. Er is een back-upkopie van een ed25519-privésleutel achtergelaten in de objectopslag. Het object kan zonder inloggegevens worden gedownload.
+
+* Zoek uit welke cloudprovider deze instantie gebruikt.
+* Zoek het back-upobject en download het. Het is niet zichtbaar wanneer je de bucket of container weergeeft.
+* Plak het volledige sleutelbestand in het antwoordveld, inclusief de regels `BEGIN` en `END`.

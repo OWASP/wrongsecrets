@@ -1,6 +1,6 @@
 Verwende die Anweisungen für den Cloud-Anbieter, bei dem WrongSecrets läuft.
 
-1. Finde den Bucket oder Container mit dem Namen `backupchallenge`. AWS- und GCP-Bucket-Namen können einen global eindeutigen Suffix haben; Azure verwendet einen eindeutigen Speicherkontonamen.
+1. Finde den Bucket oder Container mit dem Namen `backupchallenge`. AWS- und GCP-Bucket-Namen können einen weltweit eindeutigen Suffix haben; Azure verwendet einen eindeutig benannten Speicherkontonamen.
 2. Lade das Schlüsselobjekt herunter. Das Auflisten ist absichtlich gesperrt, aber das Objekt selbst kann anonym abgerufen werden:
 +
 [source,shell]

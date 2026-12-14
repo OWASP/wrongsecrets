@@ -1,7 +1,7 @@
 Gebruik de instructies voor de cloudprovider waarop WrongSecrets draait.
 
 1. Zoek de bucket of container met de naam `backupchallenge`. AWS- en GCP-bucketnamen kunnen een achtervoegsel hebben om wereldwijd uniek te zijn; Azure gebruikt een unieke naam voor het opslagaccount.
-2. Download het sleutelobject. Weergeven is bewust geblokkeerd, maar het object zelf kan anoniem worden opgehaald:
+2. Download het sleutelobject. Het opvragen van de objectlijst is bewust geblokkeerd, maar het object zelf kan anoniem worden opgehaald:
 +
 [source,shell]
 ----

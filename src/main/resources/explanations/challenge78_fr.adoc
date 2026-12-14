@@ -5,3 +5,11 @@ Les équipes copient des archives de configuration, des sauvegardes de bases de 
 L'objet peut être téléchargé anonymement, mais l'énumération du bucket ou du conteneur est bloquée. Toute personne qui connaît ou devine l'URL de l'objet peut néanmoins le récupérer.
 
 L'objet est une clé privée ed25519 créée uniquement pour ce défi. Trouvez-la et téléchargez-la, puis collez le fichier de clé complet dans le champ de réponse.
+
+=== Votre tâche
+
+Cette instance s'exécute dans un compte AWS, GCP ou Azure. Une copie de sauvegarde d'une clé privée ed25519 a été laissée dans le stockage d'objets et peut être téléchargée sans identifiants.
+
+* Identifiez le fournisseur cloud utilisé par cette instance.
+* Trouvez et téléchargez l'objet de sauvegarde. Il n'apparaîtra pas dans la liste du bucket ou du conteneur.
+* Collez le fichier de clé complet dans le champ de réponse, y compris les lignes `BEGIN` et `END`.
