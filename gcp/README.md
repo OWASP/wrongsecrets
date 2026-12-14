@@ -147,6 +147,7 @@ The documentation below is auto-generated to give insight on what's created via 
 
 | Name | Description |
 |------|-------------|
+| <a name="output_challenge78_backup_key_object_url"></a> [challenge78\_backup\_key\_object\_url](#output\_challenge78\_backup\_key\_object\_url) | Unauthenticated URL for the challenge 78 backup key |
 | <a name="output_gke_config"></a> [gke\_config](#output\_gke\_config) | config string for the cluster credentials |
 | <a name="output_kubernetes_cluster_host"></a> [kubernetes\_cluster\_host](#output\_kubernetes\_cluster\_host) | GKE Cluster Host |
 | <a name="output_kubernetes_cluster_name"></a> [kubernetes\_cluster\_name](#output\_kubernetes\_cluster\_name) | GKE Cluster Name |
