@@ -1,10 +1,14 @@
 package test
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"log"
+	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -32,6 +36,8 @@ func TestTerraformWrongSecretsGCP(t *testing.T) {
 
 	// Run `terraform init` and `terraform apply`. Fail the test if there are any errors.
 	terraform.InitAndApply(t, terraformOptions)
+	objectURL := terraform.Output(t, terraformOptions, "challenge78_backup_key_object_url")
+	assertChallenge78BackupKey(t, objectURL, strings.TrimSuffix(objectURL, "/backups/id_ed25519")+"/")
 
 	// Run `terraform output` to get the endpoint of the cluster
 	// wrongsecretsClusterEndpoint := terraform.Output(t, terraformOptions, "cluster_endpoint")
@@ -59,6 +65,42 @@ func TestTerraformWrongSecretsGCP(t *testing.T) {
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge10, nil, 30, 8*time.Second, validateCloudChallengeResponse)
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge11, nil, 30, 8*time.Second, validateCloudChallengeResponse)
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge47, nil, 30, 8*time.Second, validateCloudChallengeResponse)
+}
+
+func assertChallenge78BackupKey(t *testing.T, objectURL, listingURL string) {
+	t.Helper()
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	response, err := client.Get(objectURL)
+	if err != nil {
+		t.Fatalf("Could not anonymously download the challenge 78 key: %v", err)
+	}
+	defer response.Body.Close()
+
+	actual, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Fatalf("Could not read the challenge 78 key response: %v", err)
+	}
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("Expected anonymous key download to return 200, got %d: %s", response.StatusCode, actual)
+	}
+
+	expected, err := os.ReadFile(filepath.Join("..", "aws", "backupchallenge", "ed25519_backup_key"))
+	if err != nil {
+		t.Fatalf("Could not read the challenge 78 key fixture: %v", err)
+	}
+	if !bytes.Equal(actual, expected) {
+		t.Fatal("Anonymous object contents do not match the challenge 78 key fixture")
+	}
+
+	listingResponse, err := client.Get(listingURL)
+	if err != nil {
+		t.Fatalf("Could not check anonymous listing access: %v", err)
+	}
+	defer listingResponse.Body.Close()
+	if listingResponse.StatusCode >= http.StatusOK && listingResponse.StatusCode < http.StatusMultipleChoices {
+		t.Fatalf("Expected anonymous bucket listing to be denied, got %d", listingResponse.StatusCode)
+	}
 }
 
 func validateCloudChallengeResponse(statusCode int, body string) bool {
