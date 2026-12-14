@@ -22,6 +22,8 @@ The object URL is available with:
 terraform output -raw backup_key_object_url
 ```
 
+The Azure environment Terraform root (`azure/`) also provisions this storage account and blob. Its output `challenge78_backup_key_object_url` contains the exact URL; the account name is derived from the active subscription ID.
+
 Set `CHALLENGE78_BACKUP_KEY` to the contents of `../../aws/backupchallenge/ed25519_backup_key` for the application. The key must not be hardcoded in Java source.
 
 ## Cleanup

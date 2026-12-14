@@ -29,16 +29,11 @@ S3 bucket names are globally unique, while this setup requests the name `backupc
 terraform apply -var="bucket_suffix=$(aws sts get-caller-identity --query Account --output text)"
 ```
 
-2.  Upload the fixture key with the AWS CLI:
+2. Terraform uploads `ed25519_backup_key`, a dedicated non-production key which only exists for this exercise, to `s3://<bucket>/backups/id_ed25519` as part of the apply.
 
-```bash
-./upload-backup-key.sh
-./upload-backup-key.sh backupchallenge-123456789012
-```
+3. Let the application validate against the very same key. The challenge reads it from the `challenge78_backup_key` property, so set that property (for instance through the `CHALLENGE78_BACKUP_KEY` environment variable or a mounted secret) to the contents of `ed25519_backup_key`. The value must never be hardcoded in the java sources.
 
-The script uploads `ed25519_backup_key`, a dedicated non-production key which only exists for this exercise, to `s3://<bucket>/backups/id_ed25519`. It never grants write or delete access to anybody.
-
-3.  Let the application validate against the very same key. The challenge reads it from the `challenge78_backup_key` property, so set that property (for instance through the `CHALLENGE78_BACKUP_KEY` environment variable or a mounted secret) to the contents of `ed25519_backup_key`. The value must never be hardcoded in the java sources.
+The AWS environment Terraform root (`aws/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL.
 
 Please note that the target AWS account must not enforce the account level Block Public Access setting for public bucket policies, otherwise Terraform will refuse to attach the read-only policy.
 
@@ -58,6 +53,7 @@ terraform destroy
 | [aws_s3_bucket_policy.public_read_backup_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy) | resource |
 | [aws_s3_bucket_public_access_block.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block) | resource |
 | [aws_s3_bucket_server_side_encryption_configuration.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_server_side_encryption_configuration) | resource |
+| [aws_s3_object.backup_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_object) | resource |
 
 ## Inputs
 

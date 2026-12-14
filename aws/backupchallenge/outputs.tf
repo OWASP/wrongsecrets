@@ -5,7 +5,7 @@ output "bucket_name" {
 
 output "backup_key_object_arn" {
   description = "ARN of the object which holds the ed25519 private key"
-  value       = "${aws_s3_bucket.backup.arn}/${var.object_key}"
+  value       = aws_s3_object.backup_key.arn
 }
 
 output "backup_key_object_url" {

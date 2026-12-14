@@ -64,3 +64,10 @@ resource "google_container_cluster" "gke" {
     update = "40m"
   }
 }
+
+module "challenge78_backup" {
+  source = "./backupchallenge"
+
+  project_id = var.project_id
+  location   = var.region
+}

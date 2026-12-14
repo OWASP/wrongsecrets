@@ -24,6 +24,8 @@ The object URL is available with:
 terraform output -raw backup_key_object_url
 ```
 
+The GCP environment Terraform root (`gcp/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL.
+
 Set `CHALLENGE78_BACKUP_KEY` to the contents of `../../aws/backupchallenge/ed25519_backup_key` for the application. The key must not be hardcoded in Java source.
 
 ## Cleanup
