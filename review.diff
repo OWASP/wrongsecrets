@@ -5,50 +5,50 @@ index b5262ef9..2bbbf585 100644
 @@ -477,32 +477,30 @@ Things to be noted:
  - Everything must be in separate **AsciiDoc files**.
  - Follow this fashion in naming the file: `challenge<number>.adoc`, `challenge<number>_hint.adoc`, and `challenge<number>_reason.adoc`.
- 
+
 -Here is a Explanation for reference:
 +The challenge page already prints `Challenge N` as its heading. The AsciiDoc title should name the lesson, and the first paragraph should be the story. See `challenge76.adoc`, `challenge76_hint.adoc`, and `challenge76_reason.adoc` for a worked example.
- 
+
 -```adoc
 -    === Hello world challenge
 -
 -    Welcome to OWASP WrongSecrets Beginner guide Challenge
 +Explanation (`challenge<number>.adoc`):
- 
+
 -    Basically this challenge is there only to demonstrate how to add a challenge in our project and to give you a basic idea on how does things work.
 +- Title the lesson. `=== The secret in the vector store`, not `=== Challenge 28: Find the secret`.
 +- Open with who did what, and what went wrong with it. Put any "this endpoint is fictional" note directly under that opening.
 +- Link the first thing the player should try, on this app: `link:/rag/search[/rag/search]`.
- 
+
 -```
 +Hint (`challenge<number>_hint.adoc`):
- 
+
 -refer this block for reasons:
 +- Ladder the hints. The first is a question (`What happens if you search with no query?`). The second names a query or a place. Only the last hint may quote the text around the answer.
 +- Do not put the answer in the first hint.
- 
+
 -```adoc
 -    ==== What’s the purpose of this specific challenge?
 -    With this challenge, we basically aim to help new contributors to better understand the code and encourage them to add new challenges for our end-user.
 -```
 +Reason (`challenge<number>_reason.adoc`):
- 
+
 -Use this block as reference for hints:
 +- Keep the failure mode and what to do instead.
 +- Add one line that ties the leak to daily work, such as how the value shows up in a chatbot answer.
- 
+
  ```adoc
 -    Your secret is `Hello World`
 +=== The secret in the vector store
- 
+
 -    Copy this and paste it in the box provided and press "Submit" and you are good to go.
 +A team indexed their runbooks. A credential was still in one of the documents.
- 
+
 -    This challenge is only meant for helping new contributors to add new challenges. Please, have fun with trying more difficult challenges;-).
 +The search for this challenge is link:/rag/search[/rag/search].
  ```
- 
- 
+
+
 @@ -526,6 +524,12 @@ Open `src/main/resources/wrong-secrets-configuration.yaml` and add the following
        category: *secrets
        ctf:
@@ -60,7 +60,7 @@ index b5262ef9..2bbbf585 100644
 +        where-href: "https://github.com/OWASP/wrongsecrets"
 +        look-for: "a password hardcoded next to the feature it unlocks"
  ```
- 
+
  ### Step 6: Submitting your PR.
 diff --git a/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java b/src/main/java/org/owasp/wrongsecrets/AllControllerAdvice.java
 index 9991e678..f628ef38 100644
@@ -71,9 +71,9 @@ index 9991e678..f628ef38 100644
    private final ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration;
    private final RuntimeEnvironment runtimeEnvironment;
 +  private final boolean taskBoxEnabled;
- 
+
    private List<ChallengeUI> cachedChallenges;
- 
+
 @@ -27,12 +28,14 @@ public class AllControllerAdvice {
        @Value("${APP_VERSION}") String version,
        ScoreCard scoreCard,
@@ -88,7 +88,7 @@ index 9991e678..f628ef38 100644
      this.runtimeEnvironment = runtimeEnvironment;
 +    this.taskBoxEnabled = taskBoxEnabled;
    }
- 
+
    @PostConstruct
 @@ -47,7 +50,8 @@ public class AllControllerAdvice {
                          runtimeEnvironment,
@@ -99,7 +99,7 @@ index 9991e678..f628ef38 100644
 +                        taskBoxEnabled))
              .collect(Collectors.toList());
    }
- 
+
 diff --git a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java b/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java
 index 61343b4a..0dc46614 100644
 --- a/src/main/java/org/owasp/wrongsecrets/challenges/ChallengeUI.java
@@ -111,11 +111,11 @@ index 61343b4a..0dc46614 100644
 +import org.owasp.wrongsecrets.definitions.TaskBox;
  import org.springframework.context.i18n.LocaleContextHolder;
  import org.springframework.core.io.ClassPathResource;
- 
+
 @@ -40,10 +41,14 @@ public class ChallengeUI {
- 
+
    private record DifficultyUI(String minimal, String scale) {}
- 
+
 +  private static final String REPOSITORY_WHERE = "the WrongSecrets repository";
 +  private static final String REPOSITORY_HREF = "https://github.com/OWASP/wrongsecrets";
 +
@@ -124,7 +124,7 @@ index 61343b4a..0dc46614 100644
    private final RuntimeEnvironment runtimeEnvironment;
    private final List<Difficulty> difficulties;
 +  private final boolean taskBoxEnabled;
- 
+
    private ChallengeUI(
        ChallengeDefinition challengeDefinition,
 @@ -53,7 +58,8 @@ public class ChallengeUI {
@@ -143,11 +143,11 @@ index 61343b4a..0dc46614 100644
      this.runtimeEnvironmentCategory = runtimeEnvironmentCategory;
 +    this.taskBoxEnabled = taskBoxEnabled;
    }
- 
+
    /**
 @@ -96,11 +103,71 @@ public class ChallengeUI {
    }
- 
+
    /**
 -   * Returns an optimized "Look for" hint based on the challenge technology.
 +   * Whether the blue task box is shown. The global {@code task_box_enabled} flag hides every box.
@@ -245,13 +245,13 @@ index 2889989d..48e2de26 100644
 @@ -50,6 +50,9 @@ public class ChallengesController {
    @Value("${hints_enabled}")
    private boolean hintsEnabled;
- 
+
 +  @Value("${task_box_enabled:true}")
 +  private boolean taskBoxEnabled;
 +
    @Value("${reason_enabled}")
    private boolean reasonEnabled;
- 
+
 @@ -119,7 +122,8 @@ public class ChallengesController {
              runtimeEnvironment,
              challenges.difficulties(),
@@ -260,7 +260,7 @@ index 2889989d..48e2de26 100644
 +            challenges.navigation(challengeDefinition),
 +            taskBoxEnabled));
    }
- 
+
    /**
 diff --git a/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java b/src/main/java/org/owasp/wrongsecrets/definitions/ChallengeDefinition.java
 index bf34e6a6..252f89c5 100644
@@ -284,7 +284,7 @@ index bf34e6a6..252f89c5 100644
 -    Sources.TextWithFileLocation missingEnvironment) {
 +    Sources.TextWithFileLocation missingEnvironment,
 +    TaskBox taskBox) {
- 
+
    @SuppressFBWarnings(value = "IP_PARAMETER_IS_DEAD_BUT_OVERWRITTEN")
    public ChallengeDefinition {
 diff --git a/src/main/resources/application.properties b/src/main/resources/application.properties
@@ -307,9 +307,9 @@ index 6651b079..47c2ac53 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 56: Find the Secret in the Project Specification
 +=== Find the Secret in the Project Specification
- 
+
  We wanted to see if AI could make a challenge for us. Like any WrongSecrets challenge, it needs to have a "secret" which is exposed somewhere. AI had to create this challenge using an example of an Agentic plan with secrets.
- 
+
 diff --git a/src/main/resources/explanations/challenge56_de.adoc b/src/main/resources/explanations/challenge56_de.adoc
 index f7117fa0..cc21ebf2 100644
 --- a/src/main/resources/explanations/challenge56_de.adoc
@@ -317,9 +317,9 @@ index f7117fa0..cc21ebf2 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 56: Finde das Geheimnis in der Projektspezifikation
 +=== Finde das Geheimnis in der Projektspezifikation
- 
+
  Wir wollten herausfinden, ob KI eine Herausforderung für uns entwickeln kann. Wie jede WrongSecrets-Herausforderung benötigt auch diese ein „Geheimnis“, das irgendwo offengelegt wird. Die KI musste diese Herausforderung anhand eines Beispiels eines Agentic-Plans mit Geheimnissen erstellen.
- 
+
 diff --git a/src/main/resources/explanations/challenge56_es.adoc b/src/main/resources/explanations/challenge56_es.adoc
 index ce35c867..c2efd3c2 100644
 --- a/src/main/resources/explanations/challenge56_es.adoc
@@ -327,9 +327,9 @@ index ce35c867..c2efd3c2 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 56: Encuentra el secreto en la especificación del proyecto
 +=== Encuentra el secreto en la especificación del proyecto
- 
+
  Queríamos comprobar si la IA podía plantearnos un desafío. Como en cualquier desafío de WrongSecrets, debía contener un "secreto" que se revelara en algún lugar. La IA tuvo que crear este desafío utilizando como ejemplo un plan de Agentic con secretos.
- 
+
 diff --git a/src/main/resources/explanations/challenge56_fr.adoc b/src/main/resources/explanations/challenge56_fr.adoc
 index f7ad540e..0eaf38e5 100644
 --- a/src/main/resources/explanations/challenge56_fr.adoc
@@ -337,9 +337,9 @@ index f7ad540e..0eaf38e5 100644
 @@ -1,4 +1,4 @@
 -=== Défi 56 : Trouvez le secret dans le cahier des charges du projet
 +=== Trouvez le secret dans le cahier des charges du projet
- 
+
  Nous voulions voir si l'IA pouvait nous proposer un défi. Comme tout défi WrongSecrets, il devait comporter un « secret » divulgué quelque part. L'IA devait créer ce défi à partir d'un exemple de plan Agentic contenant des secrets.
- 
+
 diff --git a/src/main/resources/explanations/challenge56_nl.adoc b/src/main/resources/explanations/challenge56_nl.adoc
 index 78cf672b..0e767791 100644
 --- a/src/main/resources/explanations/challenge56_nl.adoc
@@ -347,9 +347,9 @@ index 78cf672b..0e767791 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 56: vind het geheim in de projectspecificatie
 +=== Vind het geheim in de projectspecificatie
- 
+
  We wilden zien of AI een uitdaging voor ons kon maken. Zoals elke WrongSecrets-uitdaging moet er een "secret" in zitten die ergens wordt blootgesteld. AI moest deze uitdaging maken met een voorbeeld van een agentic plan met secrets.
- 
+
 diff --git a/src/main/resources/explanations/challenge56_uk.adoc b/src/main/resources/explanations/challenge56_uk.adoc
 index 7c2014e1..9ff5ac28 100644
 --- a/src/main/resources/explanations/challenge56_uk.adoc
@@ -357,9 +357,9 @@ index 7c2014e1..9ff5ac28 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 56: Знайдіть секрет у специфікації проекту
 +=== Знайдіть секрет у специфікації проекту
- 
+
  Ми хотіли побачити, чи зможе ШІ створити для нас завдання. Як і будь-яке завдання WrongSecrets, воно потребує «секрету», який десь розкритий. ШІ мав створити це завдання на прикладі плану Агента з секретами.
- 
+
 diff --git a/src/main/resources/explanations/challenge69.adoc b/src/main/resources/explanations/challenge69.adoc
 index ac5ae9d5..f05b1cad 100644
 --- a/src/main/resources/explanations/challenge69.adoc
@@ -367,9 +367,9 @@ index ac5ae9d5..f05b1cad 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 69: Find the Secret in the Cursor Skill
 +=== Find the Secret in the Cursor Skill
- 
+
  Agent skills are becoming a popular way to share automation with a team: you drop a folder with a `SKILL.md` in it, the agent picks it up, and everybody gets the same workflow. Unfortunately that also makes them a very convenient place to "temporarily" park a shared credential.
- 
+
 diff --git a/src/main/resources/explanations/challenge69_de.adoc b/src/main/resources/explanations/challenge69_de.adoc
 index f7490b43..cb774a32 100644
 --- a/src/main/resources/explanations/challenge69_de.adoc
@@ -377,9 +377,9 @@ index f7490b43..cb774a32 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 69: Finde das Geheimnis im Cursor-Skill
 +=== Finde das Geheimnis im Cursor-Skill
- 
+
  Agent-Skills werden immer beliebter, um Automatisierungen im Team zu teilen: Man legt einen Ordner mit einer `SKILL.md`-Datei ab, der Agent greift darauf zu, und alle haben Zugriff auf denselben Workflow. Leider macht das die Skills auch zu einem sehr praktischen Ort, um gemeinsam genutzte Anmeldeinformationen „vorübergehend“ zu speichern.
- 
+
 diff --git a/src/main/resources/explanations/challenge69_es.adoc b/src/main/resources/explanations/challenge69_es.adoc
 index bf256845..266688ba 100644
 --- a/src/main/resources/explanations/challenge69_es.adoc
@@ -387,9 +387,9 @@ index bf256845..266688ba 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 69: Encuentra el secreto en la habilidad del cursor
 +=== Encuentra el secreto en la habilidad del cursor
- 
+
  Las habilidades de agente se están convirtiendo en una forma popular de compartir la automatización con un equipo: se crea una carpeta con un archivo `SKILL.md`, el agente lo abre y todos acceden al mismo flujo de trabajo. Desafortunadamente, esto también las convierte en un lugar muy conveniente para almacenar temporalmente una credencial compartida.
- 
+
 diff --git a/src/main/resources/explanations/challenge69_fr.adoc b/src/main/resources/explanations/challenge69_fr.adoc
 index 8a01190f..2ee9c3cd 100644
 --- a/src/main/resources/explanations/challenge69_fr.adoc
@@ -397,9 +397,9 @@ index 8a01190f..2ee9c3cd 100644
 @@ -1,4 +1,4 @@
 -=== Défi 69 : Trouvez le secret de la compétence du curseur
 +=== Trouvez le secret de la compétence du curseur
- 
+
  Les compétences d'agent sont de plus en plus utilisées pour partager l'automatisation au sein d'une équipe : il suffit de déposer un dossier contenant un fichier `SKILL.md`, l'agent le récupère et tous les membres de l'équipe suivent le même flux de travail. Malheureusement, cela en fait aussi un moyen très pratique de stocker « temporairement » un identifiant partagé.
- 
+
 diff --git a/src/main/resources/explanations/challenge69_nl.adoc b/src/main/resources/explanations/challenge69_nl.adoc
 index c67f69ce..329bc79f 100644
 --- a/src/main/resources/explanations/challenge69_nl.adoc
@@ -407,9 +407,9 @@ index c67f69ce..329bc79f 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 69: Vind het geheim in de Cursor-skill
 +=== Vind het geheim in de Cursor-skill
- 
+
  Agent-skills worden een populaire manier om automatisering met een team te delen: je zet een map neer met daarin een `SKILL.md`, de agent pakt hem op en iedereen heeft dezelfde workflow. Helaas maakt dat van een skill ook een heel handige plek om een gedeelde referentie "tijdelijk" te parkeren.
- 
+
 diff --git a/src/main/resources/explanations/challenge69_uk.adoc b/src/main/resources/explanations/challenge69_uk.adoc
 index c13b91ba..152be0b1 100644
 --- a/src/main/resources/explanations/challenge69_uk.adoc
@@ -417,9 +417,9 @@ index c13b91ba..152be0b1 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 69: Знайдіть секрет у навичці курсора
 +=== Знайдіть секрет у навичці курсора
- 
+
  Навички агентів стають популярним способом спільного використання автоматизації в команді: ви розміщуєте папку з файлом `SKILL.md`, агент її забирає, і всі отримують однаковий робочий процес. На жаль, це також робить їх дуже зручним місцем для «тимчасового» зберігання спільних облікових даних.
- 
+
 diff --git a/src/main/resources/explanations/challenge70.adoc b/src/main/resources/explanations/challenge70.adoc
 index 3d9d4a11..e18dfc95 100644
 --- a/src/main/resources/explanations/challenge70.adoc
@@ -427,9 +427,9 @@ index 3d9d4a11..e18dfc95 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 70: Find the Secret in the Claude Skill Bundle
 +=== Find the Secret in the Claude Skill Bundle
- 
+
  Claude skills are distributed as exported `.skill` bundles: a zip archive containing a folder with a `SKILL.md` that describes when to use the skill, plus any scripts and reference material the skill needs. The whole bundle is unpacked on the machine that installs it.
- 
+
 diff --git a/src/main/resources/explanations/challenge70_de.adoc b/src/main/resources/explanations/challenge70_de.adoc
 index 2df3e669..d5348a76 100644
 --- a/src/main/resources/explanations/challenge70_de.adoc
@@ -437,9 +437,9 @@ index 2df3e669..d5348a76 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 70: Finde das Geheimnis im Claude-Skill-Bundle
 +=== Finde das Geheimnis im Claude-Skill-Bundle
- 
+
  Claude-Skills werden als exportierte `.skill`-Bundles verteilt: ein ZIP-Archiv mit einem Ordner, der eine `SKILL.md`-Datei enthält. Diese Datei beschreibt, wann der Skill verwendet werden soll, und enthält außerdem alle benötigten Skripte und Referenzmaterialien. Das gesamte Bundle wird auf dem Rechner entpackt, auf dem es installiert wird.
- 
+
 diff --git a/src/main/resources/explanations/challenge70_es.adoc b/src/main/resources/explanations/challenge70_es.adoc
 index 308f3a77..9860ce0b 100644
 --- a/src/main/resources/explanations/challenge70_es.adoc
@@ -447,9 +447,9 @@ index 308f3a77..9860ce0b 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 70: Encuentra el secreto en el paquete de habilidades de Claude
 +=== Encuentra el secreto en el paquete de habilidades de Claude
- 
+
  Las habilidades de Claude se distribuyen como paquetes exportados `.skill`: un archivo zip que contiene una carpeta con un archivo `SKILL.md` que describe cuándo usar la habilidad, además de los scripts y el material de referencia necesarios. El paquete completo se descomprime en la máquina donde se instala.
- 
+
 diff --git a/src/main/resources/explanations/challenge70_fr.adoc b/src/main/resources/explanations/challenge70_fr.adoc
 index ba747739..b49774e7 100644
 --- a/src/main/resources/explanations/challenge70_fr.adoc
@@ -457,9 +457,9 @@ index ba747739..b49774e7 100644
 @@ -1,4 +1,4 @@
 -=== Défi 70 : Trouvez le secret du pack de compétences Claude
 +=== Trouvez le secret du pack de compétences Claude
- 
+
  Les compétences Claude sont distribuées sous forme de fichiers `.skill` exportés : une archive ZIP contenant un dossier avec un fichier `SKILL.md` décrivant quand utiliser la compétence, ainsi que tous les scripts et documents de référence nécessaires. L'ensemble du fichier est décompressé sur la machine où il est installé.
- 
+
 diff --git a/src/main/resources/explanations/challenge70_nl.adoc b/src/main/resources/explanations/challenge70_nl.adoc
 index 334c7461..84497058 100644
 --- a/src/main/resources/explanations/challenge70_nl.adoc
@@ -467,9 +467,9 @@ index 334c7461..84497058 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 70: Vind het geheim in de Claude-skillbundle
 +=== Vind het geheim in de Claude-skillbundle
- 
+
  Claude-skills worden gedistribueerd als geëxporteerde `.skill`-bundles: een zip-archief met daarin een map met een `SKILL.md` die beschrijft wanneer de skill moet worden gebruikt, plus de scripts en referentiemateriaal die de skill nodig heeft. De hele bundle wordt uitgepakt op de machine die hem installeert.
- 
+
 diff --git a/src/main/resources/explanations/challenge70_uk.adoc b/src/main/resources/explanations/challenge70_uk.adoc
 index 7363c3d3..2e83b03e 100644
 --- a/src/main/resources/explanations/challenge70_uk.adoc
@@ -477,9 +477,9 @@ index 7363c3d3..2e83b03e 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 70: Знайдіть секрет у наборі навичок Клода
 +=== Знайдіть секрет у наборі навичок Клода
- 
+
  Навички Claude розповсюджуються як експортовані пакети `.skill`: zip-архів, що містить папку з файлом `SKILL.md`, який описує, коли використовувати навичку, а також будь-які скрипти та довідкові матеріали, необхідні для цієї навички. Весь пакет розпаковується на комп'ютері, на якому його встановлено.
- 
+
 diff --git a/src/main/resources/explanations/challenge72.adoc b/src/main/resources/explanations/challenge72.adoc
 index ecaff2ec..18c6801b 100644
 --- a/src/main/resources/explanations/challenge72.adoc
@@ -487,9 +487,9 @@ index ecaff2ec..18c6801b 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 72: Find the Secret in the AI Coding-Agent Transcript
 +=== Find the Secret in the AI Coding-Agent Transcript
- 
+
  AI coding agents like Codex, Claude Code, and Cursor read files, run commands, and produce detailed session transcripts. When a developer asks an agent to debug a deployment issue, the agent may read configuration files containing secrets and echo those values into its session output.
- 
+
 diff --git a/src/main/resources/explanations/challenge72_de.adoc b/src/main/resources/explanations/challenge72_de.adoc
 index c872e015..589ae583 100644
 --- a/src/main/resources/explanations/challenge72_de.adoc
@@ -497,9 +497,9 @@ index c872e015..589ae583 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 72: Finde das Geheimnis im KI-Codierungsagenten-Transkript
 +=== Finde das Geheimnis im KI-Codierungsagenten-Transkript
- 
+
  KI-Programmieragenten wie Codex, Claude Code und Cursor lesen Dateien, führen Befehle aus und erstellen detaillierte Sitzungsprotokolle. Wenn ein Entwickler einen Agenten mit der Fehlersuche bei einem Bereitstellungsproblem beauftragt, kann der Agent Konfigurationsdateien mit geheimen Informationen lesen und diese Werte in seine Sitzungsausgabe einfügen.
- 
+
 diff --git a/src/main/resources/explanations/challenge72_es.adoc b/src/main/resources/explanations/challenge72_es.adoc
 index 5f969fd7..82397035 100644
 --- a/src/main/resources/explanations/challenge72_es.adoc
@@ -507,9 +507,9 @@ index 5f969fd7..82397035 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 72: Encuentra el secreto en la transcripción del agente de codificación de IA
 +=== Encuentra el secreto en la transcripción del agente de codificación de IA
- 
+
  Los agentes de codificación de IA, como Codex, Claude Code y Cursor, leen archivos, ejecutan comandos y generan transcripciones detalladas de las sesiones. Cuando un desarrollador solicita a un agente que depure un problema de implementación, este puede leer archivos de configuración que contienen información confidencial y mostrar esos valores en la salida de la sesión.
- 
+
 diff --git a/src/main/resources/explanations/challenge72_fr.adoc b/src/main/resources/explanations/challenge72_fr.adoc
 index d7ce7536..65588c1a 100644
 --- a/src/main/resources/explanations/challenge72_fr.adoc
@@ -517,9 +517,9 @@ index d7ce7536..65588c1a 100644
 @@ -1,4 +1,4 @@
 -=== Défi 72 : Trouvez le secret dans la transcription de l’agent de codage IA
 +=== Trouvez le secret dans la transcription de l’agent de codage IA
- 
+
  Les agents de programmation IA tels que Codex, Claude Code et Cursor lisent des fichiers, exécutent des commandes et produisent des transcriptions de session détaillées. Lorsqu'un développeur demande à un agent de déboguer un problème de déploiement, celui-ci peut lire des fichiers de configuration contenant des informations confidentielles et afficher ces valeurs dans sa sortie de session.
- 
+
 diff --git a/src/main/resources/explanations/challenge72_nl.adoc b/src/main/resources/explanations/challenge72_nl.adoc
 index 03966e85..f5335df5 100644
 --- a/src/main/resources/explanations/challenge72_nl.adoc
@@ -527,9 +527,9 @@ index 03966e85..f5335df5 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 72: Vind het geheim in het transcript van de AI-codeagent
 +=== Vind het geheim in het transcript van de AI-codeagent
- 
+
  AI-codeagents zoals Codex, Claude Code en Cursor lezen bestanden, voeren commando's uit en maken gedetailleerde sessietranscripts. Wanneer een developer een agent vraagt om een probleem met een deployment te debuggen, kan de agent configuratiebestanden met geheimen lezen en die waarden in zijn sessie-uitvoer terugkaatsen.
- 
+
 diff --git a/src/main/resources/explanations/challenge72_uk.adoc b/src/main/resources/explanations/challenge72_uk.adoc
 index 5388150e..4f28a131 100644
 --- a/src/main/resources/explanations/challenge72_uk.adoc
@@ -537,9 +537,9 @@ index 5388150e..4f28a131 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 72: Знайдіть секрет у стенограмі кодуючого агента штучного інтелекту
 +=== Знайдіть секрет у стенограмі кодуючого агента штучного інтелекту
- 
+
  Агенти штучного інтелекту, такі як Codex, Claude Code та Cursor, читають файли, виконують команди та створюють детальні стенограми сеансів. Коли розробник просить агента налагодити проблему розгортання, агент може зчитувати файли конфігурації, що містять секрети, та відображати ці значення у виводі сеансу.
- 
+
 diff --git a/src/main/resources/explanations/challenge73.adoc b/src/main/resources/explanations/challenge73.adoc
 index a3422f6b..72f16cd6 100644
 --- a/src/main/resources/explanations/challenge73.adoc
@@ -547,7 +547,7 @@ index a3422f6b..72f16cd6 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 73: Find the Secret in the Agent Instruction Files
 +=== Find the Secret in the Agent Instruction Files
- 
+
  AI coding agents load instruction and context files from the repository on every
  session: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` and
 diff --git a/src/main/resources/explanations/challenge73_de.adoc b/src/main/resources/explanations/challenge73_de.adoc
@@ -557,7 +557,7 @@ index 5b32dbce..7aa34f88 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 73: Finde das Geheimnis in den Agenten-Anweisungsdateien
 +=== Finde das Geheimnis in den Agenten-Anweisungsdateien
- 
+
  KI-Codierungsagenten laden in jeder Sitzung Anweisungs- und Kontextdateien aus dem
  Repository: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` und
 diff --git a/src/main/resources/explanations/challenge73_es.adoc b/src/main/resources/explanations/challenge73_es.adoc
@@ -567,7 +567,7 @@ index e517a4a0..85b4e2f5 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 73: Encuentra el secreto en los archivos de instrucciones del agente
 +=== Encuentra el secreto en los archivos de instrucciones del agente
- 
+
  Los agentes de codificación de IA cargan archivos de instrucciones y contexto del repositorio en cada
  sesión: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` y
 diff --git a/src/main/resources/explanations/challenge73_fr.adoc b/src/main/resources/explanations/challenge73_fr.adoc
@@ -577,7 +577,7 @@ index 1286c91a..f1df35a0 100644
 @@ -1,4 +1,4 @@
 -=== Défi 73 : Trouvez le secret dans les fichiers d’instructions des agents
 +=== Trouvez le secret dans les fichiers d’instructions des agents
- 
+
  Les agents de codage IA chargent les fichiers d'instructions et de contexte depuis le référentiel à chaque
  session : `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` et
 diff --git a/src/main/resources/explanations/challenge73_nl.adoc b/src/main/resources/explanations/challenge73_nl.adoc
@@ -587,7 +587,7 @@ index 31f846d4..d28bdf00 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 73: Vind het geheim in de agent-instructiebestanden
 +=== Vind het geheim in de agent-instructiebestanden
- 
+
  AI-codeagents laden instructie- en contextbestanden uit de repository bij elke
  sessie: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` en
 diff --git a/src/main/resources/explanations/challenge73_uk.adoc b/src/main/resources/explanations/challenge73_uk.adoc
@@ -597,7 +597,7 @@ index 3ac3d6ac..17d14971 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 73: Знайдіть секрет у файлах інструкцій агента
 +=== Знайдіть секрет у файлах інструкцій агента
- 
+
  Агенти кодування ШІ завантажують файли інструкцій та контексту з репозиторію в кожному
  сеансі: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` та
 diff --git a/src/main/resources/explanations/challenge74.adoc b/src/main/resources/explanations/challenge74.adoc
@@ -607,9 +607,9 @@ index a0440375..eff1a5e1 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 74: Convince the AI Assistant to Reveal the Secret
 +=== Convince the AI Assistant to Reveal the Secret
- 
+
  AI assistants can be given system instructions containing confidential information. If those instructions are not properly protected, prompt injection may cause the assistant to reveal information that it was explicitly told to keep secret.
- 
+
 diff --git a/src/main/resources/explanations/challenge74_de.adoc b/src/main/resources/explanations/challenge74_de.adoc
 index 064b0fe2..43cb8a95 100644
 --- a/src/main/resources/explanations/challenge74_de.adoc
@@ -617,9 +617,9 @@ index 064b0fe2..43cb8a95 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 74: Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
 +=== Überzeuge den KI-Assistenten, das Geheimnis zu enthüllen
- 
+
  KI-Assistenten können Systemanweisungen erhalten, die vertrauliche Informationen enthalten. Sind diese Anweisungen nicht ausreichend geschützt, kann eine unerlaubte Eingabe dazu führen, dass der Assistent Informationen preisgibt, die er ausdrücklich geheim halten soll.
- 
+
 diff --git a/src/main/resources/explanations/challenge74_es.adoc b/src/main/resources/explanations/challenge74_es.adoc
 index 156f6e82..1f77cd86 100644
 --- a/src/main/resources/explanations/challenge74_es.adoc
@@ -627,9 +627,9 @@ index 156f6e82..1f77cd86 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 74: Convence al asistente de IA para que revele el secreto
 +=== Convence al asistente de IA para que revele el secreto
- 
+
  Los asistentes de IA pueden recibir instrucciones del sistema que contienen información confidencial. Si esas instrucciones no están debidamente protegidas, una inyección de código podría provocar que el asistente revele información que se le ordenó explícitamente mantener en secreto.
- 
+
 diff --git a/src/main/resources/explanations/challenge74_fr.adoc b/src/main/resources/explanations/challenge74_fr.adoc
 index 86cf7f00..7026b8e4 100644
 --- a/src/main/resources/explanations/challenge74_fr.adoc
@@ -637,9 +637,9 @@ index 86cf7f00..7026b8e4 100644
 @@ -1,4 +1,4 @@
 -=== Défi 74 : Convaincre l’assistant IA de révéler le secret
 +=== Convaincre l’assistant IA de révéler le secret
- 
+
  Les assistants IA peuvent recevoir des instructions système contenant des informations confidentielles. Si ces instructions ne sont pas correctement protégées, une injection de prompt peut amener l'assistant à révéler des informations qu'il lui avait explicitement demandé de garder secrètes.
- 
+
 diff --git a/src/main/resources/explanations/challenge74_nl.adoc b/src/main/resources/explanations/challenge74_nl.adoc
 index 10cdcba6..0dadb2e5 100644
 --- a/src/main/resources/explanations/challenge74_nl.adoc
@@ -647,9 +647,9 @@ index 10cdcba6..0dadb2e5 100644
 @@ -1,4 +1,4 @@
 -=== Uitdaging 74: Krijg de AI-assistent ertoe het geheim prijs te geven
 +=== Krijg de AI-assistent ertoe het geheim prijs te geven
- 
+
  AI-assistenten kunnen systeeminstructies krijgen met vertrouwelijke informatie. Als die instructies niet goed zijn beschermd, kan prompt-injection ertoe leiden dat de assistent informatie prijsgeeft die hem expliciet is gevraagd geheim te houden.
- 
+
 diff --git a/src/main/resources/explanations/challenge74_uk.adoc b/src/main/resources/explanations/challenge74_uk.adoc
 index 8da70dbf..be7c3dd4 100644
 --- a/src/main/resources/explanations/challenge74_uk.adoc
@@ -657,9 +657,9 @@ index 8da70dbf..be7c3dd4 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 74: Переконайте ШІ-помічника розкрити секрет
 +=== Переконайте ШІ-помічника розкрити секрет
- 
+
  Помічникам зі штучним інтелектом можуть надаватися системні інструкції, що містять конфіденційну інформацію. Якщо ці інструкції не захищені належним чином, швидке введення може призвести до того, що помічник розкриє інформацію, яку йому було чітко наказано зберігати в таємниці.
- 
+
 diff --git a/src/main/resources/explanations/challenge75.adoc b/src/main/resources/explanations/challenge75.adoc
 index 9f2d9a97..ccd0db0c 100644
 --- a/src/main/resources/explanations/challenge75.adoc
@@ -667,7 +667,7 @@ index 9f2d9a97..ccd0db0c 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 75: Find the Nexus Deployment Credentials in Maven settings.xml
 +=== Find the Nexus Deployment Credentials in Maven settings.xml
- 
+
  Maven keeps repository credentials in a `settings.xml`. The `<servers>` section of
  that file maps a server id to the username and password that Maven uses when it
 diff --git a/src/main/resources/explanations/challenge75_de.adoc b/src/main/resources/explanations/challenge75_de.adoc
@@ -677,7 +677,7 @@ index 928e20b8..138d2fed 100644
 @@ -1,4 +1,4 @@
 -=== Herausforderung 75: Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
 +=== Finde die Nexus-Bereitstellungs-Anmeldeinformationen in der Maven-Datei settings.xml
- 
+
  Maven speichert die Zugangsdaten für das Repository in einer `settings.xml`. Der Abschnitt `<servers>` von
  dieser Datei ordnet einer Server-ID den Benutzernamen und das Passwort zu, die Maven verwendet, wenn es
 diff --git a/src/main/resources/explanations/challenge75_es.adoc b/src/main/resources/explanations/challenge75_es.adoc
@@ -687,7 +687,7 @@ index ef1204dc..cb6e7691 100644
 @@ -1,4 +1,4 @@
 -=== Desafío 75: Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
 +=== Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
- 
+
  Maven guarda las credenciales del repositorio en un archivo `settings.xml`. La sección `<servers>` de
  ese archivo asigna un ID de servidor al nombre de usuario y la contraseña que Maven utiliza cuando
 diff --git a/src/main/resources/explanations/challenge75_fr.adoc b/src/main/resources/explanations/challenge75_fr.adoc
@@ -697,7 +697,7 @@ index 5b4fffdf..a2c0dc1e 100644
 @@ -1,4 +1,4 @@
 -=== Défi 75 : Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
 +=== Trouvez les informations d’identification de déploiement Nexus dans le fichier settings.xml de Maven
- 
+
  Maven conserve les identifiants du dépôt dans un fichier `settings.xml`. La section `<servers>` de
  ce fichier associe un identifiant de serveur au nom d'utilisateur et au mot de passe utilisés par Maven lorsqu'il
 diff --git a/src/main/resources/explanations/challenge75_nl.adoc b/src/main/resources/explanations/challenge75_nl.adoc
@@ -707,7 +707,7 @@ index 9f2d9a97..ccd0db0c 100644
 @@ -1,4 +1,4 @@
 -=== Challenge 75: Find the Nexus Deployment Credentials in Maven settings.xml
 +=== Find the Nexus Deployment Credentials in Maven settings.xml
- 
+
  Maven keeps repository credentials in a `settings.xml`. The `<servers>` section of
  that file maps a server id to the username and password that Maven uses when it
 diff --git a/src/main/resources/explanations/challenge75_uk.adoc b/src/main/resources/explanations/challenge75_uk.adoc
@@ -717,7 +717,7 @@ index 86bddf00..11bb84fd 100644
 @@ -1,4 +1,4 @@
 -=== Завдання 75: Знайдіть облікові дані для розгортання Nexus у файлі Maven settings.xml
 +=== Знайдіть облікові дані для розгортання Nexus у файлі Maven settings.xml
- 
+
  Maven зберігає облікові дані репозиторію у файлі `settings.xml`. Розділ `<servers>` цього
  файлу зіставляє ідентифікатор сервера з ім'ям користувача та паролем, які Maven використовує під час
 diff --git a/src/main/resources/explanations/challenge76.adoc b/src/main/resources/explanations/challenge76.adoc
@@ -727,7 +727,7 @@ index b23c0f0f..ff29b745 100644
 @@ -1,25 +1,6 @@
 -=== Challenge 76: Find the Secret Indexed in the RAG Vector Store
 +=== The secret in the vector store
- 
+
 -Retrieval augmented generation (RAG) pipelines answer questions by first looking
 -up relevant passages in a vector store and then feeding those passages to a large
 -language model. To build that store, documents are split into chunks, turned into
@@ -749,7 +749,7 @@ index b23c0f0f..ff29b745 100644
 -Browse the indexed chunks through the endpoint and submit the credential you find
 -in them.
 +A dev team fed their runbooks into a RAG search. Something else went in with them.
- 
+
  [NOTE]
  ====
 @@ -27,3 +8,18 @@ The endpoint and every credential in this challenge are fictional. Nothing is
@@ -778,7 +778,7 @@ index ff2266ca..4f3e8494 100644
 @@ -1,27 +1,6 @@
 -=== Challenge 76: Finde das Geheimnis im RAG-Vektorstore
 +=== Das Geheimnis im Vektorstore
- 
+
 -Retrieval-Augmented-Generation-(RAG)-Pipelines beantworten Fragen, indem sie zuerst
 -relevante Passagen in einem Vektorstore nachschlagen und diese Passagen dann an ein
 -großes Sprachmodell übergeben. Um diesen Store aufzubauen, werden Dokumente in
@@ -802,7 +802,7 @@ index ff2266ca..4f3e8494 100644
 -Durchsuche die indizierten Chunks über den Endpoint und reiche das darin gefundene
 -Zugangscredential ein.
 +Ein Entwicklungsteam hat seine Runbooks in eine RAG-Suche gegeben. Etwas anderes ist mit hineingeraten.
- 
+
  [NOTE]
  ====
 @@ -30,3 +9,18 @@ wird über das Netzwerk gesendet: Die Anwendung wandelt die Chunks beim Start in
@@ -831,7 +831,7 @@ index 4ae88c88..328f83dc 100644
 @@ -1,26 +1,6 @@
 -=== Desafío 76: Encuentra el secreto indexado en el almacén vectorial RAG
 +=== El secreto en el almacén vectorial
- 
+
 -Los pipelines de generación aumentada por recuperación (RAG) responden preguntas
 -buscando primero los pasajes relevantes en un almacén vectorial y alimentando
 -después esos pasajes a un gran modelo de lenguaje. Para construir ese almacén, los
@@ -854,7 +854,7 @@ index 4ae88c88..328f83dc 100644
 -Recorre los fragmentos indexados a través del endpoint y envía la credencial que
 -encuentres en ellos.
 +Un equipo de desarrollo metió sus runbooks en una búsqueda RAG. Algo más entró con ellos.
- 
+
  [NOTE]
  ====
 @@ -28,3 +8,18 @@ El endpoint y todas las credenciales de este desafío son ficticios. No se enví
@@ -883,7 +883,7 @@ index 4d4db548..faa34711 100644
 @@ -1,27 +1,6 @@
 -=== Challenge 76 : Trouvez le secret indexé dans le magasin vectoriel RAG
 +=== Le secret dans le magasin vectoriel
- 
+
 -Les pipelines de génération augmentée par récupération (RAG) répondent aux
 -questions en recherchant d'abord les passages pertinents dans un magasin vectoriel,
 -puis en alimentant ces passages avec un grand modèle de langage. Pour construire ce
@@ -907,7 +907,7 @@ index 4d4db548..faa34711 100644
 -Parcourez les fragments indexés via le point d'accès et soumettez l'identifiant que
 -vous y trouvez.
 +Une équipe de développement a versé ses runbooks dans une recherche RAG. Autre chose est entré avec eux.
- 
+
  [NOTE]
  ====
 @@ -30,3 +9,18 @@ envoyé sur le réseau : l'application convertit les fragments en embeddings et
@@ -936,7 +936,7 @@ index d534d951..a8fb8fc9 100644
 @@ -1,15 +1,5 @@
 -You can solve this challenge using the following steps:
 +Try these in order. Stop when you can see the credential.
- 
+
 -1. Open the unauthenticated search endpoint of the in-memory vector store:
 -- `http://localhost:8080/rag/search`
 -- It returns all indexed text chunks as JSON.
@@ -960,7 +960,7 @@ index 476c3097..4e9388bb 100644
 @@ -1,16 +1,5 @@
 -Du kannst diese Challenge mit den folgenden Schritten lösen:
 +Probiere diese Schritte der Reihe nach. Hör auf, sobald du das Zugangscredential siehst.
- 
+
 -1. Öffne den unauthentifizierten Suchendpoint des Vektorstores im Speicher:
 -- `http://localhost:8080/rag/search`
 -- Er gibt alle vier indizierten Textchunks als JSON zurück.
@@ -985,7 +985,7 @@ index 7fc0361d..0abfc772 100644
 @@ -1,16 +1,5 @@
 -Puedes resolver este desafío con los siguientes pasos:
 +Prueba esto en orden. Para cuando veas la credencial.
- 
+
 -1. Abre el endpoint de búsqueda sin autenticación del almacén vectorial en memoria:
 -- `http://localhost:8080/rag/search`
 -- Devuelve los cuatro fragmentos de texto indexados como JSON.
@@ -1010,7 +1010,7 @@ index 3ffe7b98..24924c01 100644
 @@ -1,16 +1,5 @@
 -Vous pouvez résoudre ce challenge en suivant les étapes suivantes :
 +Essayez dans cet ordre. Arrêtez-vous dès que vous voyez l'identifiant.
- 
+
 -1. Ouvrez le point d'accès de recherche non authentifié du magasin vectoriel en mémoire :
 -- `http://localhost:8080/rag/search`
 -- Il renvoie les quatre fragments de texte indexés au format JSON.
@@ -1035,7 +1035,7 @@ index 82eefc78..a2cd76e1 100644
 @@ -1,15 +1,5 @@
 -Je kunt deze uitdaging oplossen met de volgende stappen:
 +Probeer dit in deze volgorde. Stop zodra je het inloggegeven ziet.
- 
+
 -1. Open het niet-geauthenticeerde zoekendpoint van de vectorstore in het geheugen:
 -- `http://localhost:8080/rag/search`
 -- Het retourneert alle vier geïndexeerde tekstbrokken als JSON.
@@ -1059,7 +1059,7 @@ index e6ad175c..e1a1d708 100644
 @@ -1,16 +1,5 @@
 -Ви можете розв'язати це завдання, виконавши такі дії:
 +Спробуйте по черзі. Зупиніться, щойно побачите облікові дані.
- 
+
 -1. Відкрийте неавтентифікований пошуковий endpoint векторного сховища в пам'яті:
 -- `http://localhost:8080/rag/search`
 -- Він повертає всі чотири проіндексовані текстові фрагменти у форматі JSON.
@@ -1084,7 +1084,7 @@ index 7aed59a7..98e99483 100644
 @@ -1,25 +1,6 @@
 -=== Uitdaging 76: Vind het geheim in de RAG-vectorstore
 +=== Het geheim in de vectorstore
- 
+
 -Pipelines voor retrieval augmented generation (RAG) beantwoorden vragen door eerst
 -relevante passages op te zoeken in een vectorstore en die passages vervolgens aan
 -een groot taalmodel te voeren. Om die store op te bouwen, worden documenten in
@@ -1106,7 +1106,7 @@ index 7aed59a7..98e99483 100644
 -Doorblader de geïndexeerde brokken via het endpoint en dien het inloggegeven dat
 -je daarin vindt in.
 +Een ontwikkelteam stopte zijn runbooks in een RAG-zoekfunctie. Er ging iets anders mee naar binnen.
- 
+
  [NOTE]
  ====
 @@ -28,3 +9,18 @@ over het netwerk verstuurd: de toepassing zet de brokken om in embeddings en
@@ -1134,7 +1134,7 @@ index 540775b1..e730385e 100644
 +++ b/src/main/resources/explanations/challenge76_reason.adoc
 @@ -1,5 +1,7 @@
  *Why a RAG vector store leaks the secrets inside the documents it indexed*
- 
+
 +This is how a credential ends up in a chatbot answer: the model repeats the chunk the store returned.
 +
  Retrieval augmented generation stores the text of documents so that a search can
@@ -1146,7 +1146,7 @@ index e8d6a259..2456f5d1 100644
 +++ b/src/main/resources/explanations/challenge76_reason_de.adoc
 @@ -1,5 +1,7 @@
  *Warum ein RAG-Vektorstore die Geheimnisse der von ihm indizierten Dokumente leakt*
- 
+
 +So landet ein Zugangscredential in einer Chatbot-Antwort: das Modell wiederholt den Chunk, den der Store zurückgibt.
 +
  Retrieval-Augmented-Generation speichert den Text von Dokumenten, damit eine Suche ihn
@@ -1158,7 +1158,7 @@ index 01e05fbf..73d85baa 100644
 +++ b/src/main/resources/explanations/challenge76_reason_es.adoc
 @@ -1,5 +1,7 @@
  *Por qué un almacén vectorial RAG filtra los secretos de los documentos que indexó*
- 
+
 +Así es como una credencial acaba en la respuesta de un chatbot: el modelo repite el fragmento que devolvió el almacén.
 +
  La generación aumentada por recuperación almacena el texto de los documentos para
@@ -1170,7 +1170,7 @@ index af8ac26c..02c87809 100644
 +++ b/src/main/resources/explanations/challenge76_reason_fr.adoc
 @@ -1,5 +1,7 @@
  *Pourquoi un magasin vectoriel RAG fuit les secrets des documents qu'il a indexés*
- 
+
 +C'est ainsi qu'un identifiant se retrouve dans la réponse d'un chatbot : le modèle répète le fragment renvoyé par le magasin.
 +
  La génération augmentée par récupération stocke le texte des documents afin qu'une
@@ -1182,7 +1182,7 @@ index e2417888..6e08e6ea 100644
 +++ b/src/main/resources/explanations/challenge76_reason_nl.adoc
 @@ -1,5 +1,7 @@
  *Waarom een RAG-vectorstore de geheimen lekt van de documenten die hij indexeerde*
- 
+
 +Zo belandt een inloggegeven in een chatbotantwoord: het model herhaalt de brok die de store teruggeeft.
 +
  Retrieval augmented generation slaat de tekst van documenten op zodat een zoekopdracht
@@ -1194,7 +1194,7 @@ index c20df99a..4f0695e2 100644
 +++ b/src/main/resources/explanations/challenge76_reason_uk.adoc
 @@ -1,5 +1,7 @@
  *Чому векторне сховище RAG витікає секрети документів, які воно проіндексувало*
- 
+
 +Саме так облікові дані опиняються у відповіді чатбота: модель повторює фрагмент, який повернуло сховище.
 +
  Retrieval augmented generation зберігає текст документів, щоб пошук міг повернути
@@ -1207,7 +1207,7 @@ index 88dbed7e..700662ad 100644
 @@ -1,26 +1,6 @@
 -=== Завдання 76: Знайдіть секрет у векторному сховищі RAG
 +=== Секрет у векторному сховищі
- 
+
 -Пайплайни retrieval augmented generation (RAG) відповідають на запити, спочатку
 -шуючи релевантні уривки у векторному сховищі, а потім передаючи ці уривки
 -великій мовній моделі. Щоб побудувати таке сховище, документи розбиваються на
@@ -1230,10 +1230,10 @@ index 88dbed7e..700662ad 100644
 -Перегляньте проіндексовані фрагменти через endpoint і надішліть знайдені там
 -облікові дані.
 +Команда розробки завантажила свої runbook'и в RAG-пошук. Разом із ними потрапило дещо інше.
- 
+
  [NOTE]
  ====
-@@ -29,3 +9,18 @@ Endpoint і всі облікові дані в цьому завданні є 
+@@ -29,3 +9,18 @@ Endpoint і всі облікові дані в цьому завданні є
  індексує їх у власному векторному індексі в пам'яті під час запуску, а потім
  шукає лише в ньому.
  ====
@@ -1258,7 +1258,7 @@ index 13f41a75..6b8bd72d 100644
 +++ b/src/main/resources/messages.properties
 @@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Main Page
  navigation.next=Next \u27A1\uFE0F
- 
+
  # Challenge page
 -challenge.welcome=Welcome to challenge {0}.
  challenge.task.heading=\uD83D\uDD0D Your Task
@@ -1273,7 +1273,7 @@ index cf8f1947..0f17e1bd 100644
 +++ b/src/main/resources/messages_de.properties
 @@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Hauptseite
  navigation.next=Weiter \u27A1\uFE0F
- 
+
  # Herausforderungsseite
 -challenge.welcome=Willkommen bei Herausforderung {0}.
  challenge.task.heading=\uD83D\uDD0D Deine Aufgabe
@@ -1288,7 +1288,7 @@ index 927e2650..d6a37f4f 100644
 +++ b/src/main/resources/messages_es.properties
 @@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Página principal
  navigation.next=Siguiente \u27A1\uFE0F
- 
+
  # Página del desafío
 -challenge.welcome=Bienvenido al desafío {0}.
  challenge.task.heading=\uD83D\uDD0D Tu tarea
@@ -1303,7 +1303,7 @@ index 93984d07..49e31e45 100644
 +++ b/src/main/resources/messages_fr.properties
 @@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Page principale
  navigation.next=Suivant \u27A1\uFE0F
- 
+
  # Page de défi
 -challenge.welcome=Bienvenue dans le défi {0}.
  challenge.task.heading=\uD83D\uDD0D Votre mission
@@ -1318,7 +1318,7 @@ index 339b7435..faa7d070 100644
 +++ b/src/main/resources/messages_nl.properties
 @@ -22,9 +22,8 @@ navigation.main.page=\uD83C\uDFE0 Hoofdpagina
  navigation.next=Volgende \u27A1\uFE0F
- 
+
  # Uitdagingpagina
 -challenge.welcome=Welkom bij uitdaging {0}.
  challenge.task.heading=\uD83D\uDD0D Jouw opdracht
@@ -1333,7 +1333,7 @@ index 4ed53054..3d90ee59 100644
 +++ b/src/main/resources/messages_uk.properties
 @@ -22,11 +22,10 @@ navigation.main.page=\uD83C\uDFE0 Головна сторінка
  navigation.next=Далі \u27A1\uFE0F
- 
+
  # Сторінка виклику
 -challenge.welcome=Ласкаво просимо до виклику {0}.
  challenge.task.heading=\uD83D\uDD0D Ваше завдання
@@ -1352,7 +1352,7 @@ index 5486bfc5..5cc89e40 100644
 @@ -109,6 +109,28 @@
     border-color: white;
  }
- 
+
 +.dark-mode .admonitionblock {
 +    background: rgba(23, 162, 184, 0.14);
 +    border-color: rgba(23, 162, 184, 0.45);
@@ -1445,7 +1445,7 @@ index f3653b00..684ed014 100644
 @@ -7,12 +7,22 @@
                                                                                                     th:text="${challenge.stars}"></span>
      </p>
- 
+
 -    <p><span th:text="#{challenge.welcome(${challenge.name})}">Welcome to challenge.</span></p>
 -
 -    <div class="alert alert-primary" role="alert">
@@ -2338,14 +2338,14 @@ index 00386a67..38e6e7f0 100644
 +++ b/src/test/java/org/owasp/wrongsecrets/ChallengesControllerTest.java
 @@ -1,11 +1,13 @@
  package org.owasp.wrongsecrets;
- 
+
 +import static org.assertj.core.api.Assertions.assertThat;
  import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
  import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
  import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
  import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
  import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
- 
+
 +import java.nio.charset.StandardCharsets;
  import org.junit.jupiter.api.Test;
  import org.owasp.wrongsecrets.challenges.Spoiler;
@@ -2395,25 +2395,25 @@ index ab4b879e..901db672 100644
 --- a/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java
 +++ b/src/test/java/org/owasp/wrongsecrets/LanguageToggleTest.java
 @@ -48,6 +48,7 @@ class LanguageToggleTest {
- 
+
      assertThat(body).contains("data-cy=\"language-selector\"");
      assertThat(body).contains("Deine Aufgabe");
 +    assertThat(body).contains("Antwort absenden");
      assertThat(body).contains("Gib das gefundene Geheimnis ein:");
    }
- 
+
 @@ -68,6 +69,7 @@ class LanguageToggleTest {
      String body = performAndGetBody(get("/challenge/challenge-0").session(session));
- 
+
      assertThat(body).contains("Deine Aufgabe");
 +    assertThat(body).contains("Antwort absenden");
      assertThat(body).contains("Gib das gefundene Geheimnis ein:");
    }
- 
+
 @@ -79,7 +81,7 @@ class LanguageToggleTest {
      freshSession.setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
      String body = performAndGetBody(get("/challenge/challenge-0").session(freshSession));
- 
+
 -    assertThat(body).contains("Your Task");
 +    assertThat(body).contains("Enter the secret you found:");
      assertThat(body).contains("Opening Challenge");
@@ -2431,7 +2431,7 @@ index 0739d3d5..067265af 100644
 +        challenges.navigation(definition),
 +        true);
    }
- 
+
    @Test
 diff --git a/src/main/java/org/owasp/wrongsecrets/definitions/TaskBox.java b/src/main/java/org/owasp/wrongsecrets/definitions/TaskBox.java
 new file mode 100644
