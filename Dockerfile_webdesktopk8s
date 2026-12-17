@@ -1,4 +1,4 @@
-FROM linuxserver/webtop:latest
+FROM linuxserver/webtop:alpine-xfce
 LABEL NAME="OWASP WrongSecrets Web Desktop" MAINTAINER="Jeroen Willemsen"
 
 RUN \
