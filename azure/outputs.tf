@@ -47,3 +47,8 @@ output "tenant_id" {
   value       = data.azurerm_client_config.current.tenant_id
   description = "Azure tenant ID"
 }
+
+output "challenge78_backup_key_object_url" {
+  value       = module.challenge78_backup.backup_key_object_url
+  description = "Unauthenticated URL for the challenge 78 backup key"
+}

@@ -1,0 +1,15 @@
+=== El almacenamiento de copias de seguridad que olvidó cerrar la puerta
+
+Los equipos copian archivos de configuración, volcados de bases de datos y claves de máquinas de compilación en almacenamiento de objetos. Para este reto, se copió un pequeño conjunto de copias de seguridad en un bucket o contenedor público de tu cuenta de AWS, GCP o Azure.
+
+El objeto se puede descargar de forma anónima, pero no se permite enumerar el bucket o contenedor. Aun así, cualquiera que conozca o adivine la URL del objeto puede recuperarlo.
+
+El objeto es una clave privada ed25519 creada únicamente para este reto. Encuéntrala y descárgala; después, pega el archivo de clave completo en el campo de respuesta.
+
+=== Tu tarea
+
+Esta instancia se ejecuta en una cuenta de AWS, GCP o Azure. Se dejó una copia de respaldo de una clave privada ed25519 en el almacenamiento de objetos, y se puede descargar sin credenciales.
+
+* Averigua qué proveedor de nube utiliza esta instancia.
+* Encuentra y descarga el objeto de respaldo. No aparecerá al enumerar el bucket o contenedor.
+* Pega el archivo de clave completo en el campo de respuesta, incluidas las líneas `BEGIN` y `END`.

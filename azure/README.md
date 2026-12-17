@@ -153,6 +153,7 @@ The documentation below is auto-generated to give insight on what's created via 
 | <a name="output_aad_extra_pod_identity_resource_id"></a> [aad\_extra\_pod\_identity\_resource\_id](#output\_aad\_extra\_pod\_identity\_resource\_id) | Resource ID for the Managed Identity for AAD Pod Identity |
 | <a name="output_aad_pod_identity_client_id"></a> [aad\_pod\_identity\_client\_id](#output\_aad\_pod\_identity\_client\_id) | Client ID for the Managed Identity for AAD Pod Identity |
 | <a name="output_aad_pod_identity_resource_id"></a> [aad\_pod\_identity\_resource\_id](#output\_aad\_pod\_identity\_resource\_id) | Resource ID for the Managed Identity for AAD Pod Identity |
+| <a name="output_challenge78_backup_key_object_url"></a> [challenge78\_backup\_key\_object\_url](#output\_challenge78\_backup\_key\_object\_url) | Unauthenticated URL for the challenge 78 backup key |
 | <a name="output_cluster_name"></a> [cluster\_name](#output\_cluster\_name) | AKS Cluster name |
 | <a name="output_key_vault_url"></a> [key\_vault\_url](#output\_key\_vault\_url) | Azure KeyVault URI for the Demo Container |
 | <a name="output_resource_group"></a> [resource\_group](#output\_resource\_group) | Resource group name |

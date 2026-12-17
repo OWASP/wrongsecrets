@@ -37,7 +37,6 @@ data "http" "ip" {
 
 data "aws_availability_zones" "available" {}
 
-
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 6.6.0"
@@ -95,4 +94,12 @@ module "eks" {
     node_pools = ["general-purpose", "system"]
   }
   tags = var.tags
+}
+
+module "challenge78_backup" {
+  source = "./backupchallenge"
+
+  region        = var.region
+  bucket_suffix = data.aws_caller_identity.current.account_id
+  tags          = var.tags
 }

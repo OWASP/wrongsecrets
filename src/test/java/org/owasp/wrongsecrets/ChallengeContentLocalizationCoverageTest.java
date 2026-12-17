@@ -17,7 +17,7 @@ import org.springframework.core.io.ClassPathResource;
 
 /**
  * Verifies that every challenge content file referenced by the configuration (explanation, hint and
- * reason of all 78 challenges, including cloud and limited-hint variants) has a translation for
+ * reason of all 79 challenges, including cloud and limited-hint variants) has a translation for
  * each supported locale (nl, de, es, fr, uk).
  */
 @SpringBootTest
@@ -41,8 +41,8 @@ class ChallengeContentLocalizationCoverageTest {
       }
     }
 
-    assertThat(definitions.challenges()).hasSize(78);
-    assertThat(referencedFiles).hasSize(257);
+    assertThat(definitions.challenges()).hasSize(79);
+    assertThat(referencedFiles).hasSize(260);
 
     for (String fileName : referencedFiles) {
       assertThat(new ClassPathResource(fileName).exists())
