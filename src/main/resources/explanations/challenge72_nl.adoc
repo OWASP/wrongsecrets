@@ -1,4 +1,4 @@
-=== Uitdaging 72: Vind het geheim in het transcript van de AI-codeagent
+=== Vind het geheim in het transcript van de AI-codeagent
 
 AI-codeagents zoals Codex, Claude Code en Cursor lezen bestanden, voeren commando's uit en maken gedetailleerde sessietranscripts. Wanneer een developer een agent vraagt om een probleem met een deployment te debuggen, kan de agent configuratiebestanden met geheimen lezen en die waarden in zijn sessie-uitvoer terugkaatsen.
 

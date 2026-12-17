@@ -1,4 +1,4 @@
-=== Challenge 73: Find the Secret in the Agent Instruction Files
+=== Find the Secret in the Agent Instruction Files
 
 AI coding agents load instruction and context files from the repository on every
 session: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` and

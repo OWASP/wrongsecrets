@@ -1,4 +1,4 @@
-=== Challenge 56: Find the Secret in the Project Specification
+=== Find the Secret in the Project Specification
 
 We wanted to see if AI could make a challenge for us. Like any WrongSecrets challenge, it needs to have a "secret" which is exposed somewhere. AI had to create this challenge using an example of an Agentic plan with secrets.
 

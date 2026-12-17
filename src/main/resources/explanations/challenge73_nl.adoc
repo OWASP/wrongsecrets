@@ -1,4 +1,4 @@
-=== Uitdaging 73: Vind het geheim in de agent-instructiebestanden
+=== Vind het geheim in de agent-instructiebestanden
 
 AI-codeagents laden instructie- en contextbestanden uit de repository bij elke
 sessie: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` en

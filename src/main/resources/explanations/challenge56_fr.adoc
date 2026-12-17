@@ -1,4 +1,4 @@
-=== Défi 56 : Trouvez le secret dans le cahier des charges du projet
+=== Trouvez le secret dans le cahier des charges du projet
 
 Nous voulions voir si l'IA pouvait nous proposer un défi. Comme tout défi WrongSecrets, il devait comporter un « secret » divulgué quelque part. L'IA devait créer ce défi à partir d'un exemple de plan Agentic contenant des secrets.
 

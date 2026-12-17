@@ -1,4 +1,4 @@
-=== Défi 70 : Trouvez le secret du pack de compétences Claude
+=== Trouvez le secret du pack de compétences Claude
 
 Les compétences Claude sont distribuées sous forme de fichiers `.skill` exportés : une archive ZIP contenant un dossier avec un fichier `SKILL.md` décrivant quand utiliser la compétence, ainsi que tous les scripts et documents de référence nécessaires. L'ensemble du fichier est décompressé sur la machine où il est installé.
 

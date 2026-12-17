@@ -1,4 +1,4 @@
-=== Herausforderung 56: Finde das Geheimnis in der Projektspezifikation
+=== Finde das Geheimnis in der Projektspezifikation
 
 Wir wollten herausfinden, ob KI eine Herausforderung für uns entwickeln kann. Wie jede WrongSecrets-Herausforderung benötigt auch diese ein „Geheimnis“, das irgendwo offengelegt wird. Die KI musste diese Herausforderung anhand eines Beispiels eines Agentic-Plans mit Geheimnissen erstellen.
 

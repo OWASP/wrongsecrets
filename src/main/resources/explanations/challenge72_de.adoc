@@ -1,4 +1,4 @@
-=== Herausforderung 72: Finde das Geheimnis im KI-Codierungsagenten-Transkript
+=== Finde das Geheimnis im KI-Codierungsagenten-Transkript
 
 KI-Programmieragenten wie Codex, Claude Code und Cursor lesen Dateien, führen Befehle aus und erstellen detaillierte Sitzungsprotokolle. Wenn ein Entwickler einen Agenten mit der Fehlersuche bei einem Bereitstellungsproblem beauftragt, kann der Agent Konfigurationsdateien mit geheimen Informationen lesen und diese Werte in seine Sitzungsausgabe einfügen.
 

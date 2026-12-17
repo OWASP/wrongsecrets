@@ -1,4 +1,4 @@
-=== Défi 69 : Trouvez le secret de la compétence du curseur
+=== Trouvez le secret de la compétence du curseur
 
 Les compétences d'agent sont de plus en plus utilisées pour partager l'automatisation au sein d'une équipe : il suffit de déposer un dossier contenant un fichier `SKILL.md`, l'agent le récupère et tous les membres de l'équipe suivent le même flux de travail. Malheureusement, cela en fait aussi un moyen très pratique de stocker « temporairement » un identifiant partagé.
 
