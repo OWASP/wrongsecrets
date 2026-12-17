@@ -1,4 +1,4 @@
-=== Desafío 75: Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
+=== Encuentra las credenciales de despliegue de Nexus en el archivo settings.xml de Maven
 
 Maven guarda las credenciales del repositorio en un archivo `settings.xml`. La sección `<servers>` de
 ese archivo asigna un ID de servidor al nombre de usuario y la contraseña que Maven utiliza cuando

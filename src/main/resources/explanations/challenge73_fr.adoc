@@ -1,4 +1,4 @@
-=== Défi 73 : Trouvez le secret dans les fichiers d’instructions des agents
+=== Trouvez le secret dans les fichiers d’instructions des agents
 
 Les agents de codage IA chargent les fichiers d'instructions et de contexte depuis le référentiel à chaque
 session : `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` et

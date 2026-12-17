@@ -1,4 +1,4 @@
-=== Challenge 74: Convince the AI Assistant to Reveal the Secret
+=== Convince the AI Assistant to Reveal the Secret
 
 AI assistants can be given system instructions containing confidential information. If those instructions are not properly protected, prompt injection may cause the assistant to reveal information that it was explicitly told to keep secret.
 

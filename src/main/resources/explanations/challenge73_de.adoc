@@ -1,4 +1,4 @@
-=== Herausforderung 73: Finde das Geheimnis in den Agenten-Anweisungsdateien
+=== Finde das Geheimnis in den Agenten-Anweisungsdateien
 
 KI-Codierungsagenten laden in jeder Sitzung Anweisungs- und Kontextdateien aus dem
 Repository: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.windsurfrules` und

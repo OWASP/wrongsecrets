@@ -1,4 +1,4 @@
-=== Défi 72 : Trouvez le secret dans la transcription de l’agent de codage IA
+=== Trouvez le secret dans la transcription de l’agent de codage IA
 
 Les agents de programmation IA tels que Codex, Claude Code et Cursor lisent des fichiers, exécutent des commandes et produisent des transcriptions de session détaillées. Lorsqu'un développeur demande à un agent de déboguer un problème de déploiement, celui-ci peut lire des fichiers de configuration contenant des informations confidentielles et afficher ces valeurs dans sa sortie de session.
 

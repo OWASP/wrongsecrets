@@ -60,31 +60,42 @@ wait_for_vault_pod() {
     kubectl describe pods -n vault
     return 1
   fi
+
+  local deadline=$((SECONDS + 120))
+  until kubectl exec -n vault "$pod_name" -- vault status -format=json 2>/dev/null |
+    jq -e '(.initialized | type == "boolean") and (.sealed | type == "boolean")' >/dev/null; do
+    if (( SECONDS >= deadline )); then
+      echo "Vault API in ${pod_name} did not start within 2 minutes" >&2
+      kubectl logs -n vault "$pod_name"
+      return 1
+    fi
+    sleep 2
+  done
 }
 
 wait_for_vault_pod vault-0 || exit 1
 echo "Setting up port forwarding"
 kubectl port-forward vault-0 8200:8200 -n vault &
 echo "Unsealing Vault"
-kubectl exec -n vault vault-0 -- vault operator init -key-shares=1 -key-threshold=1 -format=json >cluster-keys.json
+kubectl exec -n vault vault-0 -- vault operator init -key-shares=1 -key-threshold=1 -format=json >cluster-keys.json || exit 1
 cat cluster-keys.json | jq -r ".unseal_keys_b64[]"
-VAULT_UNSEAL_KEY=$(cat cluster-keys.json | jq -r ".unseal_keys_b64[]")
+VAULT_UNSEAL_KEY=$(jq -er '.unseal_keys_b64[0] | select(type == "string" and length > 0)' cluster-keys.json) || exit 1
 
 echo "⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰⏰"
 echo "PLEASE COPY PASTE THE FOLLOWING VALUE: ${VAULT_UNSEAL_KEY} , you will be asked for it 3 times to unseal the vaults"
 
 echo "Unsealing Vault 0"
-kubectl exec -it vault-0 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY
+kubectl exec -it vault-0 -n vault -- vault operator unseal "$VAULT_UNSEAL_KEY" || exit 1
 
 echo "Joining & unsealing Vault 1"
 wait_for_vault_pod vault-1 || exit 1
-kubectl exec -it vault-1 -n vault -- vault operator raft join http://vault-0.vault-internal:8200
-kubectl exec -it vault-1 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY
+kubectl exec -it vault-1 -n vault -- vault operator raft join http://vault-0.vault-internal:8200 || exit 1
+kubectl exec -it vault-1 -n vault -- vault operator unseal "$VAULT_UNSEAL_KEY" || exit 1
 
 echo "Joining & unsealing Vault 2"
 wait_for_vault_pod vault-2 || exit 1
-kubectl exec -it vault-2 -n vault -- vault operator raft join http://vault-0.vault-internal:8200
-kubectl exec -it vault-2 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY
+kubectl exec -it vault-2 -n vault -- vault operator raft join http://vault-0.vault-internal:8200 || exit 1
+kubectl exec -it vault-2 -n vault -- vault operator unseal "$VAULT_UNSEAL_KEY" || exit 1
 
 echo "Obtaining root token"
 jq .root_token cluster-keys.json >commentedroottoken

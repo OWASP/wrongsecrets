@@ -20,6 +20,7 @@ public class AllControllerAdvice {
   private final ScoreCard scoreCard;
   private final ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration;
   private final RuntimeEnvironment runtimeEnvironment;
+  private final boolean taskBoxEnabled;
 
   private List<ChallengeUI> cachedChallenges;
 
@@ -28,12 +29,14 @@ public class AllControllerAdvice {
       @Value("${APP_VERSION}") String version,
       ScoreCard scoreCard,
       ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration,
-      RuntimeEnvironment runtimeEnvironment) {
+      RuntimeEnvironment runtimeEnvironment,
+      @Value("${task_box_enabled:true}") boolean taskBoxEnabled) {
     this.challenges = challenges;
     this.version = version;
     this.scoreCard = scoreCard;
     this.challengeDefinitionsConfiguration = challengeDefinitionsConfiguration;
     this.runtimeEnvironment = runtimeEnvironment;
+    this.taskBoxEnabled = taskBoxEnabled;
   }
 
   @PostConstruct
@@ -48,7 +51,8 @@ public class AllControllerAdvice {
                         runtimeEnvironment,
                         challenges.difficulties(),
                         challenges.getDefinitions().environments(),
-                        challenges.navigation(def)))
+                        challenges.navigation(def),
+                        taskBoxEnabled))
             .collect(Collectors.toList());
   }
 
