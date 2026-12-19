@@ -1,0 +1,97 @@
+=== Challenge 80: AES-GCM with a repeated nonce
+
+[NOTE]
+====
+This is not a normal challenge, instead it is an interactive lesson to learn something. Follow the instructions and see what you can find out, while getting points for doing Resources:
+====
+
+One of the challenges with secrets is always: how do you encrypt them properly? Challenge 80-83 are all about cryptographic mistakes we make when we try to protect our secrets.
+Let's have a look at AES-GCM for instance: this is one of the preferred symmetric ciphers, but what if we use it wrongly and end up showing the plaintext, without even having the key?
+
+This is possible when we start reusing the Nonce/IV in AES-GCM. Let's have a look!
+
+Two messages were encrypted with AES-GCM under the same key and the same 12-byte IV. The key is not in this repository. One plaintext is public. The other is the secret.
+
+Message A plaintext:
+
+----
+This plaintext is not secret!
+----
+
+Message A, base64 of `IV || ciphertext || tag`:
+
+----
+AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9
+----
+
+Message B, same layout:
+
+----
+AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5
+----
+
+The first 12 bytes of both blobs are the IV, and they are identical (`000000000000000000000001`). The last 16 bytes are the authentication tag. The bytes in between are the ciphertext.
+
+GCM keeps the plaintext confidential with counter mode: each ciphertext byte is the plaintext byte XORed with a keystream byte. That keystream depends only on the key, the IV, and the block counter. Reusing the key and the IV reuses the keystream, so the keystream cancels:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+XOR that with the known plaintext and you have the secret. Submit that text. A normal GCM decrypt is not possible here, because the key is never revealed. Leave the tag out of the XOR.
+
+you can use the following python script:
+[source,python]
+----
+import base64
+
+known = b"This plaintext is not secret!"
+message_a = base64.b64decode("AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9")
+message_b = base64.b64decode("AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5")
+ciphertext_a = message_a[12:-16]
+ciphertext_b = message_b[12:-16]
+secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
+print(secret.decode())
+----
+
+or in this bash script (copy it into a file named decrypt.sh):
+[source,bash]
+----
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+known="This plaintext is not secret!"
+
+message_a="AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9"
+message_b="AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5"
+
+# Decode Base64 messages
+decoded_a=$(echo -n "$message_a" | base64 -d)
+decoded_b=$(echo -n "$message_b" | base64 -d)
+
+# Extract ciphertext (skip first 12 bytes, remove last 16 bytes)
+ciphertext_a=$(echo -n "$decoded_a" | tail -c +13 | head -c -16)
+ciphertext_b=$(echo -n "$decoded_b" | tail -c +13 | head -c -16)
+
+# XOR known plaintext with both ciphertexts
+secret=""
+
+for ((i = 0; i < ${#known}; i++)); do
+    p=$(printf '%d' "'${known:$i:1}")
+    a=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_a" | tr -d ' ')
+    b=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_b" | tr -d ' ')
+
+    value=$((p ^ a ^ b))
+    secret+=$(printf "\\$(printf '%03o' "$value")")
+done
+
+echo "$secret"
+---
+
+Then run it as:
+[source, bash]
+---
+chmod +x decrypt.sh
+./decrypt.sh
+---

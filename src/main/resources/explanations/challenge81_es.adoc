@@ -1,0 +1,30 @@
+=== Challenge 81: Cambiar un ciphertext AES-CBC cuando no hay HMAC
+
+Un token se cifró con AES-CBC. Nada lo autentica: no hay HMAC ni etiqueta GCM. La clave no está en este repositorio. El texto en claro es un bloque:
+
+----
+ENDS-WITH-CHAR-A
+----
+
+El blob de abajo es base64 de `IV || ciphertext || padding block`:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+En CBC el primer bloque en claro es el bloque descifrado XOR el IV. Invertir un byte del IV invierte ese byte en claro. Los demás bytes del bloque no cambian. `A` es `0x41` y `E` es `0x45`, así que la diferencia es `0x04`. La última letra es el último byte del bloque y cae en el byte 15 del IV (contando desde 0).
+
+El padding es un bloque extra entero de bytes `0x10`. Ese bloque se comprueba contra el primer bloque de ciphertext, no contra el IV, así que este cambio deja el padding válido. Un descifrador que solo comprueba el padding acepta el resultado.
+
+Envía el ciphertext modificado, no el nuevo texto en claro. El descifrado de ese blob es `ENDS-WITH-CHAR-E`.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

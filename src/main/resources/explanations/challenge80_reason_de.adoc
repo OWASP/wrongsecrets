@@ -1,0 +1,23 @@
+=== Begründung für Challenge 80
+
+AES-GCM ist authentifizierte Verschlüsselung und der richtige Ersatz für AES-CBC. Es versagt vollständig, wenn eine Nonce unter demselben Schlüssel erneut verwendet wird.
+
+Die Vertraulichkeit von GCM ist Counter Mode. Der Keystream ist `AES(key, nonce || counter)`. Derselbe Schlüssel und dieselbe 12-Byte-IV erzeugen für beide Nachrichten denselben Keystream, also:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+Wer einen Klartext kennt, oder auch nur einen sich wiederholenden Header, erfährt den anderen. Beide Nachrichten tragen weiterhin einen gültigen Authentifizierungs-Tag, der Tag warnt also nicht. Eine wiederholte Nonce legt außerdem den GHASH-Schlüssel offen, womit ein Angreifer neue Nachrichten fälschen kann. Diese Challenge endet beim Lesen des Klartexts.
+
+**Was stattdessen zu tun ist:**
+
+* Erzeuge für jede Verschlüsselung unter einem Schlüssel eine neue 12-Byte-Nonce, aus einem Zähler oder einem CSPRNG.
+* Verschlüssele nie zwei Nachrichten mit einer Nonce, die du für diesen Schlüssel schon verwendet hast.
+* Behandle eine wiederholte Nonce als Kompromittierung jeder Nachricht unter diesem Schlüssel und rotiere den Schlüssel.
+* Baue das nicht selbst, wenn eine Bibliothek die Nonce für dich verwalten kann. Ein Modus wie AES-GCM-SIV braucht für volle Vertraulichkeit weiterhin eine eindeutige Nonce.
+
+**Quellen:**
+
+* https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf[NIST SP 800-38D, Abschnitt 8.3: die Nonce muss eindeutig sein]
+* https://csrc.nist.gov/pubs/sp/800/38/d/final[NIST SP 800-38D]

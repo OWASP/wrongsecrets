@@ -1,0 +1,20 @@
+=== Підказка до завдання 81
+
+Немає ні ключа, ні HMAC. Відкритий текст `ENDS-WITH-CHAR-A` є одним блоком AES, тож остання літера стоїть на останньому байті IV.
+
+1. Декодуйте блок із base64.
+2. Зробіть XOR байта 15 з `ord("A") ^ ord("E")`, це `0x04`.
+3. Закодуйте результат знову в base64 і надішліть цей шифротекст.
+
+Не надсилайте `ENDS-WITH-CHAR-E`. Відповідь є зміненим блоком.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

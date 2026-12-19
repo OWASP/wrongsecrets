@@ -1,0 +1,44 @@
+=== Challenge 80: AES-GCM mit wiederholter Nonce
+
+Zwei Nachrichten wurden mit AES-GCM unter demselben Schlüssel und derselben 12-Byte-IV verschlüsselt. Der Schlüssel steht nicht in diesem Repository. Ein Klartext ist öffentlich. Der andere ist das Geheimnis.
+
+Klartext von Nachricht A:
+
+----
+This plaintext is not secret!
+----
+
+Nachricht A, Base64 von `IV || ciphertext || tag`:
+
+----
+AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9
+----
+
+Nachricht B, gleicher Aufbau:
+
+----
+AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5
+----
+
+Die ersten 12 Bytes beider Blobs sind die IV, und sie sind gleich (`000000000000000000000001`). Die letzten 16 Bytes sind der Authentifizierungs-Tag. Die Bytes dazwischen sind der Ciphertext.
+
+GCM schützt den Klartext mit Counter Mode: jedes Ciphertext-Byte ist das Klartext-Byte XOR einem Keystream-Byte. Dieser Keystream hängt nur von Schlüssel, IV und Blockzähler ab. Derselbe Schlüssel und dieselbe IV erzeugen denselben Keystream, also fällt der Keystream weg:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+XOR das mit dem bekannten Klartext und du hast das Geheimnis. Reiche diesen Text ein. Eine normale GCM-Entschlüsselung ist hier nicht möglich, weil der Schlüssel nie offengelegt wird. Lass den Tag aus dem XOR heraus.
+
+[source,python]
+----
+import base64
+
+known = b"This plaintext is not secret!"
+message_a = base64.b64decode("AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9")
+message_b = base64.b64decode("AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5")
+ciphertext_a = message_a[12:-16]
+ciphertext_b = message_b[12:-16]
+secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
+print(secret.decode())
+----
