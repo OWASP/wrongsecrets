@@ -20,8 +20,8 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @SuppressFBWarnings(
-    value = {"CIPHER_INTEGRITY", "PADDING_ORACLE"},
-    justification = "Challenge 82 deliberately answers whether CBC padding is valid")
+    value = {"CIPHER_INTEGRITY", "HARD_CODE_KEY", "STATIC_IV"},
+    justification = "Challenge 82 uses a fixed key and a supplied IV for a CBC padding oracle")
 public class Challenge82 extends FixedAnswerChallenge {
 
   static final String BAD_PADDING = "bad padding";
