@@ -21,8 +21,7 @@ public class Challenge81 extends FixedAnswerChallenge {
   static final int LAST_LETTER_INDEX = 15;
 
   /** Base64 of IV || ciphertext || padding block. The plaintext is {@code ENDS-WITH-CHAR-A}. */
-  static final String ORIGINAL =
-      "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj";
+  static final String ORIGINAL = "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj";
 
   @Override
   public String getAnswer() {

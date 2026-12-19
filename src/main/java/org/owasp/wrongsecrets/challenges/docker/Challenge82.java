@@ -33,9 +33,22 @@ public class Challenge82 extends FixedAnswerChallenge {
 
   private static final byte[] KEY =
       new byte[] {
-        0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
-        (byte) 0x88, (byte) 0x99, (byte) 0xaa, (byte) 0xbb,
-        (byte) 0xcc, (byte) 0xdd, (byte) 0xee, (byte) 0xff
+        0x00,
+        0x11,
+        0x22,
+        0x33,
+        0x44,
+        0x55,
+        0x66,
+        0x77,
+        (byte) 0x88,
+        (byte) 0x99,
+        (byte) 0xaa,
+        (byte) 0xbb,
+        (byte) 0xcc,
+        (byte) 0xdd,
+        (byte) 0xee,
+        (byte) 0xff
       };
 
   /**
@@ -86,9 +99,7 @@ public class Challenge82 extends FixedAnswerChallenge {
   private static byte[] decrypt(byte[] blob) throws GeneralSecurityException {
     Cipher cipher = Cipher.getInstance("AES/CBC/NoPadding");
     cipher.init(
-        Cipher.DECRYPT_MODE,
-        new SecretKeySpec(KEY, "AES"),
-        new IvParameterSpec(blob, 0, 16));
+        Cipher.DECRYPT_MODE, new SecretKeySpec(KEY, "AES"), new IvParameterSpec(blob, 0, 16));
     return cipher.doFinal(blob, 16, blob.length - 16);
   }
 }
