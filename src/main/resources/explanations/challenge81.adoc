@@ -1,0 +1,30 @@
+=== Challenge 81: Change AES-CBC ciphertext when there is no HMAC
+
+A token was encrypted with AES-CBC. Nothing authenticates it: there is no HMAC and no GCM tag. The key is not in this repository. The plaintext is one block:
+
+----
+ENDS-WITH-CHAR-A
+----
+
+The blob below is base64 of `IV || ciphertext || padding block`:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+In CBC the first plaintext block is the decrypted block XORed with the IV. Flip one IV byte and that one plaintext byte flips with it. The other bytes of the block stay as they are. `A` is `0x41` and `E` is `0x45`, so the difference is `0x04`. The last letter is the last byte of the block, which lines up with IV byte 15 (counting from 0).
+
+The padding is a whole extra block of `0x10` bytes. That block is checked against the first ciphertext block, not the IV, so this flip leaves the padding valid. A decryptor that only checks padding will accept the result.
+
+Submit the modified ciphertext, not the new plaintext. Decryption of that blob is `ENDS-WITH-CHAR-E`.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

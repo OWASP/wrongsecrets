@@ -1,0 +1,19 @@
+=== Indice pour le challenge 80
+
+La clé n'est pas dans le code. Les deux messages commencent par les mêmes 12 octets d'IV.
+
+1. Décode les deux blobs depuis le base64.
+2. Retire les 12 premiers octets (l'IV) et les 16 derniers octets (l'étiquette GCM).
+3. XOR les deux ciphertexts entre eux, puis avec `This plaintext is not secret!`.
+4. Soumets la chaîne obtenue.
+
+[source,python]
+----
+import base64
+
+known = b"This plaintext is not secret!"
+message_a = base64.b64decode("AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9")
+message_b = base64.b64decode("AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5")
+secret = bytes(p ^ a ^ b for p, a, b in zip(known, message_a[12:-16], message_b[12:-16]))
+print(secret.decode())
+----

@@ -1,0 +1,30 @@
+=== Challenge 81: AES-CBC-ciphertext wijzigen zonder HMAC
+
+Een token is versleuteld met AES-CBC. Niets authenticeert het: er is geen HMAC en geen GCM-tag. De sleutel staat niet in deze repository. De klare tekst is één blok:
+
+----
+ENDS-WITH-CHAR-A
+----
+
+De blob hieronder is base64 van `IV || ciphertext || padding block`:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+In CBC is het eerste klare-tekstblok het ontsleutelde blok ge-XORed met de IV. Flip één IV-byte en dat ene klare-tekstbyte flipt mee. De andere bytes van het blok blijven gelijk. `A` is `0x41` en `E` is `0x45`, dus het verschil is `0x04`. De laatste letter is het laatste byte van het blok en hoort bij IV-byte 15 (vanaf 0 geteld).
+
+De padding is een heel extra blok van `0x10`-bytes. Dat blok wordt gecontroleerd tegen het eerste ciphertextblok, niet tegen de IV, dus deze flip laat de padding geldig. Een decryptor die alleen de padding controleert, accepteert het resultaat.
+
+Dien de gewijzigde ciphertext in, niet de nieuwe klare tekst. Ontsleuteling van die blob is `ENDS-WITH-CHAR-E`.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

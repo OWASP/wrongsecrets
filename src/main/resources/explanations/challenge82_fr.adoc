@@ -1,0 +1,60 @@
+=== Challenge 82 : Lire un clair AES-CBC grâce à un oracle de padding
+
+Un secret a été chiffré avec AES-CBC. La clé n'est pas sur cette page. Le serveur déchiffre un ciphertext que tu envoies et dit seulement si le padding PKCS#7 est valide.
+
+Interroge-le sur `/challenge/82/oracle?ciphertext=<base64>`. Le corps vaut `ok` ou `bad padding`. `ok` ne contient pas le texte en clair. Le ciphertext à retrouver est :
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX
+----
+
+Les 16 premiers octets sont l'IV. Chaque bloc suivant de 16 octets a été XOR-é avec le bloc de ciphertext précédent avant chiffrement, donc modifier ce bloc précédent change le bloc de clair suivant. Parcours chaque bloc depuis le dernier octet vers l'arrière. Essaie des valeurs jusqu'à ce que l'avertissement disparaisse : tu as alors forcé l'octet de padding voulu. XOR la valeur trouvée avec l'octet d'origine du bloc précédent et tu obtiens l'octet de clair. Le contrôle supplémentaire sur le dernier octet d'un bloc écarte une suite de padding plus longue qui a seulement l'air valide.
+
+Soumets le texte en clair retrouvé.
+
+[source,python]
+----
+import base64
+import urllib.parse
+import urllib.request
+
+URL = "http://127.0.0.1:8080/challenge/82/oracle"
+BLOB = "Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX"
+
+
+def oracle(blob: bytes) -> bool:
+    query = urllib.parse.urlencode({"ciphertext": base64.b64encode(blob).decode()})
+    with urllib.request.urlopen(URL + "?" + query) as response:
+        return response.read().decode().strip() != "bad padding"
+
+
+def decrypt_block(previous: bytes, block: bytes) -> bytes:
+    intermediate = bytearray(16)
+    plain = bytearray(16)
+    for index in range(15, -1, -1):
+        padding = 16 - index
+        crafted = bytearray(16)
+        for later in range(index + 1, 16):
+            crafted[later] = intermediate[later] ^ padding
+        found = None
+        for guess in range(256):
+            crafted[index] = guess
+            if not oracle(bytes(crafted) + block):
+                continue
+            if index == 15:
+                check = bytearray(crafted)
+                check[14] ^= 1
+                if not oracle(bytes(check) + block):
+                    continue
+            found = guess
+            break
+        intermediate[index] = found ^ padding
+        plain[index] = intermediate[index] ^ previous[index]
+    return bytes(plain)
+
+
+raw = base64.b64decode(BLOB)
+blocks = [raw[i : i + 16] for i in range(0, len(raw), 16)]
+recovered = b"".join(decrypt_block(blocks[i], blocks[i + 1]) for i in range(len(blocks) - 1))
+print(recovered[: -recovered[-1]].decode())
+----

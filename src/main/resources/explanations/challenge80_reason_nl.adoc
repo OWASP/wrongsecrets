@@ -1,0 +1,23 @@
+=== Reden voor challenge 80
+
+AES-GCM is geauthenticeerde versleuteling en de juiste vervanger van AES-CBC. Het faalt volledig wanneer een nonce onder dezelfde sleutel opnieuw wordt gebruikt.
+
+De vertrouwelijkheid van GCM is counter mode. De keystream is `AES(key, nonce || counter)`. Dezelfde sleutel en dezelfde IV van 12 bytes geven voor beide berichten dezelfde keystream, dus:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+Wie één klare tekst kent, of zelfs alleen een herhalende header, leert de andere. Beide berichten hebben nog steeds een geldige authenticatietag, dus de tag waarschuwt je niet. Hergebruik van de nonce legt ook de GHASH-sleutel bloot, waarmee een aanvaller nieuwe berichten kan vervalsen. Deze challenge stopt bij het lezen van de klare tekst.
+
+**Wat je in plaats daarvan doet:**
+
+* Maak voor elke versleuteling onder een sleutel een nieuwe nonce van 12 bytes, uit een teller of een CSPRNG.
+* Versleutel nooit twee berichten met een nonce die je voor die sleutel al hebt gebruikt.
+* Behandel een hergebruikte nonce als een compromittering van elk bericht onder die sleutel, en roteer de sleutel.
+* Bouw dit niet zelf als een library de nonce voor je kan beheren. Een modus als AES-GCM-SIV heeft voor volledige vertrouwelijkheid nog steeds een unieke nonce nodig.
+
+**Bronnen:**
+
+* https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf[NIST SP 800-38D, sectie 8.3: de nonce moet uniek zijn]
+* https://csrc.nist.gov/pubs/sp/800/38/d/final[NIST SP 800-38D]

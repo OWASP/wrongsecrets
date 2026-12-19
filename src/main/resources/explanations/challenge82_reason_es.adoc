@@ -1,0 +1,16 @@
+=== Motivo del challenge 82
+
+AES-CBC con padding PKCS#7 filtra el texto en claro cuando un descifrador dice que el padding es incorrecto. Cada prueba de un byte del bloque anterior es una pregunta: "¿el último byte en claro es ahora el valor de padding que quiero?" Unas 256 respuestas por byte reconstruyen el bloque. Una etiqueta de autenticación válida habría rechazado cada ciphertext modificado antes de descifrar, así que el aviso nunca habría sido alcanzable.
+
+Devolver el texto en claro cuando hay éxito se salta el ataque. Este oráculo responde `ok` o `bad padding` y nada más, y con eso basta.
+
+**Qué hacer en su lugar:**
+
+* Cifra con un modo AEAD como AES-GCM, con un nonce nuevo para cada mensaje.
+* Si conservas CBC, verifica un HMAC sobre el IV y el ciphertext antes de descifrar.
+* Devuelve un único fallo genérico para cada error de descifrado. No menciones el padding, y no uses un código de estado ni un tiempo distinto para un fallo de padding.
+
+**Referencias:**
+
+* https://www.iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf[Serge Vaudenay, Security Flaws Induced by CBC Padding]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

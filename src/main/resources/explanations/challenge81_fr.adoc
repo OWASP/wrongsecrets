@@ -1,0 +1,30 @@
+=== Challenge 81 : Modifier un ciphertext AES-CBC en l'absence de HMAC
+
+Un jeton a été chiffré avec AES-CBC. Rien ne l'authentifie : pas de HMAC, pas d'étiquette GCM. La clé n'est pas dans ce dépôt. Le texte en clair tient dans un bloc :
+
+----
+ENDS-WITH-CHAR-A
+----
+
+Le blob ci-dessous est le base64 de `IV || ciphertext || padding block` :
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+En CBC, le premier bloc en clair est le bloc déchiffré XOR l'IV. Inverser un octet de l'IV inverse cet octet de clair. Les autres octets du bloc restent en place. `A` vaut `0x41` et `E` vaut `0x45`, donc la différence est `0x04`. La dernière lettre est le dernier octet du bloc, aligné sur l'octet 15 de l'IV (compté depuis 0).
+
+Le padding est un bloc supplémentaire entier d'octets `0x10`. Ce bloc est vérifié contre le premier bloc de ciphertext, pas contre l'IV, donc cette inversion laisse le padding valide. Un déchiffreur qui ne vérifie que le padding accepte le résultat.
+
+Soumets le ciphertext modifié, pas le nouveau texte en clair. Le déchiffrement de ce blob est `ENDS-WITH-CHAR-E`.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

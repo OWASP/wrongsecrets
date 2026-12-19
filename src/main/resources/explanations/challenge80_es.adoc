@@ -1,0 +1,44 @@
+=== Challenge 80: AES-GCM con un nonce repetido
+
+Dos mensajes se cifraron con AES-GCM bajo la misma clave y el mismo IV de 12 bytes. La clave no está en este repositorio. Un texto en claro es público. El otro es el secreto.
+
+Texto en claro del mensaje A:
+
+----
+This plaintext is not secret!
+----
+
+Mensaje A, base64 de `IV || ciphertext || tag`:
+
+----
+AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9
+----
+
+Mensaje B, la misma estructura:
+
+----
+AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5
+----
+
+Los primeros 12 bytes de ambos blobs son el IV, y son idénticos (`000000000000000000000001`). Los últimos 16 bytes son la etiqueta de autenticación. Los bytes de en medio son el ciphertext.
+
+GCM protege el texto en claro con counter mode: cada byte del ciphertext es el byte en claro XOR un byte del keystream. Ese keystream solo depende de la clave, el IV y el contador de bloque. La misma clave y el mismo IV reutilizan el keystream, así que el keystream se cancela:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+Haz XOR de eso con el texto en claro conocido y obtienes el secreto. Envía ese texto. Un descifrado GCM normal no es posible aquí, porque la clave nunca se revela. Deja la etiqueta fuera del XOR.
+
+[source,python]
+----
+import base64
+
+known = b"This plaintext is not secret!"
+message_a = base64.b64decode("AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9")
+message_b = base64.b64decode("AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5")
+ciphertext_a = message_a[12:-16]
+ciphertext_b = message_b[12:-16]
+secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
+print(secret.decode())
+----
