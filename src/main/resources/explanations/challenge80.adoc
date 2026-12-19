@@ -3,9 +3,9 @@
 [NOTE]
 ====
 This is not a normal challenge, instead it is an interactive lesson to learn something. Follow the instructions and see what you can find out, while getting points for doing Resources:
-====    
-        
-One of the challenges with secrets is always: how do you encrypt them properly? Challenge 80-83 are all about cryptographic mistakes we make when we try to protect our secrets. 
+====
+
+One of the challenges with secrets is always: how do you encrypt them properly? Challenge 80-83 are all about cryptographic mistakes we make when we try to protect our secrets.
 Let's have a look at AES-GCM for instance: this is one of the preferred symmetric ciphers, but what if we use it wrongly and end up showing the plaintext, without even having the key?
 
 This is possible when we start reusing the Nonce/IV in AES-GCM. Let's have a look!
@@ -91,7 +91,7 @@ echo "$secret"
 
 Then run it as:
 [source, bash]
---- 
+---
 chmod +x decrypt.sh
 ./decrypt.sh
---- 
+---
