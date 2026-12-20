@@ -7,12 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import lombok.extern.slf4j.Slf4j;
-import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.kdbx.KdbxCreds;
-import org.linguafranca.pwdb.kdbx.simple.SimpleDatabase;
-import org.linguafranca.pwdb.kdbx.simple.SimpleEntry;
-import org.linguafranca.pwdb.kdbx.simple.SimpleGroup;
-import org.linguafranca.pwdb.kdbx.simple.SimpleIcon;
+import org.linguafranca.pwdb.kdbx.jackson.JacksonDatabase;
 import org.owasp.wrongsecrets.challenges.FixedAnswerChallenge;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -41,16 +37,16 @@ public class Challenge14 extends FixedAnswerChallenge {
       return defaultKeepassValue;
     }
     KdbxCreds creds = new KdbxCreds(keepassxPassword.getBytes(StandardCharsets.UTF_8));
-    Database<SimpleDatabase, SimpleGroup, SimpleEntry, SimpleIcon> database;
+    JacksonDatabase database;
 
     try (InputStream inputStream = Files.newInputStream(Paths.get(filePath))) {
-      database = SimpleDatabase.load(creds, inputStream);
+      database = JacksonDatabase.load(creds, inputStream);
       return database.findEntries("alibaba").getFirst().getPassword();
     } catch (Exception | Error e) {
       log.error("Exception or Error with Challenge 14", e);
       try (InputStream inputStream =
           Files.newInputStream(Paths.get("src/test/resources/alibabacreds.kdbx"))) {
-        database = SimpleDatabase.load(creds, inputStream);
+        database = JacksonDatabase.load(creds, inputStream);
         return database.findEntries("alibaba").getFirst().getPassword();
       } catch (Exception | Error e2) {
         log.error("Exception or Error with Challenge 14 second time", e2);

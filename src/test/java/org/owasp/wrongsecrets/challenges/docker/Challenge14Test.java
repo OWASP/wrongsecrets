@@ -26,4 +26,18 @@ class Challenge14Test {
     assertThat(challenge.answerCorrect("doesnotwork")).isTrue();
     assertThat(challenge.spoiler().solution()).isEqualTo("doesnotwork");
   }
+
+  @Test
+  void solveChallenge14WithFallbackFile() {
+    var challenge = new Challenge14("welcome123", "doesnotwork", "nofile is here");
+
+    assertThat(challenge.spoiler().solution()).isNotEqualTo("doesnotwork");
+  }
+
+  @Test
+  void solveChallenge14WithEmptyPassword() {
+    var challenge = new Challenge14("", "doesnotwork", "nofile is here");
+
+    assertThat(challenge.spoiler().solution()).isEqualTo("doesnotwork");
+  }
 }
