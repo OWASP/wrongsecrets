@@ -43,7 +43,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 # Go
 # ---------------------------------------------------------------------------
 
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
 RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz" \
         -o /tmp/go.tar.gz \
@@ -58,8 +58,8 @@ RUN mkdir -p /go \
     && go version \
     && go env GOPATH
 
-ARG GOSEC_VERSION=v2.28.0
-ARG GOLANGCI_LINT_VERSION=v2.13.2
+ARG GOSEC_VERSION=v2.30.0
+ARG GOLANGCI_LINT_VERSION=v2.16.0
 RUN curl -sSfL https://golangci-lint.run/install.sh \
     | sh -s -- -b /usr/local/bin ${GOLANGCI_LINT_VERSION}
 RUN curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh \
