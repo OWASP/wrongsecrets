@@ -58,5 +58,3 @@ blocks = [raw[i : i + 16] for i in range(0, len(raw), 16)]
 recovered = b"".join(decrypt_block(blocks[i], blocks[i + 1]) for i in range(len(blocks) - 1))
 print(recovered[: -recovered[-1]].decode())
 ----
-
-

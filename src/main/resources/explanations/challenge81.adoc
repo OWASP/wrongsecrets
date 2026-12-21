@@ -63,4 +63,3 @@ Then run it as:
 chmod +x no-integrity.sh
 ./no-integrity.sh
 ----
-
