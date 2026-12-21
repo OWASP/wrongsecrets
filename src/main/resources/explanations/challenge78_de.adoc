@@ -1,0 +1,15 @@
+=== Der Backup-Speicher, der seine Tür nicht abgeschlossen hat
+
+Teams kopieren Konfigurationsarchive, Datenbank-Dumps und Schlüsselmaterial von Build-Rechnern in einen Objektspeicher. Für diese Challenge wurde ein kleines Backup in einen öffentlichen Bucket oder Container in deinem AWS-, GCP- oder Azure-Konto kopiert.
+
+Das Objekt kann anonym heruntergeladen werden, aber das Auflisten des Buckets oder Containers ist gesperrt. Wer die URL des Objekts kennt oder errät, kann es trotzdem abrufen.
+
+Das Objekt ist ein ed25519-Privatschlüssel, der nur für diese Challenge erstellt wurde. Finde und lade ihn herunter und füge dann die vollständige Schlüsseldatei in das Antwortfeld ein.
+
+=== Deine Aufgabe
+
+Diese Instanz läuft in einem Cloud-Konto bei AWS, GCP oder Azure. Eine Sicherungskopie eines ed25519-Privatschlüssels wurde im Objektspeicher abgelegt und kann ohne Zugangsdaten heruntergeladen werden.
+
+* Finde heraus, welcher Cloud-Anbieter für diese Instanz verwendet wird.
+* Finde und lade das Backup-Objekt herunter. Beim Auflisten des Buckets oder Containers wird es nicht angezeigt.
+* Füge die vollständige Schlüsseldatei in das Antwortfeld ein, einschließlich der Zeilen `BEGIN` und `END`.
