@@ -1,6 +1,7 @@
 === Challenge 81: Change AES-CBC ciphertext when there is no HMAC
 
-A token was encrypted with AES-CBC. Nothing authenticates it: there is no HMAC and no GCM tag. The key is not in this repository. The plaintext is one block:
+Another important lesson with encryption, is that encryption by itself provides secrecy: but not integrity. I used to say with math functions and encryption functions: "Garbage in, garbage out".
+Here is a little example, of how we have secrecy, but no integrity. Let's say:  token was encrypted with AES-CBC. Nothing authenticates it: there is no HMAC and no GCM tag. The key is not in this repository. The plaintext is one block:
 
 ----
 ENDS-WITH-CHAR-A
@@ -18,6 +19,8 @@ The padding is a whole extra block of `0x10` bytes. That block is checked agains
 
 Submit the modified ciphertext, not the new plaintext. Decryption of that blob is `ENDS-WITH-CHAR-E`.
 
+How to do that? Well, here is a python script on how we can do this:
+
 [source,python]
 ----
 import base64
@@ -28,3 +31,36 @@ blob = bytearray(base64.b64decode(
 blob[15] ^= ord("A") ^ ord("E")
 print(base64.b64encode(blob).decode())
 ----
+
+Save it as `no-integrity.py` and execute it with
+[source,bash]
+----
+python3 no-integrity.py
+----
+
+Or create the following shell script and safe it as `no-integrity.sh`:
+
+[source,bash]
+----
+#!/usr/bin/env bash
+
+blob="Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+
+# Decode Base64 into bytes
+decoded=$(printf '%s' "$blob" | base64 -d)
+
+# XOR byte at index 15 (zero-based) with 'A' XOR 'E'
+modified=$(printf '%s' "$decoded" | perl -0777 -pe 'substr($_, 15, 1) = chr(ord(substr($_, 15, 1)) ^ ord("A") ^ ord("E"))')
+
+# Encode back to Base64
+printf '%s' "$modified" | base64 -w 0
+echo
+----
+
+Then run it as:
+[source, bash]
+----
+chmod +x no-integrity.sh
+./no-integrity.sh
+----
+

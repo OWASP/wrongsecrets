@@ -1,30 +1,65 @@
-=== Challenge 81: AES-CBC-ciphertext wijzigen zonder HMAC
+=== Uitdaging 81: AES-CBC-cijfertekst wijzigen bij afwezigheid van een HMAC
 
-Een token is versleuteld met AES-CBC. Niets authenticeert het: er is geen HMAC en geen GCM-tag. De sleutel staat niet in deze repository. De klare tekst is één blok:
+Een andere belangrijke les op het gebied van versleuteling is dat versleuteling op zichzelf wel geheimhouding biedt, maar geen integriteit. Bij wiskundige functies en versleutelingsalgoritmen zeg ik wel eens: "Garbage in, garbage out" (rommel erin, rommel eruit).
+Hier volgt een voorbeeld van een situatie waarin we wel geheimhouding hebben, maar geen integriteit. Stel dat een token is versleuteld met AES-CBC. Er is geen authenticatiemechanisme aanwezig: er is geen HMAC en geen GCM-tag. De sleutel bevindt zich niet in deze repository. De platte tekst bestaat uit één blok:
 
 ----
 ENDS-WITH-CHAR-A
 ----
 
-De blob hieronder is base64 van `IV || ciphertext || padding block`:
+De onderstaande blob is de base64-representatie van `IV || cijfertekst || opvulblok` (padding block):
 
 ----
 Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
 ----
 
-In CBC is het eerste klare-tekstblok het ontsleutelde blok ge-XORed met de IV. Flip één IV-byte en dat ene klare-tekstbyte flipt mee. De andere bytes van het blok blijven gelijk. `A` is `0x41` en `E` is `0x45`, dus het verschil is `0x04`. De laatste letter is het laatste byte van het blok en hoort bij IV-byte 15 (vanaf 0 geteld).
+Bij CBC wordt het eerste blok platte tekst verkregen door het ontsleutelde blok te combineren met de IV via een XOR-operatie. Als je één byte in de IV aanpast, verandert de corresponderende byte in de platte tekst op dezelfde wijze. De overige bytes in het blok blijven ongewijzigd. De letter `A` komt overeen met `0x41` en `E` met `0x45`; het verschil is dus `0x04`. De laatste letter is de laatste byte van het blok, die correspondeert met de 15e byte van de IV (waarbij we vanaf 0 tellen).
 
-De padding is een heel extra blok van `0x10`-bytes. Dat blok wordt gecontroleerd tegen het eerste ciphertextblok, niet tegen de IV, dus deze flip laat de padding geldig. Een decryptor die alleen de padding controleert, accepteert het resultaat.
+De opvulling (padding) bestaat uit een volledig extra blok met bytes ter waarde van `0x10`. Dit blok wordt gecontroleerd aan de hand van het eerste cijfertekstblok — niet aan de hand van de IV — waardoor de opvulling geldig blijft na deze wijziging. Een ontsleutelingsproces dat enkel de opvulling controleert, zal het resultaat dus accepteren.
 
-Dien de gewijzigde ciphertext in, niet de nieuwe klare tekst. Ontsleuteling van die blob is `ENDS-WITH-CHAR-E`.
+Dien de gewijzigde cijfertekst in, niet de nieuwe platte tekst. Bij ontsleuteling van deze blob krijg je: `ENDS-WITH-CHAR-E`.
+
+Hoe pak je dit aan? Hier is een Python-script waarmee we dit kunnen aanpakken:
 
 [source,python]
 ----
 import base64
 
 blob = bytearray(base64.b64decode(
-    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+"Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
 ))
 blob[15] ^= ord("A") ^ ord("E")
 print(base64.b64encode(blob).decode())
+----
+
+Sla dit op als `no-integrity.py` en voer het uit met:
+[source,bash]
+----
+python3 no-integrity.py
+----
+
+Of maak het volgende shell-script aan en sla dit op als `no-integrity.sh`:
+
+[source,bash]
+----
+#!/usr/bin/env bash
+
+blob="Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+
+# Decodeer Base64 naar bytes
+decoded=$(printf '%s' "$blob" | base64 -d)
+
+# Voer een XOR-operatie uit op de byte op index 15 (beginnend bij 0) met 'A' XOR 'E'
+modified=$(printf '%s' "$decoded" | perl -0777 -pe 'substr($_, 15, 1) = chr(ord(substr($_, 15, 1)) ^ ord("A") ^ ord("E"))')
+
+# Encodeer terug naar Base64
+printf '%s' "$modified" | base64 -w 0
+echo
+----
+
+Voer het vervolgens als volgt uit:
+[source, bash]
+----
+chmod +x no-integrity.sh
+./no-integrity.sh
 ----

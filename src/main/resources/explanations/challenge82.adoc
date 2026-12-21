@@ -1,6 +1,6 @@
 === Challenge 82: Read AES-CBC plaintext from a padding oracle
 
-A secret was encrypted with AES-CBC. The key is not on this page. The server will decrypt a ciphertext you send, and the only thing it tells you is whether the PKCS#7 padding is valid.
+Last in the series, is a padding oracle attack: did you know that with some of the ciphers we can actually get the key by means of padding errors? Detailed messages like these can tell us what is wrong with our ciphertext and thereby obtain the key. As an example: A secret was encrypted with AES-CBC. The key is not on this page. The server will decrypt a ciphertext you send, and the only thing it tells you is whether the PKCS#7 padding is valid.
 
 Ask it at `/challenge/82/oracle?ciphertext=<base64>`. The body is `ok` or `bad padding`. `ok` does not include the plaintext. The ciphertext to recover is:
 
@@ -10,7 +10,7 @@ Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX
 
 The first 16 bytes are the IV. Each following 16-byte block was XORed with the previous ciphertext block before encryption, so editing that previous block changes the next plaintext block. Walk each block from the last byte backward. Try values until the warning disappears: that means you forced the padding byte you wanted. XOR the value you found with the original previous-block byte to get the plaintext byte. The extra check on the last byte of a block throws away a longer run of padding that only looks valid.
 
-Submit the recovered plaintext.
+Submit the recovered plaintext that you can obtain through the Python script below:
 
 [source,python]
 ----
@@ -58,3 +58,5 @@ blocks = [raw[i : i + 16] for i in range(0, len(raw), 16)]
 recovered = b"".join(decrypt_block(blocks[i], blocks[i + 1]) for i in range(len(blocks) - 1))
 print(recovered[: -recovered[-1]].decode())
 ----
+
+

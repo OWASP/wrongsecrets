@@ -1,35 +1,44 @@
-=== Challenge 80: AES-GCM met een hergebruikte nonce
+=== Uitdaging 80: AES-GCM met een hergebruikte nonce
 
-Twee berichten zijn versleuteld met AES-GCM onder dezelfde sleutel en dezelfde IV van 12 bytes. De sleutel staat niet in deze repository. De ene klare tekst is openbaar. De andere is het geheim.
+[OPMERKING]
+====
+Dit is geen standaard uitdaging, maar eerder een interactieve les. Volg de instructies, ontdek zelf hoe het zit en verdien punten!
+====
 
-Klare tekst van bericht A:
+Een van de grootste uitdagingen bij het werken met geheimen is: hoe versleutel je ze op de juiste manier? De uitdagingen 80 t/m 83 gaan over cryptografische fouten die vaak worden gemaakt bij het beveiligen van geheimen.
+Neem bijvoorbeeld AES-GCM: dit is een van de meest gebruikte werkingsmodi voor symmetrische versleuteling. Maar wat gebeurt er als we deze verkeerd toepassen, waardoor de platte tekst (plaintext) zichtbaar wordt – zelfs zonder dat we over de sleutel beschikken?
+
+Dit kan gebeuren wanneer we de 'nonce' (of IV) in AES-GCM hergebruiken. Laten we eens kijken!
+
+Twee berichten zijn versleuteld met AES-GCM, waarbij gebruik is gemaakt van dezelfde sleutel en dezelfde IV (van 12 bytes). De sleutel is niet in deze repository opgenomen. Eén van de platte teksten is openbaar; de andere is het geheim.
+
+Platte tekst van bericht A:
 
 ----
 This plaintext is not secret!
 ----
 
-Bericht A, base64 van `IV || ciphertext || tag`:
+Bericht A, in base64-formaat (`IV || ciphertext || tag`):
 
 ----
 AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9
 ----
 
-Bericht B, dezelfde opbouw:
+Bericht B, in hetzelfde formaat:
 
 ----
 AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5
 ----
 
-De eerste 12 bytes van beide blobs zijn de IV, en die zijn gelijk (`000000000000000000000001`). De laatste 16 bytes zijn de authenticatietag. De bytes daartussen zijn de ciphertext.
-
-GCM beschermt de klare tekst met counter mode: elk ciphertext-byte is het klare-tekst-byte ge-XORed met een keystream-byte. Die keystream hangt alleen af van de sleutel, de IV en de blockteller. Dezelfde sleutel en dezelfde IV geven dezelfde keystream, dus de keystream valt weg:
+De eerste 12 bytes van beide datablokken vormen de IV; deze zijn identiek (`000000000000000000000001`). De laatste 16 bytes vormen de authenticatietag (authentication tag). De bytes daartussen vormen de versleutelde tekst (ciphertext). GCM houdt de platte tekst vertrouwelijk door middel van de 'counter'-modus (teller-modus): elke byte van de cijfertekst is het resultaat van een XOR-operatie tussen een byte van de platte tekst en een byte uit een 'keystream' (sleutelstroom). Deze keystream is uitsluitend afhankelijk van de sleutel, de IV (initialisatievector) en de blokteller. Bij hergebruik van de sleutel en de IV wordt ook de keystream opnieuw gebruikt, waardoor deze tegen elkaar wegvalt:
 
 ----
-ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+cijfertekstA XOR cijfertekstB = platte_tekstA XOR platte_tekstB
 ----
 
-XOR dat met de bekende klare tekst en je hebt het geheim. Dien die tekst in. Een gewone GCM-decryptie kan hier niet, want de sleutel wordt nergens gegeven. Laat de tag buiten de XOR.
+Voer een XOR-operatie uit tussen dit resultaat en de bekende platte tekst, en je verkrijgt het geheim. Dien die tekst in. Een reguliere GCM-ontsleuteling is hier niet mogelijk, omdat de sleutel nooit wordt prijsgegeven. Laat de 'tag' buiten de XOR-berekening.
 
+Je kunt het volgende Python-script gebruiken (sla dit op als `decrypt.py`):
 [source,python]
 ----
 import base64
@@ -41,4 +50,53 @@ ciphertext_a = message_a[12:-16]
 ciphertext_b = message_b[12:-16]
 secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
 print(secret.decode())
+----
+
+Voer het vervolgens uit met:
+[source, bash]
+----
+python3 decrypt.py
+----
+
+Of gebruik dit bash-script (kopieer de inhoud naar een bestand genaamd `decrypt.sh`):
+
+[source,bash]
+----
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+known="This plaintext is not secret!"
+
+message_a="AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9"
+message_b="AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5"
+
+# Base64-berichten decoderen
+decoded_a=$(echo -n "$message_a" | base64 -d)
+decoded_b=$(echo -n "$message_b" | base64 -d)
+
+# Ciphertext extraheren (eerste 12 bytes overslaan, laatste 16 bytes verwijderen)
+ciphertext_a=$(echo -n "$decoded_a" | tail -c +13 | head -c -16)
+ciphertext_b=$(echo -n "$decoded_b" | tail -c +13 | head -c -16)
+
+# Bekende plaintext XOR-en met beide ciphertexts
+secret=""
+
+for ((i = 0; i < ${#known}; i++)); do
+p=$(printf '%d' "'${known:$i:1}")
+a=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_a" | tr -d ' ')
+b=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_b" | tr -d ' ')
+
+value=$((p ^ a ^ b))
+secret+=$(printf "\\$(printf '%03o' "$value")")
+done
+
+echo "$secret"
+----
+
+Voer het vervolgens als volgt uit:
+[source, bash]
+----
+chmod +x decrypt.sh
+./decrypt.sh
 ----
