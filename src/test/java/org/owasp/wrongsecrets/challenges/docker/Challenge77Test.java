@@ -3,15 +3,12 @@ package org.owasp.wrongsecrets.challenges.docker;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.owasp.wrongsecrets.Challenges.ErrorResponses.FILE_MOUNT_ERROR;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.sql.DriverManager;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 
 class Challenge77Test {
 
@@ -39,34 +36,25 @@ class Challenge77Test {
   }
 
   @Test
-  void targetUsernameShouldExistInTheShippedDatabase() throws Exception {
+  void targetUsernameAndAnswerShouldMatchStoredBcryptHash() throws Exception {
     var challenge = new Challenge77(new ClassPathResource(DATABASE_LOCATION));
     var targetUsername = challenge.getTargetUsername();
+    var targetPassword = challenge.spoiler().solution();
 
     try (var connection = DriverManager.getConnection(databaseUrl());
         var statement =
-            connection.prepareStatement("SELECT COUNT(*) FROM users WHERE username = ?")) {
+            connection.prepareStatement("SELECT password_hash FROM users WHERE username = ?")) {
       statement.setString(1, targetUsername);
       try (var resultSet = statement.executeQuery()) {
         assertThat(resultSet.next()).isTrue();
-        assertThat(resultSet.getInt(1)).isEqualTo(1);
+        var storedHash = resultSet.getString("password_hash");
+        assertThat(BCrypt.checkpw(targetPassword, storedHash)).isTrue();
       }
     }
   }
 
   @Test
-  void everyUserInTheShippedDatabaseShouldHaveCrackableUnsaltedMd5Hash() throws Exception {
-    var lookup = new HashMap<String, String>();
-    var md5 = MessageDigest.getInstance("MD5");
-    var hex = HexFormat.of();
-    for (String word : Challenge77.BASE_WORDS) {
-      for (int suffix = 0; suffix < 100; suffix++) {
-        String candidate = String.format("%s%02d", word, suffix);
-        lookup.put(
-            hex.formatHex(md5.digest(candidate.getBytes(StandardCharsets.UTF_8))), candidate);
-      }
-    }
-
+  void shippedDatabaseShouldContainUniquelySaltedCrackableBcryptHashes() throws Exception {
     var userCount = 0;
     var distinctHashes = new HashSet<String>();
 
@@ -80,15 +68,18 @@ class Challenge77Test {
         var hash = resultSet.getString("password_hash");
 
         assertThat(username).isNotBlank();
-        assertThat(algorithm).isEqualTo("md5");
-        assertThat(lookup).containsKey(hash);
+        assertThat(algorithm).isEqualTo("bcrypt");
+        assertThat(hash).startsWith("$2a$04$");
         distinctHashes.add(hash);
+        if (userCount < 25) {
+          assertThat(Challenge77.recoverPasswordFromHash(hash)).isNotNull();
+        }
         userCount++;
       }
     }
 
     assertThat(userCount).isBetween(1900, 2100);
-    assertThat(distinctHashes.size()).isLessThan(userCount);
+    assertThat(distinctHashes).hasSize(userCount);
   }
 
   @Test

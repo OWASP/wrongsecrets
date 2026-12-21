@@ -2,62 +2,135 @@ package org.owasp.wrongsecrets.challenges.docker;
 
 import static org.owasp.wrongsecrets.Challenges.ErrorResponses.FILE_MOUNT_ERROR;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.HexFormat;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.owasp.wrongsecrets.challenges.FixedAnswerChallenge;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Component;
 
 /**
- * Challenge about intentionally vulnerable password hashing in a shipped SQLite user database. The
- * database holds 2000 synthetic user records whose passwords are stored as unsalted MD5 hashes. At
- * runtime one database user is selected as the target: its username is displayed in the explanation
- * and the cracked plaintext password of that exact user is the answer of this challenge.
+ * Challenge demonstrating that even properly salted bcrypt password hashes are vulnerable once an
+ * attacker gains access to the database if users choose weak passwords. The shipped SQLite database
+ * holds 2000 synthetic user records whose weak passwords are stored as uniquely salted bcrypt
+ * hashes. At runtime one database user is selected as the target: its username is displayed in the
+ * explanation and the cracked plaintext password of that exact user is the answer of this
+ * challenge.
  */
 @Slf4j
 @Component
 public class Challenge77 extends FixedAnswerChallenge {
 
-  static final List<String> BASE_WORDS =
+  static final List<String> COMMON_PASSWORDS =
       List.of(
+          "123456",
           "password",
-          "welcome",
-          "sunshine",
-          "princess",
-          "football",
-          "baseball",
+          "12345678",
+          "qwerty",
+          "123456789",
+          "12345",
+          "1234",
+          "111111",
+          "1234567",
           "dragon",
+          "123123",
+          "baseball",
+          "abc123",
+          "football",
           "monkey",
+          "letmein",
           "shadow",
           "master",
+          "666666",
+          "qwertyuiop",
+          "123321",
+          "mustang",
+          "1234567890",
+          "michael",
+          "654321",
+          "superman",
+          "1qaz2wsx",
+          "7777777",
+          "121212",
+          "000000",
+          "qazwsx",
+          "123qwe",
+          "trustno1",
+          "jordan",
+          "jennifer",
+          "zxcvbnm",
+          "asdfgh",
+          "hunter",
+          "buster",
+          "soccer",
+          "harley",
+          "batman",
+          "andrew",
+          "tigger",
+          "sunshine",
+          "iloveyou",
+          "2000",
+          "charlie",
+          "robert",
+          "thomas",
+          "hockey",
+          "ranger",
+          "daniel",
+          "starwars",
+          "112233",
+          "george",
+          "computer",
+          "michelle",
+          "jessica",
+          "pepper",
+          "1111",
+          "zxcvbn",
+          "555555",
+          "11111111",
+          "131313",
+          "freedom",
+          "777777",
+          "pass",
+          "maggie",
+          "159753",
+          "aaaaaa",
+          "ginger",
+          "princess",
+          "joshua",
+          "cheese",
+          "amanda",
           "summer",
-          "winter",
+          "love",
+          "ashley",
+          "nicole",
+          "chelsea",
+          "matthew",
+          "access",
+          "yankees",
+          "987654321",
+          "dallas",
+          "austin",
+          "thunder",
+          "taylor",
+          "matrix",
+          "welcome",
+          "admin",
+          "password1",
+          "qwerty123",
           "coffee",
           "cookie",
           "flower",
           "garden",
-          "orange",
-          "purple",
           "silver",
-          "golden",
-          "secret",
-          "qwerty",
-          "cheese",
-          "rocket",
-          "planet");
+          "secret");
 
   private static final String TARGET_USER_QUERY =
       "SELECT username, password_hash FROM users ORDER BY RANDOM() LIMIT 1";
@@ -121,37 +194,23 @@ public class Challenge77 extends FixedAnswerChallenge {
           if (recoveredPassword != null) {
             return new DatabaseUser(username, recoveredPassword);
           }
-          log.warn("Could not crack the MD5 hash of the target user of challenge 77");
+          log.warn("Could not crack the bcrypt hash of the target user of challenge 77");
         } else {
           log.warn("No users found in the user database of challenge 77");
         }
       }
     } catch (IOException | SQLException e) {
       log.warn("Could not read the user database of challenge 77", e);
-    } catch (NoSuchAlgorithmException e) {
-      log.warn("Could not initialize MD5 digest for challenge 77", e);
     } finally {
       deleteTemporaryDatabase(temporaryDatabase);
     }
     return DatabaseUser.error(FILE_MOUNT_ERROR);
   }
 
-  @SuppressFBWarnings(
-      value = "WEAK_MESSAGE_DIGEST_MD5",
-      justification = "Intentionally weak unsalted MD5 for educational password-cracking challenge")
-  static String recoverPasswordFromHash(String expectedHash) throws NoSuchAlgorithmException {
-    // codeql[java/weak-cryptographic-algorithm] Intentionally weak unsalted MD5 for educational
-    // challenge about vulnerable password storage
-    MessageDigest md5 = MessageDigest.getInstance("MD5");
-    HexFormat hex = HexFormat.of();
-    for (String word : BASE_WORDS) {
-      for (int suffix = 0; suffix < 100; suffix++) {
-        String candidate = String.format("%s%02d", word, suffix);
-        String candidateHash =
-            hex.formatHex(md5.digest(candidate.getBytes(StandardCharsets.UTF_8)));
-        if (candidateHash.equalsIgnoreCase(expectedHash)) {
-          return candidate;
-        }
+  static String recoverPasswordFromHash(String expectedHash) {
+    for (String candidate : COMMON_PASSWORDS) {
+      if (BCrypt.checkpw(candidate, expectedHash)) {
+        return candidate;
       }
     }
     return null;
