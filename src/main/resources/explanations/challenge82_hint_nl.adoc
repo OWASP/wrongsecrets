@@ -1,0 +1,57 @@
+=== Hint voor challenge 82
+
+Open `/challenge/82/oracle` en stuur de ciphertext mee als queryparameter `ciphertext`. `bad padding` betekent dat de laatste bytes geen geldige PKCS#7 zijn. Elke andere body betekent dat ze dat wel zijn.
+
+1. Splits de blob in blokken van 16 bytes. Het eerste blok is de IV.
+2. Verander voor elk ciphertextblok het vorige blok van het laatste byte terug, tot het oracle zegt dat de padding geldig is.
+3. XOR wat je vond met het oorspronkelijke vorige blok. Dat is het klare-tekstbyte.
+4. Haal de padding-bytes aan het eind weg en dien de resterende tekst in.
+
+Het script in de uitleg doet dit. Zet `URL` op de app die je draait. Reken op een paar duizend requests.
+
+[source,python]
+----
+import base64
+import urllib.parse
+import urllib.request
+
+URL = "http://127.0.0.1:8080/challenge/82/oracle"
+BLOB = "Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX"
+
+
+def oracle(blob: bytes) -> bool:
+    query = urllib.parse.urlencode({"ciphertext": base64.b64encode(blob).decode()})
+    with urllib.request.urlopen(URL + "?" + query) as response:
+        return response.read().decode().strip() != "bad padding"
+
+
+def decrypt_block(previous: bytes, block: bytes) -> bytes:
+    intermediate = bytearray(16)
+    plain = bytearray(16)
+    for index in range(15, -1, -1):
+        padding = 16 - index
+        crafted = bytearray(16)
+        for later in range(index + 1, 16):
+            crafted[later] = intermediate[later] ^ padding
+        found = None
+        for guess in range(256):
+            crafted[index] = guess
+            if not oracle(bytes(crafted) + block):
+                continue
+            if index == 15:
+                check = bytearray(crafted)
+                check[14] ^= 1
+                if not oracle(bytes(check) + block):
+                    continue
+            found = guess
+            break
+        intermediate[index] = found ^ padding
+        plain[index] = intermediate[index] ^ previous[index]
+    return bytes(plain)
+
+
+raw = base64.b64decode(BLOB)
+blocks = [raw[i : i + 16] for i in range(0, len(raw), 16)]
+recovered = b"".join(decrypt_block(blocks[i], blocks[i + 1]) for i in range(len(blocks) - 1))
+print(recovered[: -recovered[-1]].decode())
+----

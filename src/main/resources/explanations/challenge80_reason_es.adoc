@@ -1,0 +1,23 @@
+=== Motivo del challenge 80
+
+AES-GCM es cifrado autenticado y el reemplazo correcto de AES-CBC. Falla por completo cuando un nonce se reutiliza bajo la misma clave.
+
+La confidencialidad de GCM es counter mode. El keystream es `AES(key, nonce || counter)`. La misma clave y el mismo IV de 12 bytes producen el mismo keystream para ambos mensajes, así que:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+Quien conoce un texto en claro, o incluso una cabecera que se repite, aprende el otro. Los dos mensajes siguen llevando una etiqueta de autenticación válida, así que la etiqueta no avisa. Reutilizar el nonce también expone la clave GHASH, con la que un atacante puede falsificar mensajes nuevos. Este challenge se queda en leer el texto en claro.
+
+**Qué hacer en su lugar:**
+
+* Genera un nonce nuevo de 12 bytes para cada cifrado bajo una clave, a partir de un contador o un CSPRNG.
+* No cifres dos mensajes con un nonce que ya hayas usado para esa clave.
+* Trata un nonce reutilizado como el compromiso de cada mensaje cifrado con esa clave, y rota la clave.
+* No lo construyas tú si una biblioteca puede gestionar el nonce. Un modo como AES-GCM-SIV sigue necesitando un nonce único para la confidencialidad completa.
+
+**Referencias:**
+
+* https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf[NIST SP 800-38D, sección 8.3: el nonce debe ser único]
+* https://csrc.nist.gov/pubs/sp/800/38/d/final[NIST SP 800-38D]

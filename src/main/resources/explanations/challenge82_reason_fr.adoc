@@ -1,0 +1,16 @@
+=== Raison du challenge 82
+
+AES-CBC avec un padding PKCS#7 révèle le texte en clair lorsqu'un déchiffreur indique que le padding est faux. Chaque essai d'un octet du bloc précédent est une question : « le dernier octet de clair est-il maintenant la valeur de padding que je veux ? » Environ 256 réponses par octet reconstruisent le bloc. Une étiquette d'authentification valide aurait rejeté chaque ciphertext modifié avant le déchiffrement, l'avertissement n'aurait donc jamais été accessible.
+
+Renvoyer le texte en clair en cas de succès saute l'attaque. Cet oracle répond `ok` ou `bad padding` et rien d'autre, et cela suffit.
+
+**Que faire à la place :**
+
+* Chiffre avec un mode AEAD comme AES-GCM, avec un nonce neuf pour chaque message.
+* Si tu gardes CBC, vérifie un HMAC sur l'IV et le ciphertext avant de déchiffrer.
+* Renvoie un seul échec générique pour chaque erreur de déchiffrement. Ne mentionne pas le padding, et n'utilise pas un code de statut ou un délai différent pour un échec de padding.
+
+**Références :**
+
+* https://www.iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf[Serge Vaudenay, Security Flaws Induced by CBC Padding]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

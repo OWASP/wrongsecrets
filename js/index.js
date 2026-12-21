@@ -1,5 +1,4 @@
-
  function secret() {
- var password = "zA8WOZ4=" + 9 + "fYV2" + 6 + "FgA=" + 2 + "xQxU" + 7;
+ var password = "J/x+HC8=" + 9 + "gemG" + 6 + "Lk4=" + 2 + "6Bx7" + 7;
  return password;
  }

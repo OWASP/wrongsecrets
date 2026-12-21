@@ -1,0 +1,65 @@
+=== Challenge 82: Read AES-CBC plaintext from a padding oracle
+
+[NOTE]
+====
+This is not a normal challenge, instead it is an interactive lesson to learn something about Cryptography. Follow the instructions and see what you can find out, while getting points for doing so.
+====
+
+Last in the series, is a padding oracle attack: did you know that with some of the ciphers we can actually get the key by means of padding errors? Detailed messages like these can tell us what is wrong with our ciphertext and thereby obtain the key. As an example: A secret was encrypted with AES-CBC. The key is not on this page. The server will decrypt a ciphertext you send, and the only thing it tells you is whether the PKCS#7 padding is valid.
+
+Ask it at `/challenge/82/oracle?ciphertext=<base64>`. The body is `ok` or `bad padding`. `ok` does not include the plaintext. The ciphertext to recover is:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX
+----
+
+The first 16 bytes are the IV. Each following 16-byte block was XORed with the previous ciphertext block before encryption, so editing that previous block changes the next plaintext block. Walk each block from the last byte backward. Try values until the warning disappears: that means you forced the padding byte you wanted. XOR the value you found with the original previous-block byte to get the plaintext byte. The extra check on the last byte of a block throws away a longer run of padding that only looks valid.
+
+Submit the recovered plaintext that you can obtain through the Python script below:
+
+[source,python]
+----
+import base64
+import urllib.parse
+import urllib.request
+
+URL = "http://127.0.0.1:8080/challenge/82/oracle"
+BLOB = "Dx4tPEtaaXiHlqW0w9Lh8EMwErbrq+Ky+4I3a7TPw7aRfrvg9ZwQuLtpB+ZcMpdX"
+
+
+def oracle(blob: bytes) -> bool:
+    query = urllib.parse.urlencode({"ciphertext": base64.b64encode(blob).decode()})
+    with urllib.request.urlopen(URL + "?" + query) as response:
+        return response.read().decode().strip() != "bad padding"
+
+
+def decrypt_block(previous: bytes, block: bytes) -> bytes:
+    intermediate = bytearray(16)
+    plain = bytearray(16)
+    for index in range(15, -1, -1):
+        padding = 16 - index
+        crafted = bytearray(16)
+        for later in range(index + 1, 16):
+            crafted[later] = intermediate[later] ^ padding
+        found = None
+        for guess in range(256):
+            crafted[index] = guess
+            if not oracle(bytes(crafted) + block):
+                continue
+            if index == 15:
+                check = bytearray(crafted)
+                check[14] ^= 1
+                if not oracle(bytes(check) + block):
+                    continue
+            found = guess
+            break
+        intermediate[index] = found ^ padding
+        plain[index] = intermediate[index] ^ previous[index]
+    return bytes(plain)
+
+
+raw = base64.b64decode(BLOB)
+blocks = [raw[i : i + 16] for i in range(0, len(raw), 16)]
+recovered = b"".join(decrypt_block(blocks[i], blocks[i + 1]) for i in range(len(blocks) - 1))
+print(recovered[: -recovered[-1]].decode())
+----

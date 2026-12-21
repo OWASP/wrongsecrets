@@ -1,0 +1,18 @@
+=== Begründung für Challenge 81
+
+CBC liefert nur Vertraulichkeit. Es schützt den Ciphertext nicht vor Änderungen. Ohne HMAC oder AEAD-Tag kann ein Empfänger einen geänderten Ciphertext nicht von einem echten unterscheiden, solange das Padding gültig aussieht.
+
+Der erste Klartextblock ist `decrypt(block) XOR IV`. IV-Byte `i` um eine Maske zu ändern ändert Klartext-Byte `i` um dieselbe Maske und lässt den Rest des Blocks unverändert. Hier ist die Maske `A XOR E = 0x04`, auf dem letzten Byte. Das PKCS#7-Padding steht im nächsten Block und bleibt gültig.
+
+Sitzt der Buchstabe in einem späteren Block, geht dasselbe XOR auf den vorherigen Ciphertext-Block. Das kippt den Buchstaben und macht den ganzen vorherigen Block unlesbar.
+
+**Was stattdessen zu tun ist:**
+
+* Verschlüssele mit einem AEAD-Modus wie AES-GCM und nutze für jede Nachricht eine neue Nonce.
+* Musst du CBC behalten, authentifiziere Ciphertext und IV mit HMAC-SHA-256 und prüfe den Tag vor dem Entschlüsseln. Encrypt-then-MAC ist die Reihenfolge, die funktioniert.
+* Weise die Nachricht ab, wenn der Tag falsch ist. Unterscheide falsches Padding nicht von einem anderen Fehler.
+
+**Quellen:**
+
+* https://moxie.org/2011/12/13/the-cryptographic-doom-principle.html[The Cryptographic Doom Principle]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

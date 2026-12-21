@@ -1,0 +1,18 @@
+=== Reden voor challenge 81
+
+CBC geeft alleen vertrouwelijkheid. Het beschermt de ciphertext niet tegen wijzigingen. Zonder HMAC of AEAD-tag kan een ontvanger een gewijzigde ciphertext niet onderscheiden van een echte, zolang de padding er geldig uitziet.
+
+Het eerste klare-tekstblok is `decrypt(block) XOR IV`. IV-byte `i` wijzigen met een masker wijzigt klare-tekstbyte `i` met hetzelfde masker en laat de rest van het blok met rust. Hier is het masker `A XOR E = 0x04`, op het laatste byte. De PKCS#7-padding staat in het volgende blok, dus die blijft geldig.
+
+Staat de letter die je wilt wijzigen in een later blok, dan gaat dezelfde XOR naar het vorige ciphertextblok. Dat flipt de letter en maakt het hele vorige blok onleesbaar.
+
+**Wat je in plaats daarvan doet:**
+
+* Versleutel met een AEAD-modus zoals AES-GCM, en gebruik voor elk bericht een nieuwe nonce.
+* Moet je CBC houden, authenticeer dan de ciphertext en de IV met HMAC-SHA-256 en controleer de tag vóór het ontsleutelen. Encrypt-then-MAC is de volgorde die werkt.
+* Wijs het bericht af als de tag fout is. Onderscheid een foute padding niet van een andere fout.
+
+**Bronnen:**
+
+* https://moxie.org/2011/12/13/the-cryptographic-doom-principle.html[The Cryptographic Doom Principle]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

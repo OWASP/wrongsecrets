@@ -1,0 +1,20 @@
+=== Hint voor challenge 81
+
+Er is geen sleutel en geen HMAC. De klare tekst `ENDS-WITH-CHAR-A` is één AES-blok, dus de laatste letter staat op het laatste IV-byte.
+
+1. Decodeer de blob uit base64.
+2. XOR byte 15 met `ord("A") ^ ord("E")`, dat is `0x04`.
+3. Codeer het resultaat weer als base64 en dien die ciphertext in.
+
+Dien niet `ENDS-WITH-CHAR-E` in. Het antwoord is de gewijzigde blob.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----
