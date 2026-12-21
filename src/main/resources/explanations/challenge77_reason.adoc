@@ -1,12 +1,16 @@
-*Why is storing passwords like this dangerous?*
+*Why is this dangerous?*
 
-This challenge used unsalted MD5 to store passwords, a legacy practice that fails completely once a database leaks: attackers can crack the hashes offline at massive speed without ever touching the login endpoint.
+This challenge shows why database access combined with weak passwords is still a critical risk — even when passwords are stored with a unique salt per user.
 
-**Unsalted MD5 is not password hashing.** MD5 was designed to be fast, and that is the wrong property for a password hash. A single GPU can try billions of MD5 candidates per second, and because no salt is stored, identical passwords produce identical hashes. That reveals password reuse across accounts and allows precomputed https://en.wikipedia.org/wiki/Rainbow_table[rainbow tables] to be reused across the whole database. In addition to being fast, MD5 is limited in output size (128 bits) and cryptographically broken, which makes hash collisions much easier to produce. A hash collision occurs when two different inputs produce the exact same hash digest: for password verification, any colliding input would match the stored hash without knowing the original password, and more broadly collisions break integrity and authenticity guarantees. The `hash_algorithm` column in this database even documents the algorithm that was used, so an attacker knows immediately which attack to run.
+**Database access turns password guessing into an offline attack.** Once an attacker obtains a copy of the user database (via SQL injection, an exposed backup, or misconfigured storage), rate limiting, account lockouts, and login monitoring no longer apply. The attacker can run dictionary and rule-based attacks against any targeted hash on their own hardware at full speed.
 
-**Only one of the 2000 records had to be correct.** The application selected your target user at runtime, displayed its username, and expected exactly that user's password. Because unsalted MD5 is fast to brute-force offline, every weak password in the dump can be recovered with the same procedure.
+**Correctly salted passwords are still vulnerable if they are weak.** A unique salt prevents precomputed https://en.wikipedia.org/wiki/Rainbow_table[rainbow tables] and hides whether two users share the same password, and a slow hashing algorithm increases the cost of each guess. However, salting does not make a common password hard to guess: an attacker targeting a specific user only needs to test a common wordlist (such as SecLists) against that single salted hash, and a low work factor makes offline guessing even faster.
+
+**Only one of the 2000 records had to be cracked.** The application selected your target user at runtime, displayed its username, and expected that user's password. Even with 2000 uniquely salted hashes in the database, focusing offline cracking on a single user with a weak password succeeds quickly.
 
 **What to do instead:**
 
+* Protect database access strictly: enforce least privilege, encrypt and restrict backups, and prevent unauthorized data exfiltration so attackers never get offline access to password hashes.
+* Enforce strong passwords and block commonly breached passwords (for example, by checking against known breached password lists during registration and password changes), and encourage passkeys or multi-factor authentication.
 * Follow the https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash passwords with a dedicated, slow algorithm such as Argon2id or scrypt, using a unique random salt per user and a sufficient work factor.
 * Treat a leaked password database as a credential breach: force a reset of every affected password.

@@ -1,13 +1,18 @@
-The answer is the plaintext password of the target user displayed on this page - not the MD5 hash.
+The answer is the plaintext password of the target user displayed on this page - not the bcrypt hash.
 
 1. Download the database: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
 2. Dump the stored hash of your target user: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
-3. Because the passwords are stored as plain unsalted MD5 hashes, you can crack the target hash offline using a wordlist and a tool such as `hashcat` (`-m 0`) or `john` (`--format=raw-md5`), or check it with a common-word plus two-digit suffix hybrid attack (`?d?d`).
-4. Verify your recovered password locally before submitting: `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` must match `password_hash`.
+3. Even though every user has a unique bcrypt salt, the target user chose a very common password. You can crack that single hash offline with `hashcat` (`-m 3200`) or `john` (`--format=bcrypt`) using a common password wordlist such as https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
 
-An example of cracking the hash with `hashcat` using a common English wordlist and a two-digit suffix mask:
+An example of cracking the target hash with `hashcat` and the SecLists `10k-most-common.txt` wordlist:
 
 ....
 printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
-hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+Or with John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
 ....
