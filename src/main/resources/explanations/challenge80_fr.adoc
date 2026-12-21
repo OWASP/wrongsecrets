@@ -1,6 +1,16 @@
-=== Challenge 80 : AES-GCM avec un nonce réutilisé
+=== Défi 80 : AES-GCM avec un nonce répété
 
-Deux messages ont été chiffrés avec AES-GCM sous la même clé et le même IV de 12 octets. La clé n'est pas dans ce dépôt. Un texte en clair est public. L'autre est le secret.
+[NOTE]
+====
+Il ne s'agit pas d'un défi classique, mais plutôt d'une leçon interactive conçue pour vous apprendre quelque chose. Suivez les instructions, explorez par vous-même et gagnez des points en cours de route !
+====
+
+L'un des enjeux majeurs liés aux données secrètes est le suivant : comment les chiffrer correctement ? Les défis 80 à 83 portent sur les erreurs cryptographiques que nous commettons souvent en tentant de protéger nos secrets.
+Prenons l'exemple d'AES-GCM : c'est l'un des modes de chiffrement symétrique les plus utilisés. Mais que se passe-t-il si on l'emploie de manière incorrecte, au point de révéler le texte en clair, sans même avoir besoin de la clé ?
+
+C'est possible si l'on réutilise le « nonce » (ou IV) dans AES-GCM. Voyons cela de plus près !
+
+Deux messages ont été chiffrés avec AES-GCM, en utilisant la même clé et le même IV de 12 octets. La clé ne figure pas dans ce dépôt. L'un des textes en clair est public ; l'autre constitue le secret.
 
 Texte en clair du message A :
 
@@ -8,28 +18,27 @@ Texte en clair du message A :
 This plaintext is not secret!
 ----
 
-Message A, base64 de `IV || ciphertext || tag` :
+Message A, au format base64 (`IV || texte chiffré || tag`) :
 
 ----
 AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9
 ----
 
-Message B, même structure :
+Message B, suivant la même structure :
 
 ----
 AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5
 ----
 
-Les 12 premiers octets des deux blobs sont l'IV, et ils sont identiques (`000000000000000000000001`). Les 16 derniers octets sont l'étiquette d'authentification. Les octets entre les deux sont le ciphertext.
-
-GCM protège le texte en clair avec le mode compteur : chaque octet de ciphertext est l'octet en clair XOR un octet de keystream. Ce keystream ne dépend que de la clé, de l'IV et du compteur de bloc. La même clé et le même IV réutilisent le keystream, qui s'annule donc :
+Les 12 premiers octets de chaque bloc correspondent à l'IV ; ils sont identiques (`000000000000000000000001`). Les 16 derniers octets constituent le tag d'authentification. Les octets situés entre les deux forment le texte chiffré. Le mode GCM assure la confidentialité du texte en clair grâce au mode compteur (counter mode) : chaque octet du texte chiffré est obtenu en effectuant un XOR entre l'octet du texte en clair et un octet du flux de chiffrement (keystream). Ce flux de chiffrement dépend uniquement de la clé, du vecteur d'initialisation (IV) et du compteur de blocs. La réutilisation de la clé et de l'IV entraîne la réutilisation du flux de chiffrement ; par conséquent, ce dernier s'annule :
 
 ----
-ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+texte_chiffré_A XOR texte_chiffré_B = texte_en_clair_A XOR texte_en_clair_B
 ----
 
-XOR cela avec le texte en clair connu et tu obtiens le secret. Soumets ce texte. Un déchiffrement GCM ordinaire est impossible ici, car la clé n'est jamais révélée. Laisse l'étiquette en dehors du XOR.
+En effectuant un XOR entre ce résultat et le texte en clair connu, vous obtenez le secret. Soumettez ce texte. Un déchiffrement GCM classique est impossible ici, car la clé n'est jamais révélée. N'incluez pas le tag (étiquette) dans l'opération XOR.
 
+Vous pouvez utiliser le script Python suivant (enregistrez-le sous le nom `decrypt.py`) :
 [source,python]
 ----
 import base64
@@ -41,4 +50,53 @@ ciphertext_a = message_a[12:-16]
 ciphertext_b = message_b[12:-16]
 secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
 print(secret.decode())
+----
+
+Exécutez-le ensuite comme suit :
+[source, bash]
+----
+python3 decrypt.py
+----
+
+Ou utilisez ce script bash (copiez-le dans un fichier nommé `decrypt.sh`) :
+
+[source,bash]
+----
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+known="This plaintext is not secret!"
+
+message_a="AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9"
+message_b="AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5"
+
+# Décodage des messages en Base64
+decoded_a=$(echo -n "$message_a" | base64 -d)
+decoded_b=$(echo -n "$message_b" | base64 -d)
+
+# Extraction du texte chiffré (ignorer les 12 premiers octets, supprimer les 16 derniers octets)
+ciphertext_a=$(echo -n "$decoded_a" | tail -c +13 | head -c -16)
+ciphertext_b=$(echo -n "$decoded_b" | tail -c +13 | head -c -16)
+
+# Application de l'opération XOR entre le texte en clair connu et les deux textes chiffrés
+secret=""
+
+for ((i = 0; i < ${#known}; i++)); do
+p=$(printf '%d' "'${known:$i:1}")
+a=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_a" | tr -d ' ')
+b=$(od -An -tu1 -j "$i" -N1 <<< "$ciphertext_b" | tr -d ' ')
+
+value=$((p ^ a ^ b))
+secret+=$(printf "\\$(printf '%03o' "$value")")
+done
+
+echo "$secret"
+----
+
+Ensuite, exécutez-le comme suit :
+[source, bash]
+----
+chmod +x decrypt.sh
+./decrypt.sh
 ----

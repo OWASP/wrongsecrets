@@ -6,7 +6,7 @@ This is not a normal challenge, instead it is an interactive lesson to learn som
 ====
 
 One of the challenges with secrets is always: how do you encrypt them properly? Challenge 80-83 are all about cryptographic mistakes we make when we try to protect our secrets.
-Let's have a look at AES-GCM for instance: this is one of the preferred symmetric ciphers, but what if we use it wrongly and end up showing the plaintext, without even having the key?
+Let's have a look at AES-GCM for instance: this is one of the preferred symmetric cipher operation modes, but what if we use it wrongly and end up showing the plaintext, without even having the key?
 
 This is possible when we start reusing the Nonce/IV in AES-GCM. Let's have a look!
 
@@ -40,7 +40,7 @@ ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
 
 XOR that with the known plaintext and you have the secret. Submit that text. A normal GCM decrypt is not possible here, because the key is never revealed. Leave the tag out of the XOR.
 
-you can use the following python script:
+you can use the following python script (and save it as decrypt.py):
 [source,python]
 ----
 import base64
@@ -54,7 +54,14 @@ secret = bytes(p ^ a ^ b for p, a, b in zip(known, ciphertext_a, ciphertext_b))
 print(secret.decode())
 ----
 
+Then run it as:
+[source, bash]
+----
+python3 decrypt.py
+----
+
 or in this bash script (copy it into a file named decrypt.sh):
+
 [source,bash]
 ----
 
@@ -87,11 +94,11 @@ for ((i = 0; i < ${#known}; i++)); do
 done
 
 echo "$secret"
----
+----
 
 Then run it as:
 [source, bash]
----
+----
 chmod +x decrypt.sh
 ./decrypt.sh
----
+----
