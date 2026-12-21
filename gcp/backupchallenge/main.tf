@@ -1,6 +1,9 @@
 locals {
   bucket_name = var.bucket_name == null ? "backupchallenge-${var.project_id}" : var.bucket_name
-  key_file    = "${path.module}/../../aws/backupchallenge/ed25519_backup_key"
+}
+
+resource "tls_private_key" "backup" {
+  algorithm = "ED25519"
 }
 
 resource "google_storage_bucket" "backup" {
@@ -11,9 +14,10 @@ resource "google_storage_bucket" "backup" {
 }
 
 resource "google_storage_bucket_object" "backup_key" {
-  name   = var.object_key
-  bucket = google_storage_bucket.backup.name
-  source = local.key_file
+  name         = var.object_key
+  bucket       = google_storage_bucket.backup.name
+  content      = tls_private_key.backup.private_key_openssh
+  content_type = "text/plain"
 }
 
 resource "google_storage_bucket_iam_member" "public_read_backup_key" {

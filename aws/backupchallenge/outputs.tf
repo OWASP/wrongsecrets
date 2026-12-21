@@ -12,3 +12,9 @@ output "backup_key_object_url" {
   description = "Unauthenticated HTTPS URL which serves the ed25519 private key"
   value       = "https://${aws_s3_bucket.backup.bucket}.s3.${var.region}.amazonaws.com/${var.object_key}"
 }
+
+output "backup_key" {
+  description = "ed25519 private key uploaded to the backup object"
+  value       = tls_private_key.backup.private_key_openssh
+  sensitive   = true
+}

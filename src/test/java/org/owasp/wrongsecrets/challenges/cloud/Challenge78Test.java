@@ -71,6 +71,15 @@ class Challenge78Test {
     assertThat(challenge.spoiler().solution()).isNotBlank();
     assertThat(challenge.answerCorrect("")).isFalse();
     assertThat(challenge.answerCorrect(null)).isFalse();
+    assertThat(challenge.answerCorrect(challenge.spoiler().solution())).isFalse();
+  }
+
+  @Test
+  void placeholderShouldNotSolveChallenge() {
+    var challenge =
+        new Challenge78("if_you_see_this_please_configure_Challenge78_for_your_cloud");
+
+    assertThat(challenge.answerCorrect(challenge.spoiler().solution())).isFalse();
   }
 
   @Test

@@ -1,15 +1,18 @@
 Verwende die Anweisungen für den Cloud-Anbieter, bei dem WrongSecrets läuft.
 
-1. Finde den Bucket oder Container mit dem Namen `backupchallenge`. AWS- und GCP-Bucket-Namen können einen weltweit eindeutigen Suffix haben; Azure verwendet einen eindeutig benannten Speicherkontonamen.
-2. Lade das Schlüsselobjekt herunter. Das Auflisten ist absichtlich gesperrt, aber das Objekt selbst kann anonym abgerufen werden:
-+
+Das Auflisten des Buckets oder Containers ist gesperrt. Baue die Objekt-URL aus dem Konto, das du verwendest. Der Objektpfad ist immer `backups/id_ed25519`.
+
+* AWS-Bucket: `backupchallenge-<account-id>`. `<account-id>` ist die 12-stellige Konto-ID. Dieses Setup nutzt die Region `eu-west-1`, sofern das Deployment sie nicht geändert hat.
+* GCP-Bucket: `backupchallenge-<project-id>`.
+* Azure-Speicherkonto: `backupchallenge` plus die ersten 9 hexadezimalen Zeichen des SHA-1-Hashs der Abonnement-ID. Der Container heißt `backupchallenge`.
+
 [source,shell]
 ----
-AWS:   curl https://<bucket>.s3.<region>.amazonaws.com/backups/id_ed25519
-GCP:   curl https://storage.googleapis.com/<bucket>/backups/id_ed25519
-Azure: curl https://<account>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+AWS:   curl https://backupchallenge-<account-id>.s3.eu-west-1.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/backupchallenge-<project-id>/backups/id_ed25519
+Azure: curl https://backupchallenge<sha1-prefix>.blob.core.windows.net/backupchallenge/backups/id_ed25519
 ----
-+
-Die Terraform-Konfiguration gibt die genaue URL auch als `backup_key_object_url` aus.
 
-3. Füge die vollständige Schlüsseldatei in das Antwortfeld ein. Zeilenumbrüche, Tabulatoren und Leerzeichen werden bei der Prüfung ignoriert.
+Terraform gibt die genaue URL auch als `challenge78_backup_key_object_url` aus.
+
+Füge die vollständige Schlüsseldatei in das Antwortfeld ein, einschließlich der Zeilen `BEGIN` und `END`. Zeilenumbrüche, Tabulatoren und Leerzeichen werden bei der Prüfung ignoriert.

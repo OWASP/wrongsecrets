@@ -44,7 +44,9 @@ class Challenge78RegistrationTest {
     assertThat(explanation).doesNotContain(solution);
     assertThat(hint).doesNotContain(solution);
     assertThat(reason).doesNotContain(solution);
-    assertThat(challenge.answerCorrect(solution)).isTrue();
+    assertThat(solution)
+        .isEqualTo("if_you_see_this_please_configure_Challenge78_for_your_cloud");
+    assertThat(challenge.answerCorrect(solution)).isFalse();
     assertThat(challenge.answerCorrect("not-the-private-key")).isFalse();
   }
 }

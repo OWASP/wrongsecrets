@@ -29,11 +29,11 @@ S3 bucket names are globally unique, while this setup requests the name `backupc
 terraform apply -var="bucket_suffix=$(aws sts get-caller-identity --query Account --output text)"
 ```
 
-2. Terraform uploads `ed25519_backup_key`, a dedicated non-production key which only exists for this exercise, to `s3://<bucket>/backups/id_ed25519` as part of the apply.
+2. Apply generates an ed25519 private key and uploads it to `s3://<bucket>/backups/id_ed25519`. The key is not stored in git.
 
-3. Let the application validate against the very same key. The challenge reads it from the `challenge78_backup_key` property, so set that property (for instance through the `CHALLENGE78_BACKUP_KEY` environment variable or a mounted secret) to the contents of `ed25519_backup_key`. The value must never be hardcoded in the java sources.
+3. From the AWS root, `scripts/install-challenge78-key.sh` reads the output `challenge78_backup_key` and stores it in the Kubernetes secret `challenge78-backup-key`. The application reads that secret as `CHALLENGE78_BACKUP_KEY`, so the answer checker uses the same bytes as the public object. The cloud start script runs this before the deployment.
 
-The AWS environment Terraform root (`aws/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL.
+The AWS environment Terraform root (`aws/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL. `challenge78_backup_key` is the private key and is marked sensitive.
 
 Please note that the target AWS account must not enforce the account level Block Public Access setting for public bucket policies, otherwise Terraform will refuse to attach the read-only policy.
 
@@ -48,6 +48,7 @@ terraform destroy
 
 | Name | Type |
 |------|------|
+| [tls_private_key.backup](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
 | [aws_s3_bucket.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket) | resource |
 | [aws_s3_bucket_ownership_controls.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_ownership_controls) | resource |
 | [aws_s3_bucket_policy.public_read_backup_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy) | resource |
@@ -69,6 +70,7 @@ terraform destroy
 
 | Name | Description |
 |------|-------------|
+| <a name="output_backup_key"></a> [backup\_key](#output\_backup\_key) | ed25519 private key uploaded to the backup object. Sensitive. |
 | <a name="output_backup_key_object_arn"></a> [backup\_key\_object\_arn](#output\_backup\_key\_object\_arn) | ARN of the object which holds the ed25519 private key |
 | <a name="output_backup_key_object_url"></a> [backup\_key\_object\_url](#output\_backup\_key\_object\_url) | Unauthenticated HTTPS URL which serves the ed25519 private key |
 | <a name="output_bucket_name"></a> [bucket\_name](#output\_bucket\_name) | Name of the publicly readable backup bucket |

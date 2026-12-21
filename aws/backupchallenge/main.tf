@@ -8,7 +8,10 @@ provider "aws" {
 
 locals {
   bucket_name = var.bucket_suffix == "" ? var.bucket_name : "${var.bucket_name}-${var.bucket_suffix}"
-  key_file    = "${path.module}/ed25519_backup_key"
+}
+
+resource "tls_private_key" "backup" {
+  algorithm = "ED25519"
 }
 
 resource "aws_s3_bucket" "backup" {
@@ -35,10 +38,10 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "backup" {
 }
 
 resource "aws_s3_object" "backup_key" {
-  bucket      = aws_s3_bucket.backup.id
-  key         = var.object_key
-  source      = local.key_file
-  source_hash = filemd5(local.key_file)
+  bucket       = aws_s3_bucket.backup.id
+  key          = var.object_key
+  content      = tls_private_key.backup.private_key_openssh
+  content_type = "text/plain"
 }
 
 resource "aws_s3_bucket_public_access_block" "backup" {

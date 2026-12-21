@@ -1,5 +1,5 @@
-locals {
-  key_file = "${path.module}/../../aws/backupchallenge/ed25519_backup_key"
+resource "tls_private_key" "backup" {
+  algorithm = "ED25519"
 }
 
 resource "azurerm_resource_group" "challenge78" {
@@ -30,6 +30,6 @@ resource "azurerm_storage_blob" "backup_key" {
   storage_account_name   = azurerm_storage_account.backup.name
   storage_container_name = azurerm_storage_container.backup.name
   type                   = "Block"
-  source                 = local.key_file
-  content_type           = "application/octet-stream"
+  source_content         = tls_private_key.backup.private_key_openssh
+  content_type           = "text/plain"
 }

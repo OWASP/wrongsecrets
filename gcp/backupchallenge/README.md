@@ -24,9 +24,9 @@ The object URL is available with:
 terraform output -raw backup_key_object_url
 ```
 
-The GCP environment Terraform root (`gcp/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL.
+Apply generates an ed25519 private key and uploads that value. The key is not stored in git.
 
-Set `CHALLENGE78_BACKUP_KEY` to the contents of `../../aws/backupchallenge/ed25519_backup_key` for the application. The key must not be hardcoded in Java source.
+The GCP environment Terraform root (`gcp/`) also provisions this bucket and object. Its output `challenge78_backup_key_object_url` contains the exact URL. `challenge78_backup_key` is the private key and is marked sensitive. `scripts/install-challenge78-key.sh` copies that output into the Kubernetes secret `challenge78-backup-key` before the application starts.
 
 ## Cleanup
 

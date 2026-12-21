@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
  * public object storage.
  *
  * <p>The application never holds the key as a literal in the sources: the expected value is
- * injected through the {@code challenge78_backup_key} property, which the deployment fills with the
- * contents of the same fixture uploaded to the cloud storage object. The key itself is only ever
- * handed out by cloud storage, never by this application.
+ * injected through the {@code challenge78_backup_key} property. Terraform generates that key,
+ * uploads it, and the cloud start script copies the same value into the deployment. The placeholder
+ * in application properties is not an accepted answer.
  *
  * <p>Because a multi line key loses its line breaks while being pasted into the answer box, the
  * comparison ignores line breaks, tabs and spaces on both sides.
@@ -47,16 +47,20 @@ public class Challenge78 implements Challenge {
 
   @Override
   public boolean answerCorrect(String answer) {
-    if (Strings.isNullOrEmpty(answer)) {
+    if (Strings.isNullOrEmpty(answer) || !isConfigured()) {
       return false;
     }
     return withoutWhitespace(answer).equals(withoutWhitespace(getExpectedKey()));
   }
 
+  private boolean isConfigured() {
+    return !Strings.isNullOrEmpty(configuredKey)
+        && !UNCONFIGURED_VALUE.equals(configuredKey.strip());
+  }
+
   private String getExpectedKey() {
     if (expectedKey == null) {
-      expectedKey =
-          Strings.isNullOrEmpty(configuredKey) ? UNCONFIGURED_VALUE : configuredKey.strip();
+      expectedKey = isConfigured() ? configuredKey.strip() : UNCONFIGURED_VALUE;
     }
     return expectedKey;
   }

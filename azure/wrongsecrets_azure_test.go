@@ -1,14 +1,12 @@
 package test
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -27,7 +25,7 @@ func TestTerraformWrongSecretsAzure(t *testing.T) {
 	// retryable errors in terraform testing.
 	terraformOptions := terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 		// The path to where our Terraform code is located
-		TerraformDir: "../azure",
+		TerraformDir: ".",
 		Vars: map[string]interface{}{
 			"region": "East US",
 		},
@@ -38,9 +36,10 @@ func TestTerraformWrongSecretsAzure(t *testing.T) {
 
 	// Run `terraform init` and `terraform apply`. Fail the test if there are any errors.
 	terraform.InitAndApply(t, terraformOptions)
+	expectedKey := terraform.Output(t, terraformOptions, "challenge78_backup_key")
 	objectURL := terraform.Output(t, terraformOptions, "challenge78_backup_key_object_url")
 	listingURL := strings.TrimSuffix(objectURL, "/backups/id_ed25519") + "?restype=container&comp=list"
-	assertChallenge78BackupKey(t, objectURL, listingURL)
+	assertChallenge78BackupKey(t, objectURL, listingURL, expectedKey)
 
 	// Run `terraform output` to get the endpoint of the cluster
 	// wrongsecretsClusterEndpoint := terraform.Output(t, terraformOptions, "cluster_endpoint")
@@ -69,9 +68,10 @@ func TestTerraformWrongSecretsAzure(t *testing.T) {
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge10, nil, 30, 8*time.Second, validateCloudChallengeResponse)
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge11, nil, 30, 8*time.Second, validateCloudChallengeResponse)
 	http_helper.HttpGetWithRetryWithCustomValidation(t, challenge47, nil, 30, 8*time.Second, validateCloudChallengeResponse)
+	http_helper.HttpGetWithRetryWithCustomValidation(t, "http://localhost:8080/spoil/challenge-78", nil, 30, 8*time.Second, validateChallenge78Spoiler(expectedKey))
 }
 
-func assertChallenge78BackupKey(t *testing.T, objectURL, listingURL string) {
+func assertChallenge78BackupKey(t *testing.T, objectURL, listingURL, expectedKey string) {
 	t.Helper()
 
 	client := &http.Client{Timeout: 30 * time.Second}
@@ -89,12 +89,8 @@ func assertChallenge78BackupKey(t *testing.T, objectURL, listingURL string) {
 		t.Fatalf("Expected anonymous key download to return 200, got %d: %s", response.StatusCode, actual)
 	}
 
-	expected, err := os.ReadFile(filepath.Join("..", "aws", "backupchallenge", "ed25519_backup_key"))
-	if err != nil {
-		t.Fatalf("Could not read the challenge 78 key fixture: %v", err)
-	}
-	if !bytes.Equal(actual, expected) {
-		t.Fatal("Anonymous object contents do not match the challenge 78 key fixture")
+	if string(actual) != expectedKey {
+		t.Fatal("Anonymous object contents do not match the generated challenge 78 key")
 	}
 
 	listingResponse, err := client.Get(listingURL)
@@ -105,6 +101,27 @@ func assertChallenge78BackupKey(t *testing.T, objectURL, listingURL string) {
 	if listingResponse.StatusCode >= http.StatusOK && listingResponse.StatusCode < http.StatusMultipleChoices {
 		t.Fatalf("Expected anonymous bucket listing to be denied, got %d", listingResponse.StatusCode)
 	}
+}
+
+func validateChallenge78Spoiler(expectedKey string) func(int, string) bool {
+	return func(statusCode int, body string) bool {
+		if statusCode != http.StatusOK {
+			return false
+		}
+		if strings.Contains(body, "if_you_see_this_please_configure_Challenge78_for_your_cloud") {
+			log.Printf("challenge 78 is still the unconfigured placeholder")
+			return false
+		}
+		if !strings.Contains(stripWhitespace(body), stripWhitespace(expectedKey)) {
+			log.Printf("spoil/challenge-78 does not contain the generated backup key")
+			return false
+		}
+		return true
+	}
+}
+
+func stripWhitespace(value string) string {
+	return strings.NewReplacer("\r", "", "\n", "", "\t", "", " ", "").Replace(value)
 }
 
 func validateCloudChallengeResponse(statusCode int, body string) bool {
