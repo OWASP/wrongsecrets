@@ -1,13 +1,18 @@
-Het antwoord is het wachtwoord in leesbare tekst van de doelgebruiker die op deze pagina wordt weergegeven - niet de MD5-hash.
+Het antwoord is het wachtwoord in leesbare tekst van de doelgebruiker die op deze pagina wordt weergegeven - niet de bcrypt-hash.
 
 1. Download de database: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
 2. Haal de opgeslagen hash van jouw doelgebruiker op: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
-3. Omdat de wachtwoorden zijn opgeslagen als kale, ongezouten MD5-hashes, kun je de doelhash offline kraken met een woordenlijst en een tool zoals `hashcat` (`-m 0`) of `john` (`--format=raw-md5`), of met een hybride aanval van veelvoorkomende woorden gevolgd door twee cijfers (`?d?d`).
-4. Controleer je achterhaalde wachtwoord lokaal voordat je het indient: `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` moet overeenkomen met `password_hash`.
+3. Hoewel elke gebruiker een unieke bcrypt-salt heeft, koos de doelgebruiker een zeer veelvoorkomend wachtwoord. Je kunt die enkele hash offline kraken met `hashcat` (`-m 3200`) of `john` (`--format=bcrypt`) met een veelgebruikte wachtwoordenlijst zoals https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
 
-Een voorbeeld van het kraken van de hash met `hashcat` met een veelgebruikte Engelse woordenlijst en een masker van twee cijfers:
+Een voorbeeld van het kraken van de doelhash met `hashcat` en de SecLists-woordenlijst `10k-most-common.txt`:
 
 ....
 printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
-hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+Of met John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
 ....

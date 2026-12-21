@@ -1,6 +1,6 @@
-=== Uitdaging 77: Kraak de ongezouten MD5-wachtwoorddatabase
+=== Uitdaging 77: Kraak de gezouten bcrypt-wachtwoorddatabase
 
-Een webapplicatie sloeg zijn gebruikersaccounts op in een SQLite-database en "beschermde" elk wachtwoord met een ongezouten https://en.wikipedia.org/wiki/MD5[MD5]-hash in de kolom `password_hash`. De database is nu uitgelekt.
+Een webapplicatie sloeg zijn gebruikersaccounts op in een SQLite-database en hashte elk wachtwoord met https://en.wikipedia.org/wiki/Bcrypt[bcrypt], met een unieke willekeurige salt per gebruiker in de kolom `password_hash`. Ook al zijn de wachtwoorden correct gezouten, de database is uitgelekt en gebruikers mochten zwakke, veelvoorkomende wachtwoorden kiezen — die kwetsbaar blijven voor offline kraken zodra een aanvaller de database in handen krijgt.
 
 Deze applicatie bevat zo'n database: 2000 volledig synthetische gebruikersrecords met gebruikersnamen en zwakke wachtwoorden die uitsluitend voor deze uitdaging zijn gegenereerd. Jouw doelgebruiker voor deze uitdaging is:
 
@@ -14,11 +14,11 @@ Download de database via link:/challenges/challenge-77/wrongsecrets-users.sqlite
 sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
 ....
 
-Dien het achterhaalde wachtwoord in leesbare tekst in als antwoord. Het is niet de hash: het doel van deze uitdaging is om de ongezouten MD5-hash volledig offline te kraken.
+Dien het achterhaalde wachtwoord in leesbare tekst in als antwoord. Het is niet de hash: het doel van deze uitdaging is om de gezouten bcrypt-hash van de doelgebruiker offline te kraken met een woordenlijstaanval.
 
 Hetzelfde bestand maakt deel uit van de broncode op link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
 
 [NOTE]
 ====
-Alle 2000 gebruikers kunnen op dezelfde manier worden gekraakt, maar alleen het wachtwoord van de hierboven vermelde doelgebruiker wordt als antwoord geaccepteerd.
+Elke gebruiker heeft een unieke salt, waardoor het tegelijk kraken van alle 2000 hashes veel trager is dan het richten op één account. Alleen het wachtwoord van de hierboven vermelde doelgebruiker wordt als antwoord geaccepteerd.
 ====

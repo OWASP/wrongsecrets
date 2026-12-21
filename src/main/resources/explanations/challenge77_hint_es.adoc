@@ -1,13 +1,18 @@
-La respuesta es la contraseña en texto plano del usuario objetivo mostrado en esta página, no el hash MD5.
+La respuesta es la contraseña en texto plano del usuario objetivo mostrado en esta página, no el hash bcrypt.
 
 1. Descarga la base de datos: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
 2. Extrae el hash almacenado de tu usuario objetivo: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
-3. Como las contraseñas están almacenadas como hashes MD5 simples sin sal, puedes crackear el hash objetivo sin conexión usando un diccionario y una herramienta como `hashcat` (`-m 0`) o `john` (`--format=raw-md5`), o un ataque híbrido de palabras comunes más dos dígitos (`?d?d`).
-4. Verifica localmente la contraseña recuperada antes de enviarla: `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` debe coincidir con `password_hash`.
+3. Aunque cada usuario tiene una sal bcrypt única, el usuario objetivo eligió una contraseña muy común. Puedes crackear ese único hash sin conexión con `hashcat` (`-m 3200`) o `john` (`--format=bcrypt`) usando una lista de contraseñas comunes como https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
 
-Un ejemplo de cómo crackear el hash con `hashcat` usando un diccionario común en inglés y una máscara de dos dígitos:
+Un ejemplo de cómo crackear el hash objetivo con `hashcat` y la lista `10k-most-common.txt` de SecLists:
 
 ....
 printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
-hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+O con John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
 ....

@@ -1,6 +1,6 @@
-=== Défi 77 : Casser la base de données de mots de passe MD5 non salés
+=== Défi 77 : Casser la base de données de mots de passe bcrypt salés
 
-Une application web stockait ses comptes utilisateurs dans une base de données SQLite et « protégeait » chaque mot de passe avec un hachage https://en.wikipedia.org/wiki/MD5[MD5] non salé dans la colonne `password_hash`. La base de données a maintenant fuité.
+Une application web stockait ses comptes utilisateurs dans une base de données SQLite et hachait chaque mot de passe avec https://en.wikipedia.org/wiki/Bcrypt[bcrypt], en utilisant un sel aléatoire unique par utilisateur dans la colonne `password_hash`. Même si les mots de passe sont correctement salés, la base de données a fuité et les utilisateurs ont été autorisés à choisir des mots de passe faibles et courants — qui restent vulnérables au cassage hors ligne dès qu'un attaquant obtient la base de données.
 
 Cette application embarque une telle base de données : 2000 enregistrements d'utilisateurs entièrement synthétiques avec des noms d'utilisateur et des mots de passe faibles générés uniquement pour ce défi. Votre utilisateur cible pour ce défi est :
 
@@ -14,11 +14,11 @@ Téléchargez la base de données depuis link:/challenges/challenge-77/wrongsecr
 sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
 ....
 
-Soumettez le mot de passe en clair retrouvé comme réponse. Il ne s'agit pas du hachage : l'objectif de ce défi est de casser le hachage MD5 non salé entièrement hors ligne.
+Soumettez le mot de passe en clair retrouvé comme réponse. Il ne s'agit pas du hachage : l'objectif de ce défi est de casser hors ligne le hachage bcrypt salé de l'utilisateur cible à l'aide d'une attaque par dictionnaire.
 
 Le même fichier fait partie du code source à l'adresse link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
 
 [NOTE]
 ====
-Les 2000 utilisateurs peuvent tous être cassés de la même manière, mais seul le mot de passe de l'utilisateur cible indiqué ci-dessus est accepté comme réponse.
+Chaque utilisateur possède un sel unique, de sorte que casser les 2000 hachages en même temps est beaucoup plus lent que de cibler un seul compte. Seul le mot de passe de l'utilisateur cible indiqué ci-dessus est accepté comme réponse.
 ====

@@ -1,6 +1,6 @@
-=== Herausforderung 77: Knacke die ungesalzene MD5-Passwortdatenbank
+=== Herausforderung 77: Knacke die gesalzene bcrypt-Passwortdatenbank
 
-Eine Webanwendung speicherte ihre Benutzerkonten in einer SQLite-Datenbank und "schützte" jedes Passwort mit einem ungesalzenen https://en.wikipedia.org/wiki/MD5[MD5]-Hash in der Spalte `password_hash`. Die Datenbank wurde nun geleakt.
+Eine Webanwendung speicherte ihre Benutzerkonten in einer SQLite-Datenbank und hashte jedes Passwort mit https://en.wikipedia.org/wiki/Bcrypt[bcrypt] und einem eindeutigen zufälligen Salt pro Benutzer in der Spalte `password_hash`. Obwohl die Passwörter korrekt gesalzen sind, wurde die Datenbank geleakt und Benutzern war es erlaubt, schwache, gängige Passwörter zu wählen – diese bleiben gegenüber Offline-Cracking anfällig, sobald ein Angreifer die Datenbank erlangt.
 
 Diese Anwendung enthält eine solche Datenbank: 2000 vollständig synthetische Benutzerdatensätze mit Benutzernamen und schwachen Passwörtern, die ausschließlich für diese Herausforderung erzeugt wurden. Dein Zielbenutzer für diese Herausforderung ist:
 
@@ -14,11 +14,11 @@ Lade die Datenbank von link:/challenges/challenge-77/wrongsecrets-users.sqlite[`
 sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
 ....
 
-Reiche das wiederhergestellte Klartext-Passwort als Antwort ein. Es ist nicht der Hash: Ziel dieser Herausforderung ist es, den ungesalzenen MD5-Hash vollständig offline zu knacken.
+Reiche das wiederhergestellte Klartext-Passwort als Antwort ein. Es ist nicht der Hash: Ziel dieser Herausforderung ist es, den gesalzenen bcrypt-Hash des Zielbenutzers offline mithilfe eines Wörterbuchangriffs zu knacken.
 
 Dieselbe Datei ist Teil des Quellcodes unter link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
 
 [NOTE]
 ====
-Alle 2000 Benutzer lassen sich auf die gleiche Weise knacken, aber nur das Passwort des oben genannten Zielbenutzers wird als Antwort akzeptiert.
+Jeder Benutzer hat einen eindeutigen Salt, daher ist das gleichzeitige Knacken aller 2000 Hashes deutlich langsamer als das gezielte Angreifen eines einzelnen Kontos. Nur das Passwort des oben genannten Zielbenutzers wird als Antwort akzeptiert.
 ====

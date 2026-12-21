@@ -1,6 +1,6 @@
-=== Desafío 77: Descifra la base de datos de contraseñas MD5 sin sal
+=== Desafío 77: Descifra la base de datos de contraseñas bcrypt con sal
 
-Una aplicación web almacenó sus cuentas de usuario en una base de datos SQLite y "protegió" cada contraseña con un hash https://en.wikipedia.org/wiki/MD5[MD5] sin sal en la columna `password_hash`. La base de datos se ha filtrado.
+Una aplicación web almacenó sus cuentas de usuario en una base de datos SQLite y aplicó https://en.wikipedia.org/wiki/Bcrypt[bcrypt] a cada contraseña, usando una sal aleatoria única por usuario en la columna `password_hash`. Aunque las contraseñas están correctamente saladas, la base de datos se filtró y a los usuarios se les permitió elegir contraseñas débiles y comunes, que siguen siendo vulnerables al crackeo sin conexión en cuanto un atacante obtiene la base de datos.
 
 Esta aplicación incluye dicha base de datos: 2000 registros de usuarios completamente sintéticos con nombres de usuario y contraseñas débiles generados únicamente para este desafío. Tu usuario objetivo para este desafío es:
 
@@ -14,11 +14,11 @@ Descarga la base de datos desde link:/challenges/challenge-77/wrongsecrets-users
 sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
 ....
 
-Envía la contraseña en texto plano recuperada como respuesta. No es el hash: el objetivo de este desafío es crackear el hash MD5 sin sal completamente sin conexión.
+Envía la contraseña en texto plano recuperada como respuesta. No es el hash: el objetivo de este desafío es crackear sin conexión el hash bcrypt con sal del usuario objetivo usando un ataque de diccionario.
 
 El mismo archivo forma parte del código fuente en link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
 
 [NOTE]
 ====
-Los 2000 usuarios pueden crackearse de la misma manera, pero solo se acepta como respuesta la contraseña del usuario objetivo indicado arriba.
+Cada usuario tiene una sal única, por lo que crackear los 2000 hashes a la vez es mucho más lento que atacar una sola cuenta. Solo se acepta como respuesta la contraseña del usuario objetivo indicado arriba.
 ====
