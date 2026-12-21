@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Serves the SQLite user database of challenge 77 straight from the resource folder, so
- * participants can download it and crack the stored password hashes and ciphertexts offline.
+ * participants can download it and crack the stored unsalted MD5 password hashes offline.
  */
 @Slf4j
 @RestController

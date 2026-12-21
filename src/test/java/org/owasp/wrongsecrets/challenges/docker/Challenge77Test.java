@@ -1,17 +1,15 @@
 package org.owasp.wrongsecrets.challenges.docker;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.owasp.wrongsecrets.Challenges.ErrorResponses.DECRYPTION_ERROR;
 import static org.owasp.wrongsecrets.Challenges.ErrorResponses.FILE_MOUNT_ERROR;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.sql.DriverManager;
-import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
-import javax.crypto.Cipher;
-import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 
@@ -24,10 +22,7 @@ class Challenge77Test {
   void spoilerShouldGiveThePasswordOfTheSelectedTargetUser() {
     var challenge = new Challenge77(new ClassPathResource(DATABASE_LOCATION));
 
-    assertThat(challenge.spoiler().solution())
-        .isNotEmpty()
-        .isNotEqualTo(DECRYPTION_ERROR)
-        .isNotEqualTo(FILE_MOUNT_ERROR);
+    assertThat(challenge.spoiler().solution()).isNotEmpty().isNotEqualTo(FILE_MOUNT_ERROR);
     assertThat(challenge.answerCorrect(challenge.spoiler().solution())).isTrue();
     assertThat(challenge.answerCorrect("not-the-password-of-the-target-user")).isFalse();
   }
@@ -60,27 +55,40 @@ class Challenge77Test {
   }
 
   @Test
-  void everyUserInTheShippedDatabaseShouldBeRecoverableOffline() throws Exception {
+  void everyUserInTheShippedDatabaseShouldHaveCrackableUnsaltedMd5Hash() throws Exception {
+    var lookup = new HashMap<String, String>();
+    var md5 = MessageDigest.getInstance("MD5");
+    var hex = HexFormat.of();
+    for (String word : Challenge77.BASE_WORDS) {
+      for (int suffix = 0; suffix < 100; suffix++) {
+        String candidate = String.format("%s%02d", word, suffix);
+        lookup.put(
+            hex.formatHex(md5.digest(candidate.getBytes(StandardCharsets.UTF_8))), candidate);
+      }
+    }
+
     var userCount = 0;
+    var distinctHashes = new HashSet<String>();
 
     try (var connection = DriverManager.getConnection(databaseUrl());
         var statement = connection.createStatement();
         var resultSet =
-            statement.executeQuery(
-                "SELECT username, password_hash, password_encrypted FROM users")) {
+            statement.executeQuery("SELECT username, hash_algorithm, password_hash FROM users")) {
       while (resultSet.next()) {
-        var password = decrypt(resultSet.getString("password_encrypted"));
-        var md5 = MessageDigest.getInstance("MD5");
-        var hash = HexFormat.of().formatHex(md5.digest(password.getBytes(StandardCharsets.UTF_8)));
+        var username = resultSet.getString("username");
+        var algorithm = resultSet.getString("hash_algorithm");
+        var hash = resultSet.getString("password_hash");
 
-        assertThat(resultSet.getString("username")).isNotBlank();
-        assertThat(password).isNotBlank();
-        assertThat(hash).isEqualTo(resultSet.getString("password_hash"));
+        assertThat(username).isNotBlank();
+        assertThat(algorithm).isEqualTo("md5");
+        assertThat(lookup).containsKey(hash);
+        distinctHashes.add(hash);
         userCount++;
       }
     }
 
     assertThat(userCount).isBetween(1900, 2100);
+    assertThat(distinctHashes.size()).isLessThan(userCount);
   }
 
   @Test
@@ -95,14 +103,5 @@ class Challenge77Test {
   private String databaseUrl() throws Exception {
     var databasePath = Path.of(new ClassPathResource(DATABASE_LOCATION).getURL().toURI());
     return "jdbc:sqlite:" + databasePath;
-  }
-
-  private String decrypt(String cipherText) throws Exception {
-    var cipher = Cipher.getInstance("AES");
-    cipher.init(
-        Cipher.DECRYPT_MODE,
-        new SecretKeySpec(Challenge77.ENCRYPTION_KEY.getBytes(StandardCharsets.UTF_8), "AES"));
-    return new String(
-        cipher.doFinal(Base64.getDecoder().decode(cipherText)), StandardCharsets.UTF_8);
   }
 }
