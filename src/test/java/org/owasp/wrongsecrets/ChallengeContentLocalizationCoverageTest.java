@@ -42,7 +42,7 @@ class ChallengeContentLocalizationCoverageTest {
     }
 
     assertThat(definitions.challenges()).hasSize(82);
-    assertThat(referencedFiles).hasSize(232);
+    assertThat(referencedFiles).hasSize(269);
 
     for (String fileName : referencedFiles) {
       assertThat(new ClassPathResource(fileName).exists())
