@@ -1,5 +1,10 @@
 === Challenge 81: Change AES-CBC ciphertext when there is no HMAC
 
+[NOTE]
+====
+This is not a normal challenge, instead it is an interactive lesson to learn something about Cryptography. Follow the instructions and see what you can find out, while getting points for doing so.
+====
+
 Another important lesson with encryption, is that encryption by itself provides secrecy: but not integrity. I used to say with math functions and encryption functions: "Garbage in, garbage out".
 Here is a little example, of how we have secrecy, but no integrity. Let's say:  token was encrypted with AES-CBC. Nothing authenticates it: there is no HMAC and no GCM tag. The key is not in this repository. The plaintext is one block:
 

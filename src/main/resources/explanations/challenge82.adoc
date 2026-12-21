@@ -1,5 +1,10 @@
 === Challenge 82: Read AES-CBC plaintext from a padding oracle
 
+[NOTE]
+====
+This is not a normal challenge, instead it is an interactive lesson to learn something about Cryptography. Follow the instructions and see what you can find out, while getting points for doing so.
+====
+
 Last in the series, is a padding oracle attack: did you know that with some of the ciphers we can actually get the key by means of padding errors? Detailed messages like these can tell us what is wrong with our ciphertext and thereby obtain the key. As an example: A secret was encrypted with AES-CBC. The key is not on this page. The server will decrypt a ciphertext you send, and the only thing it tells you is whether the PKCS#7 padding is valid.
 
 Ask it at `/challenge/82/oracle?ciphertext=<base64>`. The body is `ok` or `bad padding`. `ok` does not include the plaintext. The ciphertext to recover is:

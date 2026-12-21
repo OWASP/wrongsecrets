@@ -1,5 +1,10 @@
 === Herausforderung 81: Manipulation eines AES-CBC-Geheimtexts ohne HMAC
 
+[NOTE]
+====
+Dies ist keine gewöhnliche Challenge, sondern eine interaktive Lektion, in der du etwas über Kryptografie lernen kannst. Folge den Anweisungen und finde heraus, was du entdecken kannst, während du dafür Punkte sammelst.
+====
+
 Eine weitere wichtige Lektion im Bereich der Verschlüsselung lautet: Verschlüsselung allein bietet zwar Vertraulichkeit, aber keine Integrität. In Bezug auf mathematische Funktionen und Verschlüsselungsverfahren pflegte ich zu sagen: „Müll rein, Müll raus“ („Garbage in, garbage out“).
 Hier ist ein kleines Beispiel dafür, wie Vertraulichkeit ohne Integrität aussehen kann. Nehmen wir an, ein Token wurde mittels AES-CBC verschlüsselt. Es gibt keinen Mechanismus zur Authentifizierung – weder einen HMAC noch ein GCM-Tag. Der Schlüssel ist nicht in diesem Repository enthalten. Der Klartext besteht aus einem einzigen Block:
 

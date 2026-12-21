@@ -1,8 +1,8 @@
 === Uitdaging 80: AES-GCM met een hergebruikte nonce
 
-[OPMERKING]
+[NOTE]
 ====
-Dit is geen standaard uitdaging, maar eerder een interactieve les. Volg de instructies, ontdek zelf hoe het zit en verdien punten!
+Dit is geen gewone uitdaging, maar een interactieve les waarin je iets leert over cryptografie. Volg de instructies en ontdek wat je te weten kunt komen, terwijl je punten verdient.
 ====
 
 Een van de grootste uitdagingen bij het werken met geheimen is: hoe versleutel je ze op de juiste manier? De uitdagingen 80 t/m 83 gaan over cryptografische fouten die vaak worden gemaakt bij het beveiligen van geheimen.

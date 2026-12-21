@@ -2,7 +2,7 @@
 
 [NOTE]
 ====
-Il ne s'agit pas d'un défi classique, mais plutôt d'une leçon interactive conçue pour vous apprendre quelque chose. Suivez les instructions, explorez par vous-même et gagnez des points en cours de route !
+Il ne s'agit pas d'un défi classique, mais d'une leçon interactive pour apprendre des notions de cryptographie. Suivez les instructions et découvrez ce que vous pouvez trouver, tout en gagnant des points.
 ====
 
 L'un des enjeux majeurs liés aux données secrètes est le suivant : comment les chiffrer correctement ? Les défis 80 à 83 portent sur les erreurs cryptographiques que nous commettons souvent en tentant de protéger nos secrets.

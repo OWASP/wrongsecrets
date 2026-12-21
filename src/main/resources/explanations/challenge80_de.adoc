@@ -1,8 +1,8 @@
 === Challenge 80: AES-GCM mit wiederverwendeter Nonce
 
-[HINWEIS]
+[NOTE]
 ====
-Dies ist keine gewöhnliche Challenge, sondern eine interaktive Lerneinheit. Befolge die Anweisungen, finde heraus, was dahintersteckt, und sammle dabei Punkte!
+Dies ist keine gewöhnliche Challenge, sondern eine interaktive Lektion, in der du etwas über Kryptografie lernen kannst. Folge den Anweisungen und finde heraus, was du entdecken kannst, während du dafür Punkte sammelst.
 ====
 
 Eine der zentralen Herausforderungen beim Umgang mit Geheimnissen ist stets: Wie verschlüsselt man sie korrekt? Die Challenges 80 bis 83 befassen sich mit kryptografischen Fehlern, die beim Versuch, Geheimnisse zu schützen, häufig unterlaufen.

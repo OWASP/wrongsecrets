@@ -1,5 +1,10 @@
 === Challenge 82: Leer el texto en claro AES-CBC con un oráculo de padding
 
+[NOTE]
+====
+Este no es un desafío normal, sino una lección interactiva para aprender sobre criptografía. Sigue las instrucciones y descubre qué puedes averiguar mientras consigues puntos por ello.
+====
+
 Un secreto se cifró con AES-CBC. La clave no está en esta página. El servidor descifra un ciphertext que envías y solo dice si el padding PKCS#7 es válido.
 
 Pregúntale en `/challenge/82/oracle?ciphertext=<base64>`. El cuerpo es `ok` o `bad padding`. `ok` no incluye el texto en claro. El ciphertext que hay que recuperar es:

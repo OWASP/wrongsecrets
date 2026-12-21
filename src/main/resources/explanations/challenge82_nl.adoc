@@ -1,5 +1,11 @@
 === Challenge 82: Lees AES-CBC-klare tekst uit een padding-oracle
 
+
+[NOTE]
+====
+Dit is geen gewone uitdaging, maar een interactieve les waarin je iets leert over cryptografie. Volg de instructies en ontdek wat je te weten kunt komen, terwijl je punten verdient.
+====
+
 Een geheim is versleuteld met AES-CBC. De sleutel staat niet op deze pagina. De server ontsleutelt een ciphertext die je stuurt, en het enige wat hij terug geeft is of de PKCS#7-padding geldig is.
 
 Vraag het op `/challenge/82/oracle?ciphertext=<base64>`. De body is `ok` of `bad padding`. `ok` bevat de klare tekst niet. De ciphertext die je moet terugwinnen is:

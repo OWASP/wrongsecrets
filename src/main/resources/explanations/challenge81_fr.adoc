@@ -1,5 +1,10 @@
 === Défi 81 : Modifier un texte chiffré en AES-CBC en l'absence de HMAC
 
+[NOTE]
+====
+Il ne s'agit pas d'un défi classique, mais d'une leçon interactive pour apprendre des notions de cryptographie. Suivez les instructions et découvrez ce que vous pouvez trouver, tout en gagnant des points.
+====
+
 Une autre leçon importante concernant le chiffrement est que celui-ci garantit la confidentialité, mais pas l'intégrité. Comme on dit souvent en informatique : « Si l'entrée est erronée, la sortie le sera aussi » (« Garbage in, garbage out »).
 Voici un exemple illustrant comment on peut obtenir la confidentialité sans pour autant garantir l'intégrité. Imaginons qu'un jeton (« token ») ait été chiffré avec AES-CBC. Rien ne permet de l'authentifier : il n'y a ni HMAC, ni étiquette GCM. La clé n'est pas présente dans ce dépôt. Le texte en clair se compose d'un seul bloc :
 

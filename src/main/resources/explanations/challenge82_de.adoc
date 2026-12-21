@@ -1,5 +1,10 @@
 === Challenge 82: AES-CBC-Klartext aus einem Padding-Oracle lesen
 
+[NOTE]
+====
+Dies ist keine gewöhnliche Challenge, sondern eine interaktive Lektion, in der du etwas über Kryptografie lernen kannst. Folge den Anweisungen und finde heraus, was du entdecken kannst, während du dafür Punkte sammelst.
+====
+
 Ein Geheimnis wurde mit AES-CBC verschlüsselt. Der Schlüssel steht nicht auf dieser Seite. Der Server entschlüsselt einen Ciphertext, den du schickst, und sagt nur, ob das PKCS#7-Padding gültig ist.
 
 Frage ihn unter `/challenge/82/oracle?ciphertext=<base64>`. Der Body ist `ok` oder `bad padding`. `ok` enthält den Klartext nicht. Der Ciphertext, den du wiederherstellen musst, ist:

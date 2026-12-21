@@ -1,5 +1,10 @@
 === Uitdaging 81: AES-CBC-cijfertekst wijzigen bij afwezigheid van een HMAC
 
+[NOTE]
+====
+Dit is geen gewone uitdaging, maar een interactieve les waarin je iets leert over cryptografie. Volg de instructies en ontdek wat je te weten kunt komen, terwijl je punten verdient.
+====
+
 Een andere belangrijke les op het gebied van versleuteling is dat versleuteling op zichzelf wel geheimhouding biedt, maar geen integriteit. Bij wiskundige functies en versleutelingsalgoritmen zeg ik wel eens: "Garbage in, garbage out" (rommel erin, rommel eruit).
 Hier volgt een voorbeeld van een situatie waarin we wel geheimhouding hebben, maar geen integriteit. Stel dat een token is versleuteld met AES-CBC. Er is geen authenticatiemechanisme aanwezig: er is geen HMAC en geen GCM-tag. De sleutel bevindt zich niet in deze repository. De platte tekst bestaat uit één blok:
 

@@ -2,7 +2,7 @@
 
 [NOTE]
 ====
-This is not a normal challenge, instead it is an interactive lesson to learn something. Follow the instructions and see what you can find out, while getting points for doing Resources:
+This is not a normal challenge, instead it is an interactive lesson to learn something about Cryptography. Follow the instructions and see what you can find out, while getting points for doing so.
 ====
 
 One of the challenges with secrets is always: how do you encrypt them properly? Challenge 80-83 are all about cryptographic mistakes we make when we try to protect our secrets.

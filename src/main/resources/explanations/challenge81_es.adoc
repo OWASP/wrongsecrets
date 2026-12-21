@@ -1,5 +1,10 @@
 === Desafío 81: Modificar texto cifrado con AES-CBC en ausencia de HMAC
 
+[NOTE]
+====
+Este no es un desafío normal, sino una lección interactiva para aprender sobre criptografía. Sigue las instrucciones y descubre qué puedes averiguar mientras consigues puntos por ello.
+====
+
 Otra lección importante sobre el cifrado es que, por sí solo, proporciona confidencialidad, pero no integridad. Solía ​​decir, refiriéndome a funciones matemáticas y de cifrado: «Si entra basura, sale basura».
 He aquí un pequeño ejemplo de cómo podemos tener confidencialidad sin integridad. Supongamos que un token ha sido cifrado mediante AES-CBC. No existe ningún mecanismo de autenticación: no hay HMAC ni etiqueta GCM. La clave no se encuentra en este repositorio. El texto en claro consta de un único bloque:
 

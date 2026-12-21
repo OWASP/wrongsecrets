@@ -1,8 +1,8 @@
 === Reto 80: AES-GCM con un nonce repetido
 
-[NOTA]
+[NOTE]
 ====
-Este no es un reto convencional; se trata, más bien, de una lección interactiva diseñada para el aprendizaje. Sigue las instrucciones, explora por tu cuenta y gana puntos mientras lo haces.
+Este no es un desafío normal, sino una lección interactiva para aprender sobre criptografía. Sigue las instrucciones y descubre qué puedes averiguar mientras consigues puntos por ello.
 ====
 
 Uno de los desafíos fundamentales al manejar información confidencial es: ¿cómo cifrarla correctamente? Los retos 80 a 83 abordan errores criptográficos comunes que cometemos al intentar proteger nuestros secretos.
