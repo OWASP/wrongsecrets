@@ -1,0 +1,24 @@
+=== Uitdaging 77: Kraak de ongezouten MD5-wachtwoorddatabase
+
+Een webapplicatie sloeg zijn gebruikersaccounts op in een SQLite-database en "beschermde" elk wachtwoord met een ongezouten https://en.wikipedia.org/wiki/MD5[MD5]-hash in de kolom `password_hash`. De database is nu uitgelekt.
+
+Deze applicatie bevat zo'n database: 2000 volledig synthetische gebruikersrecords met gebruikersnamen en zwakke wachtwoorden die uitsluitend voor deze uitdaging zijn gegenereerd. Jouw doelgebruiker voor deze uitdaging is:
+
+++++
+<p>Jouw doelgebruiker: <strong th:text="${@challenge77.targetUsername}">user_0000</strong></p>
+++++
+
+Download de database via link:/challenges/challenge-77/wrongsecrets-users.sqlite[`/challenges/challenge-77/wrongsecrets-users.sqlite`] en achterhaal het wachtwoord in leesbare tekst dat bij die gebruiker hoort:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Dien het achterhaalde wachtwoord in leesbare tekst in als antwoord. Het is niet de hash: het doel van deze uitdaging is om de ongezouten MD5-hash volledig offline te kraken.
+
+Hetzelfde bestand maakt deel uit van de broncode op link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Alle 2000 gebruikers kunnen op dezelfde manier worden gekraakt, maar alleen het wachtwoord van de hierboven vermelde doelgebruiker wordt als antwoord geaccepteerd.
+====

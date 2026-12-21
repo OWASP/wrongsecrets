@@ -1,0 +1,13 @@
+Відповіддю є пароль у відкритому вигляді цільового користувача, показаного на цій сторінці, а не MD5-хеш.
+
+1. Завантажте базу даних: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Отримайте збережений хеш вашого цільового користувача: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Оскільки паролі збережено як звичайні несолені MD5-хеші, ви можете зламати цільовий хеш офлайн за допомогою словника та інструмента на кшталт `hashcat` (`-m 0`) або `john` (`--format=raw-md5`), або за допомогою гібридної атаки з поширених слів і двозначного числового суфікса (`?d?d`).
+4. Перевірте відновлений пароль локально перед надсиланням: `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` має збігатися з `password_hash`.
+
+Приклад зламу хешу за допомогою `hashcat` зі звичайним англійським словником і маскою з двох цифр:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+....

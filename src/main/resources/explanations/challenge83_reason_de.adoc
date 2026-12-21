@@ -1,0 +1,14 @@
+*Warum ist diese Art der Passwortspeicherung gefährlich?*
+
+Passwörter sollten niemals in einer umkehrbaren Form gespeichert werden. Wenn Passwörter verschlüsselt statt gehasht werden, kann ein Angreifer, sobald er sowohl die Datenbank als auch den Entschlüsselungsschlüssel erlangt, jedes einzelne Passwort direkt im Klartext auslesen.
+
+**Verschlüsselung mit einem Schlüssel, der neben den Daten liegt, ist kein Schutz.** Der Geheimtext wurde mit AES im ECB-Modus erzeugt, wodurch identische Klartextblöcke zu identischen Geheimtextblöcken werden und Muster in den Daten sichtbar bleiben. Darüber hinaus ist der Schlüssel eine feste 16-Zeichen-Konstante, die im Quellcode der Anwendung enthalten ist. Wer die Datenbank und den Schlüssel besitzt (entweder über den Quellcode oder durch Reverse Engineering), kann ihn problemlos entschlüsseln.
+
+**Nur einer der 2000 Datensätze musste stimmen.** Die Anwendung wählte deinen Zielbenutzer zur Laufzeit aus, zeigte dessen Benutzernamen an und erwartete genau das Passwort dieses Benutzers. Da die gespeicherten Geheimtexte mit dem hartcodierten Schlüssel vollständig umkehrbar sind, lässt sich jeder Datensatz in der Datenbank mit demselben Offline-Verfahren entschlüsseln.
+
+**Was stattdessen zu tun ist:**
+
+* Folge dem https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: Hashe Passwörter mit einem dedizierten, langsamen Algorithmus wie Argon2id oder scrypt, mit einem eindeutigen zufälligen Salt pro Benutzer und einem ausreichenden Arbeitsfaktor.
+* Wenn du zusätzlich Daten im Ruhezustand (at rest) verschlüsseln musst, verwende einen geeigneten Modus wie AES-GCM und bewahre den Schlüssel in einem KMS, HSM oder Secret Manager auf, wo er von den Daten getrennt, mandantenbezogen, rotierbar und auditierbar ist.
+* Kodiere niemals kryptografische Schlüssel fest im Quellcode und liefere den Schlüssel niemals zusammen mit dem Geheimtext aus, den er schützt.
+* Behandle eine geleakte Passwortdatenbank als Zugangsdaten-Kompromittierung: Erzwinge das Zurücksetzen jedes betroffenen Passworts.

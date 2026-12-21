@@ -1,0 +1,13 @@
+La réponse est le mot de passe en clair de l'utilisateur cible affiché sur cette page, et non le hachage MD5.
+
+1. Téléchargez la base de données : `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Extrayez le hachage stocké de votre utilisateur cible : `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Comme les mots de passe sont stockés sous forme de simples hachages MD5 non salés, vous pouvez casser le hachage cible hors ligne à l'aide d'un dictionnaire et d'un outil comme `hashcat` (`-m 0`) ou `john` (`--format=raw-md5`), ou avec une attaque hybride combinant des mots courants et un suffixe de deux chiffres (`?d?d`).
+4. Vérifiez votre mot de passe retrouvé localement avant de le soumettre : `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` doit correspondre à `password_hash`.
+
+Voici un exemple pour casser le hachage avec `hashcat` à l'aide d'un dictionnaire anglais courant et d'un masque de deux chiffres :
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+....

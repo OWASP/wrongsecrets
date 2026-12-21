@@ -1,0 +1,14 @@
+*Pourquoi est-il dangereux de stocker des mots de passe de cette manière ?*
+
+Les mots de passe ne doivent jamais être stockés sous une forme réversible. Chiffrer les mots de passe au lieu de les hacher signifie que dès qu'un attaquant obtient à la fois la base de données et la clé de déchiffrement, chaque mot de passe peut être lu directement.
+
+**Le chiffrement avec une clé située à côté des données n'est pas une protection.** Le texte chiffré a été produit avec AES en mode ECB, ce qui signifie que des blocs de texte clair identiques donnent des blocs chiffrés identiques et que les motifs dans les données restent visibles. De plus, la clé est une constante fixe de 16 caractères intégrée dans le code source de l'application. Quiconque possède la base de données et la clé (via le code source ou par rétro-ingénierie) peut la déchiffrer facilement.
+
+**Un seul des 2000 enregistrements devait être correct.** L'application a sélectionné votre utilisateur cible à l'exécution, a affiché son nom d'utilisateur et attendait précisément le mot de passe de cet utilisateur. Comme les textes chiffrés stockés sont entièrement réversibles avec la clé codée en dur, chaque enregistrement de la base de données peut être déchiffré avec la même procédure hors ligne.
+
+**Que faire à la place :**
+
+* Suivez la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet] : hachez les mots de passe avec un algorithme dédié et lent tel qu'Argon2id ou scrypt, avec un sel aléatoire unique par utilisateur et un facteur de travail suffisant.
+* Si vous devez également chiffrer des données au repos, utilisez un mode approprié tel qu'AES-GCM et conservez la clé dans un KMS, un HSM ou un gestionnaire de secrets où elle est séparée des données, cloisonnée par locataire, renouvelable et auditable.
+* Ne codez jamais de clés cryptographiques en dur dans le code source et ne déployez jamais la clé avec le texte chiffré qu'elle protège.
+* Traitez une base de données de mots de passe divulguée comme une compromission d'identifiants : imposez la réinitialisation de tous les mots de passe concernés.

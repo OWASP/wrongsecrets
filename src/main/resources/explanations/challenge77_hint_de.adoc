@@ -1,0 +1,13 @@
+Die Antwort ist das Klartext-Passwort des auf dieser Seite angezeigten Zielbenutzers – nicht der MD5-Hash.
+
+1. Lade die Datenbank herunter: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Lies den gespeicherten Hash deines Zielbenutzers aus: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Da die Passwörter als einfache, ungesalzene MD5-Hashes gespeichert sind, kannst du den Ziel-Hash offline mit einer Wortliste und einem Werkzeug wie `hashcat` (`-m 0`) oder `john` (`--format=raw-md5`) knacken oder einen Hybridangriff aus gängigen Wörtern plus zwei Ziffern (`?d?d`) verwenden.
+4. Überprüfe dein ermitteltes Passwort lokal vor dem Einreichen: `printf '%s' 'THE_RECOVERED_PASSWORD' | md5sum` muss mit `password_hash` übereinstimmen.
+
+Ein Beispiel zum Knacken des Hashes mit `hashcat` mithilfe einer gängigen englischen Wortliste und einer zweistelligen Ziffernmaske:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 0 -a 6 target.hash wordlist.txt ?d?d
+....

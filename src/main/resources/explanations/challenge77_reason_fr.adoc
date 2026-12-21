@@ -1,0 +1,12 @@
+*Pourquoi est-il dangereux de stocker des mots de passe de cette manière ?*
+
+Ce défi utilisait MD5 non salé pour stocker les mots de passe, une pratique héritée qui échoue totalement dès qu'une base de données fuit : les attaquants peuvent casser les hachages hors ligne à très grande vitesse sans jamais toucher au point de connexion.
+
+**MD5 non salé n'est pas un hachage de mots de passe.** MD5 a été conçu pour être rapide, ce qui est exactement la mauvaise propriété pour un hachage de mot de passe. Un seul GPU peut tester des milliards de candidats MD5 par seconde et, comme aucun sel n'est stocké, des mots de passe identiques produisent des hachages identiques. Cela révèle la réutilisation de mots de passe entre comptes et permet de réutiliser des https://en.wikipedia.org/wiki/Rainbow_table[tables arc-en-ciel] précalculées sur l'ensemble de la base de données. En plus d'être rapide, MD5 a une taille de sortie limitée (128 bits) et est cryptographiquement cassé, ce qui facilite grandement les collisions de hachage. Une collision de hachage se produit lorsque deux entrées différentes produisent exactement la même empreinte : pour la vérification de mot de passe, toute entrée en collision correspondrait au hachage stocké sans connaître le mot de passe d'origine, et plus largement les collisions brisent les garanties d'intégrité et d'authenticité. La colonne `hash_algorithm` de cette base de données documente même l'algorithme utilisé, si bien qu'un attaquant sait immédiatement quelle attaque lancer.
+
+**Un seul des 2000 enregistrements devait être correct.** L'application a sélectionné votre utilisateur cible à l'exécution, a affiché son nom d'utilisateur et attendait précisément le mot de passe de cet utilisateur. Comme MD5 non salé est rapide à attaquer par force brute hors ligne, chaque mot de passe faible de l'export peut être récupéré avec la même procédure.
+
+**Que faire à la place :**
+
+* Suivez la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet] : hachez les mots de passe avec un algorithme dédié et lent tel qu'Argon2id ou scrypt, avec un sel aléatoire unique par utilisateur et un facteur de travail suffisant.
+* Traitez une base de données de mots de passe divulguée comme une compromission d'identifiants : imposez la réinitialisation de tous les mots de passe concernés.

@@ -1,0 +1,12 @@
+*¿Por qué es peligroso almacenar contraseñas de esta manera?*
+
+Este desafío utilizó MD5 sin sal para almacenar contraseñas, una práctica heredada que falla por completo en cuanto se filtra una base de datos: los atacantes pueden crackear los hashes sin conexión a una velocidad enorme sin tocar jamás el punto de inicio de sesión.
+
+**MD5 sin sal no es hashing de contraseñas.** MD5 fue diseñado para ser rápido, y esa es precisamente la propiedad incorrecta para un hash de contraseñas. Una sola GPU puede probar miles de millones de candidatos MD5 por segundo y, al no almacenarse ninguna sal, las contraseñas idénticas producen hashes idénticos. Eso revela la reutilización de contraseñas entre cuentas y permite reutilizar https://en.wikipedia.org/wiki/Rainbow_table[tablas arcoíris] precalculadas en toda la base de datos. Además de ser rápido, MD5 tiene un tamaño de salida limitado (128 bits) y está roto criptográficamente, lo que facilita mucho las colisiones de hash. Una colisión de hash ocurre cuando dos entradas distintas producen exactamente el mismo resumen hash: para la verificación de contraseñas, cualquier entrada en colisión coincidiría con el hash almacenado sin conocer la contraseña original y, de forma más amplia, las colisiones rompen las garantías de integridad y autenticidad. La columna `hash_algorithm` de esta base de datos incluso documenta el algoritmo utilizado, por lo que un atacante sabe de inmediato qué ataque ejecutar.
+
+**Solo uno de los 2000 registros tenía que ser correcto.** La aplicación seleccionó a tu usuario objetivo en tiempo de ejecución, mostró su nombre de usuario y esperaba exactamente la contraseña de ese usuario. Como MD5 sin sal es rápido de atacar por fuerza bruta sin conexión, cada contraseña débil del volcado puede recuperarse con el mismo procedimiento.
+
+**Qué hacer en su lugar:**
+
+* Sigue la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: aplica a las contraseñas un algoritmo dedicado y lento como Argon2id o scrypt, con una sal aleatoria única por usuario y un factor de trabajo suficiente.
+* Trata una base de datos de contraseñas filtrada como una brecha de credenciales: fuerza el restablecimiento de todas las contraseñas afectadas.

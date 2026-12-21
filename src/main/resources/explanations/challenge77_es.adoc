@@ -1,0 +1,24 @@
+=== Desafío 77: Descifra la base de datos de contraseñas MD5 sin sal
+
+Una aplicación web almacenó sus cuentas de usuario en una base de datos SQLite y "protegió" cada contraseña con un hash https://en.wikipedia.org/wiki/MD5[MD5] sin sal en la columna `password_hash`. La base de datos se ha filtrado.
+
+Esta aplicación incluye dicha base de datos: 2000 registros de usuarios completamente sintéticos con nombres de usuario y contraseñas débiles generados únicamente para este desafío. Tu usuario objetivo para este desafío es:
+
+++++
+<p>Tu usuario objetivo: <strong th:text="${@challenge77.targetUsername}">user_0000</strong></p>
+++++
+
+Descarga la base de datos desde link:/challenges/challenge-77/wrongsecrets-users.sqlite[`/challenges/challenge-77/wrongsecrets-users.sqlite`] y recupera la contraseña en texto plano que pertenece a ese usuario:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Envía la contraseña en texto plano recuperada como respuesta. No es el hash: el objetivo de este desafío es crackear el hash MD5 sin sal completamente sin conexión.
+
+El mismo archivo forma parte del código fuente en link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Los 2000 usuarios pueden crackearse de la misma manera, pero solo se acepta como respuesta la contraseña del usuario objetivo indicado arriba.
+====

@@ -1,0 +1,12 @@
+*Warum ist diese Art der Passwortspeicherung gefährlich?*
+
+Diese Herausforderung verwendete ungesalzenes MD5 zur Speicherung von Passwörtern – eine veraltete Praxis, die vollständig versagt, sobald eine Datenbank geleakt wird: Angreifer können die Hashes offline mit enormer Geschwindigkeit knacken, ohne jemals den Login-Endpunkt zu berühren.
+
+**Ungesalzenes MD5 ist kein Passwort-Hashing.** MD5 wurde auf Geschwindigkeit ausgelegt, und genau das ist die falsche Eigenschaft für einen Passwort-Hash. Eine einzelne GPU kann Milliarden von MD5-Kandidaten pro Sekunde testen, und da kein Salt gespeichert wird, erzeugen identische Passwörter identische Hashes. Dadurch wird Passwort-Wiederverwendung über Konten hinweg sichtbar und vorberechnete https://en.wikipedia.org/wiki/Rainbow_table[Rainbow Tables] lassen sich für die gesamte Datenbank wiederverwenden. Zusätzlich zur hohen Geschwindigkeit hat MD5 eine begrenzte Ausgabegröße (128 Bit) und ist kryptografisch gebrochen, wodurch Hash-Kollisionen deutlich leichter entstehen. Eine Hash-Kollision tritt auf, wenn zwei unterschiedliche Eingaben exakt denselben Hash-Wert ergeben: Bei der Passwortprüfung würde jede kollidierende Eingabe mit dem gespeicherten Hash übereinstimmen, ohne das ursprüngliche Passwort zu kennen, und im weiteren Sinne brechen Kollisionen Integritäts- und Authentizitätsgarantien. Die Spalte `hash_algorithm` in dieser Datenbank dokumentiert sogar den verwendeten Algorithmus, sodass ein Angreifer sofort weiß, welchen Angriff er ausführen muss.
+
+**Nur einer der 2000 Datensätze musste stimmen.** Die Anwendung wählte deinen Zielbenutzer zur Laufzeit aus, zeigte dessen Benutzernamen an und erwartete genau das Passwort dieses Benutzers. Da ungesalzenes MD5 offline schnell per Brute-Force geknackt werden kann, lässt sich jedes schwache Passwort im Dump mit demselben Verfahren wiederherstellen.
+
+**Was stattdessen zu tun ist:**
+
+* Folge dem https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: Hashe Passwörter mit einem dedizierten, langsamen Algorithmus wie Argon2id oder scrypt, mit einem eindeutigen zufälligen Salt pro Benutzer und einem ausreichenden Arbeitsfaktor.
+* Behandle eine geleakte Passwortdatenbank als Zugangsdaten-Kompromittierung: Erzwinge das Zurücksetzen jedes betroffenen Passworts.

@@ -1,0 +1,24 @@
+=== Défi 77 : Casser la base de données de mots de passe MD5 non salés
+
+Une application web stockait ses comptes utilisateurs dans une base de données SQLite et « protégeait » chaque mot de passe avec un hachage https://en.wikipedia.org/wiki/MD5[MD5] non salé dans la colonne `password_hash`. La base de données a maintenant fuité.
+
+Cette application embarque une telle base de données : 2000 enregistrements d'utilisateurs entièrement synthétiques avec des noms d'utilisateur et des mots de passe faibles générés uniquement pour ce défi. Votre utilisateur cible pour ce défi est :
+
+++++
+<p>Votre utilisateur cible : <strong th:text="${@challenge77.targetUsername}">user_0000</strong></p>
+++++
+
+Téléchargez la base de données depuis link:/challenges/challenge-77/wrongsecrets-users.sqlite[`/challenges/challenge-77/wrongsecrets-users.sqlite`] et retrouvez le mot de passe en clair appartenant à cet utilisateur :
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Soumettez le mot de passe en clair retrouvé comme réponse. Il ne s'agit pas du hachage : l'objectif de ce défi est de casser le hachage MD5 non salé entièrement hors ligne.
+
+Le même fichier fait partie du code source à l'adresse link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Les 2000 utilisateurs peuvent tous être cassés de la même manière, mais seul le mot de passe de l'utilisateur cible indiqué ci-dessus est accepté comme réponse.
+====

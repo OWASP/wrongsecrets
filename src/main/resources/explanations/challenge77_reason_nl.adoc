@@ -1,0 +1,12 @@
+*Waarom is het op deze manier opslaan van wachtwoorden gevaarlijk?*
+
+Deze uitdaging gebruikte ongezouten MD5 om wachtwoorden op te slaan, een verouderde praktijk die volledig faalt zodra een database uitlekt: aanvallers kunnen de hashes offline op enorme snelheid kraken zonder ooit het inlogeindpunt aan te raken.
+
+**Ongezouten MD5 is geen wachtwoordhashing.** MD5 is ontworpen om snel te zijn, en dat is precies de verkeerde eigenschap voor een wachtwoordhash. Een enkele GPU kan miljarden MD5-kandidaten per seconde proberen, en omdat er geen salt wordt opgeslagen, leveren identieke wachtwoorden identieke hashes op. Dat onthult wachtwoordhergebruik tussen accounts en maakt het mogelijk om vooraf berekende https://en.wikipedia.org/wiki/Rainbow_table[rainbow tables] over de hele database te hergebruiken. Naast dat MD5 snel is, heeft het een beperkte uitvoergrootte (128 bits) en is het cryptografisch gebroken, waardoor hash-botsingen (collisions) veel gemakkelijker ontstaan. Een hash-botsing treedt op wanneer twee verschillende invoerwaarden exact dezelfde hash-digest opleveren: bij wachtwoordverificatie zou elke botsende invoer overeenkomen met de opgeslagen hash zonder het oorspronkelijke wachtwoord te kennen, en breder gezien breken botsingen integriteits- en authenticiteitsgaranties. De kolom `hash_algorithm` in deze database documenteert zelfs het gebruikte algoritme, zodat een aanvaller direct weet welke aanval hij moet uitvoeren.
+
+**Slechts één van de 2000 records hoefde juist te zijn.** De applicatie selecteerde jouw doelgebruiker tijdens runtime, toonde de gebruikersnaam en verwachtte precies het wachtwoord van die gebruiker. Omdat ongezouten MD5 offline snel te brute-forcen is, kan elk zwak wachtwoord in de dump met dezelfde procedure worden achterhaald.
+
+**Wat je in plaats daarvan moet doen:**
+
+* Volg de https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash wachtwoorden met een speciaal, traag algoritme zoals Argon2id of scrypt, met een unieke willekeurige salt per gebruiker en een toereikende werkfactor.
+* Behandel een uitgelekte wachtwoorddatabase als een inloggegevenslek: forceer een reset van elk getroffen wachtwoord.
