@@ -76,8 +76,7 @@ class Challenge78Test {
 
   @Test
   void placeholderShouldNotSolveChallenge() {
-    var challenge =
-        new Challenge78("if_you_see_this_please_configure_Challenge78_for_your_cloud");
+    var challenge = new Challenge78("if_you_see_this_please_configure_Challenge78_for_your_cloud");
 
     assertThat(challenge.answerCorrect(challenge.spoiler().solution())).isFalse();
   }

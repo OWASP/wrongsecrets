@@ -48,13 +48,13 @@ terraform destroy
 
 | Name | Type |
 |------|------|
-| [tls_private_key.backup](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
 | [aws_s3_bucket.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket) | resource |
 | [aws_s3_bucket_ownership_controls.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_ownership_controls) | resource |
 | [aws_s3_bucket_policy.public_read_backup_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy) | resource |
 | [aws_s3_bucket_public_access_block.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block) | resource |
 | [aws_s3_bucket_server_side_encryption_configuration.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_server_side_encryption_configuration) | resource |
 | [aws_s3_object.backup_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_object) | resource |
+| [tls_private_key.backup](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
 
 ## Inputs
 
@@ -70,7 +70,7 @@ terraform destroy
 
 | Name | Description |
 |------|-------------|
-| <a name="output_backup_key"></a> [backup\_key](#output\_backup\_key) | ed25519 private key uploaded to the backup object. Sensitive. |
+| <a name="output_backup_key"></a> [backup\_key](#output\_backup\_key) | ed25519 private key uploaded to the backup object |
 | <a name="output_backup_key_object_arn"></a> [backup\_key\_object\_arn](#output\_backup\_key\_object\_arn) | ARN of the object which holds the ed25519 private key |
 | <a name="output_backup_key_object_url"></a> [backup\_key\_object\_url](#output\_backup\_key\_object\_url) | Unauthenticated HTTPS URL which serves the ed25519 private key |
 | <a name="output_bucket_name"></a> [bucket\_name](#output\_bucket\_name) | Name of the publicly readable backup bucket |
