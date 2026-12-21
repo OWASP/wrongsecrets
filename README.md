@@ -235,6 +235,7 @@ Now you can try to find the secrets by means of solving the challenge offered at
 -   [localhost:8080/challenge/challenge-72](http://localhost:8080/challenge/challenge-72)
 -   [localhost:8080/challenge/challenge-73](http://localhost:8080/challenge/challenge-73)
 -   [localhost:8080/challenge/challenge-76](http://localhost:8080/challenge/challenge-76)
+-   [localhost:8080/challenge/challenge-78](http://localhost:8080/challenge/challenge-78)
 -   [localhost:8080/challenge/challenge-79](http://localhost:8080/challenge/challenge-79)
 </details>
 

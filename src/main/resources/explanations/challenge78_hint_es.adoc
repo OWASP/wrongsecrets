@@ -1,0 +1,18 @@
+Usa las instrucciones del proveedor de nube en el que se esté ejecutando WrongSecrets.
+
+La enumeración del bucket o contenedor está bloqueada. Construye la URL del objeto a partir de la cuenta que estás usando. La ruta del objeto es siempre `backups/id_ed25519`.
+
+* Bucket de AWS: `backupchallenge-<account-id>`. `<account-id>` es el identificador de cuenta de 12 dígitos. Esta configuración usa la región `eu-west-1`, salvo que el despliegue la haya cambiado.
+* Bucket de GCP: `backupchallenge-<project-id>`.
+* Cuenta de almacenamiento de Azure: `backupchallenge` más los primeros 9 caracteres hexadecimales del hash SHA-1 del id de la suscripción. El contenedor se llama `backupchallenge`.
+
+[source,shell]
+----
+AWS:   curl https://backupchallenge-<account-id>.s3.eu-west-1.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/backupchallenge-<project-id>/backups/id_ed25519
+Azure: curl https://backupchallenge<sha1-prefix>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+----
+
+Terraform también muestra la URL exacta como `challenge78_backup_key_object_url`.
+
+Pega el archivo de clave completo en el campo de respuesta, incluidas las líneas `BEGIN` y `END`. Al comprobarla se ignoran los saltos de línea, las tabulaciones y los espacios.

@@ -149,6 +149,11 @@ spec:
                 secretKeyRef:
                   name: challenge74-secret
                   key: CHALLENGE_74_SECRET
+            - name: CHALLENGE78_BACKUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: challenge78-backup-key
+                  key: CHALLENGE78_BACKUP_KEY
             - name: LLAMA_URL
               value: "http://challenge74-llama:1234"
           volumeMounts:
