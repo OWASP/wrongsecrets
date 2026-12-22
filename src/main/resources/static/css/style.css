@@ -154,3 +154,62 @@ tr.solved {
 .admonitionblock.caution .icon .title {
     color: #b6760a;
 }
+
+details.crypto-fold {
+    margin: 0.75rem 0 1rem;
+    border: 1px solid var(--bs-body-color);
+    border-radius: 0.75rem;
+    padding: 0.45rem 0.9rem 0.2rem;
+}
+
+details.crypto-fold > summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.crypto-runner {
+    margin: 1.25rem 0 0.5rem;
+    border: 1px solid var(--bs-body-color);
+    border-radius: 0.75rem;
+    padding: 1rem 1.1rem 1.1rem;
+}
+
+.crypto-runner h5,
+.crypto-runner p {
+    margin-top: 0;
+}
+
+.crypto-step-label {
+    font-weight: 600;
+}
+
+.crypto-step-code,
+.crypto-log {
+    border: 1px solid var(--bs-body-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: inherit;
+    background: transparent;
+}
+
+.crypto-log {
+    min-height: 4.5rem;
+    max-height: 24rem;
+    margin-bottom: 0;
+}
+
+.crypto-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.crypto-status {
+    min-height: 1.25rem;
+    margin-bottom: 0.5rem;
+}
