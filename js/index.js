@@ -1,4 +1,5 @@
- function secret() {
- var password = "J/x+HC8=" + 9 + "gemG" + 6 + "Lk4=" + 2 + "6Bx7" + 7;
+// eslint-disable-next-line no-unused-vars
+ function secret() { 
+ var password = "nSYMHMw=" + 9 + "1M6s" + 6 + "OKo=" + 2 + "loWW" + 7;
  return password;
  }
