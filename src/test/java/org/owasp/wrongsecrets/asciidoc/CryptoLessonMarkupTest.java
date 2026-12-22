@@ -40,8 +40,7 @@ class CryptoLessonMarkupTest {
 
   @Test
   void yamlShouldConfigureUiSnippetsForChallenges80To82() throws Exception {
-    var yaml =
-        Files.readString(Path.of("src/main/resources/wrong-secrets-configuration.yaml"));
+    var yaml = Files.readString(Path.of("src/main/resources/wrong-secrets-configuration.yaml"));
 
     for (int number : new int[] {80, 81, 82}) {
       assertThat(yaml)
