@@ -27,13 +27,6 @@
     <div class="row">
         <div class="offset-lg-1 col-lg-10 col-md-12" th:attr="data-cy=challenge-description">
             <div th:replace="~{doc:__${challenge.explanation}__}"></div>
-            <th:block th:if="${challenge.link == 'challenge-80'
-                    or challenge.link == 'challenge-81'
-                    or challenge.link == 'challenge-82'}">
-                <div class="crypto-lesson"
-                     th:attr="data-lesson=${challenge.link}, data-cy='crypto-lesson'"></div>
-                <script defer th:src="@{/crypto-lessons.js}"></script>
-            </th:block>
         </div>
 
 

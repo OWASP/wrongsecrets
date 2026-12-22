@@ -22,11 +22,11 @@ class CryptoLessonPageTest {
       String html = page("/challenge/challenge-" + number);
 
       assertThat(html).contains("data-lesson=\"challenge-" + number + "\"");
-      assertThat(html).contains("src=\"/crypto-lessons.js\"");
+      assertThat(html).contains("crypto-lesson");
       assertThat(html).contains("listingblock").contains("language-python");
     }
 
-    assertThat(page("/challenge/challenge-79")).doesNotContain("crypto-lessons.js");
+    assertThat(page("/challenge/challenge-79")).doesNotContain("crypto-lesson");
   }
 
   private String page(String path) throws Exception {

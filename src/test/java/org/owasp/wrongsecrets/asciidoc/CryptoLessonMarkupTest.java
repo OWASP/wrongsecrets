@@ -21,13 +21,36 @@ class CryptoLessonMarkupTest {
   }
 
   @Test
-  void challengeTemplateShouldMountTheBrowserLesson() throws Exception {
-    var template = Files.readString(Path.of("src/main/resources/templates/challenge.html"));
+  void snippetFilesShouldExistWithCryptoLessonMarkup() throws Exception {
+    for (int number : new int[] {80, 81, 82}) {
+      var snippet =
+          Files.readString(
+              Path.of(
+                  "src/main/resources/challenges/challenge-"
+                      + number
+                      + "/challenge-"
+                      + number
+                      + ".snippet"));
 
-    assertThat(template).contains("class=\"crypto-lesson\"");
-    assertThat(template).contains("th:src=\"@{/crypto-lessons.js}\"");
-    assertThat(template).contains("challenge.link == 'challenge-80'");
-    assertThat(template).contains("challenge.link == 'challenge-81'");
-    assertThat(template).contains("challenge.link == 'challenge-82'");
+      assertThat(snippet).contains("class=\"crypto-lesson\"");
+      assertThat(snippet).contains("data-lesson=${challenge.link}");
+      assertThat(snippet).contains("<script>");
+    }
+  }
+
+  @Test
+  void yamlShouldConfigureUiSnippetsForChallenges80To82() throws Exception {
+    var yaml =
+        Files.readString(Path.of("src/main/resources/wrong-secrets-configuration.yaml"));
+
+    for (int number : new int[] {80, 81, 82}) {
+      assertThat(yaml)
+          .contains(
+              "ui-snippet: \"challenges/challenge-"
+                  + number
+                  + "/challenge-"
+                  + number
+                  + ".snippet\"");
+    }
   }
 }

@@ -1,0 +1,362 @@
+<div class="crypto-lesson"
+     th:attr="data-lesson=${challenge.link}, data-cy='crypto-lesson'"></div>
+<script>
+/**
+ * In-browser walkthrough for challenge 80 (nonce-reuse attack).
+ * Folds the AsciiDoc code samples and runs the same attack one step at a time.
+ * The displayed snippet is what the button runs. Nothing here is eval'd.
+ */
+(function () {
+  var booted = false;
+  var LESSON_ID = "challenge-80";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function languageOf(block) {
+    var code = block.querySelector("code");
+    var lang = "";
+    if (code && code.dataset && code.dataset.lang) {
+      lang = code.dataset.lang;
+    } else if (code && code.className) {
+      var match = code.className.match(/language-([\w+-]+)/);
+      lang = match ? match[1] : "";
+    }
+    var name = lang.toLowerCase();
+    if (name === "python" || name === "py") {
+      return "Python";
+    }
+    if (name === "bash" || name === "sh" || name === "shell") {
+      return "Shell";
+    }
+    if (name === "javascript" || name === "js") {
+      return "JavaScript";
+    }
+    if (!name) {
+      return "code";
+    }
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  function foldWithin(root) {
+    var seen = {};
+    root.querySelectorAll(".listingblock").forEach(function (block) {
+      if (block.closest("details.crypto-fold")) {
+        return;
+      }
+      var lang = languageOf(block);
+      if (lang === "code") {
+        return;
+      }
+      seen[lang] = (seen[lang] || 0) + 1;
+      var details = document.createElement("details");
+      details.className = "crypto-fold";
+      var summary = document.createElement("summary");
+      summary.textContent = "Show " + lang + " " + seen[lang];
+      block.parentNode.insertBefore(details, block);
+      details.appendChild(summary);
+      details.appendChild(block);
+    });
+  }
+
+  function foldCodeExamples() {
+    var description = document.querySelector("[data-cy='challenge-description']");
+    var hint = document.querySelector("[data-cy='hint-paragraph']");
+    if (description) {
+      foldWithin(description);
+    }
+    if (hint) {
+      foldWithin(hint);
+    }
+  }
+
+  function b64ToBytes(value) {
+    var binary = atob(value);
+    var out = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      out[i] = binary.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function hex(bytes) {
+    var parts = [];
+    for (var i = 0; i < bytes.length; i++) {
+      parts.push(bytes[i].toString(16).padStart(2, "0"));
+    }
+    return parts.join(" ");
+  }
+
+  function xorBytes(left, right) {
+    var length = Math.min(left.length, right.length);
+    var out = new Uint8Array(length);
+    for (var i = 0; i < length; i++) {
+      out[i] = left[i] ^ right[i];
+    }
+    return out;
+  }
+
+  function textOf(bytes) {
+    return new TextDecoder().decode(bytes);
+  }
+
+  function lesson80() {
+    var messageA =
+      "AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9";
+    var messageB =
+      "AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5";
+    var known = "This plaintext is not secret!";
+    var decodedA;
+    var decodedB;
+    var ciphertextA;
+    var ciphertextB;
+    var mixed;
+
+    return [
+      {
+        title: "Decode both messages",
+        code:
+          'const messageA = base64ToBytes("' +
+          messageA +
+          '");\n' +
+          'const messageB = base64ToBytes("' +
+          messageB +
+          '");\n' +
+          "const ivA = messageA.slice(0, 12);\n" +
+          "const ivB = messageB.slice(0, 12);",
+        run: function () {
+          decodedA = b64ToBytes(messageA);
+          decodedB = b64ToBytes(messageB);
+          return (
+            "A is " +
+            decodedA.length +
+            " bytes. B is " +
+            decodedB.length +
+            " bytes.\nIV A: " +
+            hex(decodedA.slice(0, 12)) +
+            "\nIV B: " +
+            hex(decodedB.slice(0, 12)) +
+            "\nThe IVs match, so both messages were encrypted under the same keystream."
+          );
+        },
+      },
+      {
+        title: "Drop the 12-byte IV and the 16-byte tag",
+        code:
+          "const ciphertextA = messageA.slice(12, messageA.length - 16);\n" +
+          "const ciphertextB = messageB.slice(12, messageB.length - 16);",
+        run: function () {
+          ciphertextA = decodedA.slice(12, decodedA.length - 16);
+          ciphertextB = decodedB.slice(12, decodedB.length - 16);
+          return (
+            "Ciphertext A (" +
+            ciphertextA.length +
+            " bytes): " +
+            hex(ciphertextA) +
+            "\nCiphertext B (" +
+            ciphertextB.length +
+            " bytes): " +
+            hex(ciphertextB)
+          );
+        },
+      },
+      {
+        title: "XOR the ciphertexts so the keystream cancels",
+        code:
+          "// ciphertextA XOR ciphertextB = plaintextA XOR plaintextB\n" +
+          "const mixed = xorBytes(ciphertextA, ciphertextB);",
+        run: function () {
+          mixed = xorBytes(ciphertextA, ciphertextB);
+          return (
+            "A XOR B: " +
+            hex(mixed) +
+            "\nThe keystream is gone. What remains is plaintext A XOR plaintext B."
+          );
+        },
+      },
+      {
+        title: "XOR with the known plaintext",
+        code:
+          'const known = new TextEncoder().encode("' +
+          known +
+          '");\n' +
+          "const secret = xorBytes(known, mixed);\n" +
+          "console.log(new TextDecoder().decode(secret));",
+        run: function () {
+          var secret = xorBytes(new TextEncoder().encode(known), mixed);
+          return "Secret:\n" + textOf(secret) + "\n\nSubmit that text.";
+        },
+      },
+    ];
+  }
+
+  var INTRO =
+    "Browser version of the nonce-reuse attack. Each snippet is the JavaScript for that step. The key is never used.";
+
+  function mountLesson(root) {
+    var steps = lesson80();
+    if (!steps.length) {
+      return;
+    }
+    var cursor = 0;
+    var running = false;
+    var stop = false;
+
+    var panel = el("section", "crypto-runner");
+    panel.setAttribute("data-cy", "crypto-runner");
+    panel.appendChild(el("h5", null, "Run this in the browser"));
+    panel.appendChild(el("p", null, INTRO));
+    var label = el("p", "crypto-step-label");
+    var code = el("pre", "crypto-step-code");
+    var actions = el("div", "crypto-actions");
+    var nextBtn = el("button", "btn btn-primary btn-sm", "Run this step");
+    var allBtn = el("button", "btn btn-secondary btn-sm", "Run all steps");
+    var stopBtn = el("button", "btn btn-outline-danger btn-sm", "Stop");
+    var resetBtn = el("button", "btn btn-outline-secondary btn-sm", "Reset");
+    nextBtn.type = "button";
+    allBtn.type = "button";
+    stopBtn.type = "button";
+    resetBtn.type = "button";
+    actions.appendChild(nextBtn);
+    actions.appendChild(allBtn);
+    actions.appendChild(stopBtn);
+    actions.appendChild(resetBtn);
+    var status = el("p", "crypto-status");
+    status.setAttribute("aria-live", "polite");
+    var log = el("pre", "crypto-log");
+    log.setAttribute("aria-live", "polite");
+    panel.appendChild(label);
+    panel.appendChild(code);
+    panel.appendChild(actions);
+    panel.appendChild(status);
+    panel.appendChild(log);
+    root.appendChild(panel);
+
+    function ui() {
+      return {
+        stopped: function () {
+          return stop;
+        },
+        status: function (text) {
+          status.textContent = text;
+        },
+      };
+    }
+
+    function showCurrent() {
+      status.textContent = "";
+      if (cursor >= steps.length) {
+        label.textContent = "Finished. " + steps.length + " steps ran.";
+        code.textContent = "";
+        nextBtn.disabled = true;
+        allBtn.disabled = true;
+        return;
+      }
+      var step = steps[cursor];
+      label.textContent = "Step " + (cursor + 1) + " of " + steps.length + ": " + step.title;
+      code.textContent = step.code;
+      nextBtn.disabled = false;
+      allBtn.disabled = false;
+      nextBtn.textContent = cursor === 0 ? "Run this step" : "Run next step";
+    }
+
+    function setBusy(busy) {
+      running = busy;
+      nextBtn.disabled = busy || cursor >= steps.length;
+      allBtn.disabled = busy || cursor >= steps.length;
+      resetBtn.disabled = busy;
+      stopBtn.disabled = !busy;
+    }
+
+    async function runOne() {
+      if (running || cursor >= steps.length) {
+        return false;
+      }
+      setBusy(true);
+      var step = steps[cursor];
+      var result;
+      try {
+        result = await step.run(ui());
+      } catch (error) {
+        result = { failed: true, text: error.message };
+      }
+      if (typeof result === "string") {
+        result = { text: result };
+      }
+      if (result.stopped || stop) {
+        log.textContent += "Stopped during step " + (cursor + 1) + ".\n" + result.text + "\n\n";
+        setBusy(false);
+        showCurrent();
+        return false;
+      }
+      log.textContent += "Step " + (cursor + 1) + ": " + step.title + "\n" + result.text + "\n\n";
+      log.scrollTop = log.scrollHeight;
+      if (result.failed) {
+        setBusy(false);
+        showCurrent();
+        return false;
+      }
+      cursor += 1;
+      setBusy(false);
+      showCurrent();
+      return true;
+    }
+
+    nextBtn.addEventListener("click", function () {
+      stop = false;
+      runOne();
+    });
+    allBtn.addEventListener("click", async function () {
+      stop = false;
+      while (cursor < steps.length && !stop) {
+        var advanced = await runOne();
+        if (!advanced) {
+          break;
+        }
+      }
+    });
+    stopBtn.addEventListener("click", function () {
+      stop = true;
+      status.textContent = "Stopping after the current request...";
+    });
+    resetBtn.addEventListener("click", function () {
+      if (running) {
+        return;
+      }
+      steps = lesson80();
+      cursor = 0;
+      stop = false;
+      log.textContent = "";
+      showCurrent();
+    });
+
+    stopBtn.disabled = true;
+    showCurrent();
+  }
+
+  function boot() {
+    if (booted) {
+      return;
+    }
+    booted = true;
+    foldCodeExamples();
+    document.querySelectorAll(".crypto-lesson[data-lesson='" + LESSON_ID + "']").forEach(mountLesson);
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+</script>
