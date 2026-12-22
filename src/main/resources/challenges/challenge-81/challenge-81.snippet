@@ -1,0 +1,322 @@
+<div class="crypto-lesson"
+     th:attr="data-lesson=${challenge.link}, data-cy='crypto-lesson'"></div>
+<script>
+/**
+ * In-browser walkthrough for challenge 81 (CBC bit flip).
+ * Folds the AsciiDoc code samples and runs the same attack one step at a time.
+ * The displayed snippet is what the button runs. Nothing here is eval'd.
+ */
+(function () {
+  var booted = false;
+  var LESSON_ID = "challenge-81";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function languageOf(block) {
+    var code = block.querySelector("code");
+    var lang = "";
+    if (code && code.dataset && code.dataset.lang) {
+      lang = code.dataset.lang;
+    } else if (code && code.className) {
+      var match = code.className.match(/language-([\w+-]+)/);
+      lang = match ? match[1] : "";
+    }
+    var name = lang.toLowerCase();
+    if (name === "python" || name === "py") {
+      return "Python";
+    }
+    if (name === "bash" || name === "sh" || name === "shell") {
+      return "Shell";
+    }
+    if (name === "javascript" || name === "js") {
+      return "JavaScript";
+    }
+    if (!name) {
+      return "code";
+    }
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  function foldWithin(root) {
+    var seen = {};
+    root.querySelectorAll(".listingblock").forEach(function (block) {
+      if (block.closest("details.crypto-fold")) {
+        return;
+      }
+      var lang = languageOf(block);
+      if (lang === "code") {
+        return;
+      }
+      seen[lang] = (seen[lang] || 0) + 1;
+      var details = document.createElement("details");
+      details.className = "crypto-fold";
+      var summary = document.createElement("summary");
+      summary.textContent = "Show " + lang + " " + seen[lang];
+      block.parentNode.insertBefore(details, block);
+      details.appendChild(summary);
+      details.appendChild(block);
+    });
+  }
+
+  function foldCodeExamples() {
+    var description = document.querySelector("[data-cy='challenge-description']");
+    var hint = document.querySelector("[data-cy='hint-paragraph']");
+    if (description) {
+      foldWithin(description);
+    }
+    if (hint) {
+      foldWithin(hint);
+    }
+  }
+
+  function b64ToBytes(value) {
+    var binary = atob(value);
+    var out = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      out[i] = binary.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function bytesToB64(bytes) {
+    var binary = "";
+    for (var i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function lesson81() {
+    var encoded =
+      "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj";
+    var blob;
+
+    return [
+      {
+        title: "Decode the blob and look at IV byte 15",
+        code:
+          'const blob = base64ToBytes("' +
+          encoded +
+          '");\n' +
+          "console.log(blob[15].toString(16));",
+        run: function () {
+          blob = b64ToBytes(encoded);
+          return (
+            "Decoded " +
+            blob.length +
+            " bytes: IV, one ciphertext block, and a padding block.\nIV byte 15 is 0x" +
+            blob[15].toString(16).padStart(2, "0") +
+            ".\nThe last plaintext letter sits on that byte."
+          );
+        },
+      },
+      {
+        title: "Compute the difference between A and E",
+        code: 'const delta = "A".charCodeAt(0) ^ "E".charCodeAt(0); // 0x04',
+        run: function () {
+          var delta = "A".charCodeAt(0) ^ "E".charCodeAt(0);
+          return (
+            "A is 0x41 and E is 0x45.\nA XOR E is 0x" +
+            delta.toString(16).padStart(2, "0") +
+            ".\nFlipping the IV by that amount flips the plaintext byte by the same amount."
+          );
+        },
+      },
+      {
+        title: "Flip IV byte 15",
+        code: 'blob[15] ^= "A".charCodeAt(0) ^ "E".charCodeAt(0);',
+        run: function () {
+          var before = blob[15];
+          blob[15] ^= "A".charCodeAt(0) ^ "E".charCodeAt(0);
+          return (
+            "Byte 15 changed from 0x" +
+            before.toString(16).padStart(2, "0") +
+            " to 0x" +
+            blob[15].toString(16).padStart(2, "0") +
+            ".\nThe last letter moves from A to E. The other bytes of the block stay as they are.\nThe padding block is checked against the ciphertext, not the IV, so it stays valid."
+          );
+        },
+      },
+      {
+        title: "Encode the modified ciphertext",
+        code: "console.log(bytesToBase64(blob));",
+        run: function () {
+          return (
+            "Submit this ciphertext, not the new plaintext:\n" + bytesToB64(blob)
+          );
+        },
+      },
+    ];
+  }
+
+  var INTRO =
+    "Browser version of the CBC bit flip. These steps change IV byte 15 and produce the ciphertext to submit. They do not decrypt the blob.";
+
+  function mountLesson(root) {
+    var steps = lesson81();
+    if (!steps.length) {
+      return;
+    }
+    var cursor = 0;
+    var running = false;
+    var stop = false;
+
+    var panel = el("section", "crypto-runner");
+    panel.setAttribute("data-cy", "crypto-runner");
+    panel.appendChild(el("h5", null, "Run this in the browser"));
+    panel.appendChild(el("p", null, INTRO));
+    var label = el("p", "crypto-step-label");
+    var code = el("pre", "crypto-step-code");
+    var actions = el("div", "crypto-actions");
+    var nextBtn = el("button", "btn btn-primary btn-sm", "Run this step");
+    var allBtn = el("button", "btn btn-secondary btn-sm", "Run all steps");
+    var stopBtn = el("button", "btn btn-outline-danger btn-sm", "Stop");
+    var resetBtn = el("button", "btn btn-outline-secondary btn-sm", "Reset");
+    nextBtn.type = "button";
+    allBtn.type = "button";
+    stopBtn.type = "button";
+    resetBtn.type = "button";
+    actions.appendChild(nextBtn);
+    actions.appendChild(allBtn);
+    actions.appendChild(stopBtn);
+    actions.appendChild(resetBtn);
+    var status = el("p", "crypto-status");
+    status.setAttribute("aria-live", "polite");
+    var log = el("pre", "crypto-log");
+    log.setAttribute("aria-live", "polite");
+    panel.appendChild(label);
+    panel.appendChild(code);
+    panel.appendChild(actions);
+    panel.appendChild(status);
+    panel.appendChild(log);
+    root.appendChild(panel);
+
+    function ui() {
+      return {
+        stopped: function () {
+          return stop;
+        },
+        status: function (text) {
+          status.textContent = text;
+        },
+      };
+    }
+
+    function showCurrent() {
+      status.textContent = "";
+      if (cursor >= steps.length) {
+        label.textContent = "Finished. " + steps.length + " steps ran.";
+        code.textContent = "";
+        nextBtn.disabled = true;
+        allBtn.disabled = true;
+        return;
+      }
+      var step = steps[cursor];
+      label.textContent = "Step " + (cursor + 1) + " of " + steps.length + ": " + step.title;
+      code.textContent = step.code;
+      nextBtn.disabled = false;
+      allBtn.disabled = false;
+      nextBtn.textContent = cursor === 0 ? "Run this step" : "Run next step";
+    }
+
+    function setBusy(busy) {
+      running = busy;
+      nextBtn.disabled = busy || cursor >= steps.length;
+      allBtn.disabled = busy || cursor >= steps.length;
+      resetBtn.disabled = busy;
+      stopBtn.disabled = !busy;
+    }
+
+    async function runOne() {
+      if (running || cursor >= steps.length) {
+        return false;
+      }
+      setBusy(true);
+      var step = steps[cursor];
+      var result;
+      try {
+        result = await step.run(ui());
+      } catch (error) {
+        result = { failed: true, text: error.message };
+      }
+      if (typeof result === "string") {
+        result = { text: result };
+      }
+      if (result.stopped || stop) {
+        log.textContent += "Stopped during step " + (cursor + 1) + ".\n" + result.text + "\n\n";
+        setBusy(false);
+        showCurrent();
+        return false;
+      }
+      log.textContent += "Step " + (cursor + 1) + ": " + step.title + "\n" + result.text + "\n\n";
+      log.scrollTop = log.scrollHeight;
+      if (result.failed) {
+        setBusy(false);
+        showCurrent();
+        return false;
+      }
+      cursor += 1;
+      setBusy(false);
+      showCurrent();
+      return true;
+    }
+
+    nextBtn.addEventListener("click", function () {
+      stop = false;
+      runOne();
+    });
+    allBtn.addEventListener("click", async function () {
+      stop = false;
+      while (cursor < steps.length && !stop) {
+        var advanced = await runOne();
+        if (!advanced) {
+          break;
+        }
+      }
+    });
+    stopBtn.addEventListener("click", function () {
+      stop = true;
+      status.textContent = "Stopping after the current request...";
+    });
+    resetBtn.addEventListener("click", function () {
+      if (running) {
+        return;
+      }
+      steps = lesson81();
+      cursor = 0;
+      stop = false;
+      log.textContent = "";
+      showCurrent();
+    });
+
+    stopBtn.disabled = true;
+    showCurrent();
+  }
+
+  function boot() {
+    if (booted) {
+      return;
+    }
+    booted = true;
+    foldCodeExamples();
+    document.querySelectorAll(".crypto-lesson[data-lesson='" + LESSON_ID + "']").forEach(mountLesson);
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+</script>
