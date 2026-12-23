@@ -19,16 +19,21 @@ permissions:
   issues: read
   pull-requests: write
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
+
+env:
+  NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+
 jobs:
   lint:
     name: lint javacode
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 22
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
         with:
-          java-version: "22"
+          java-version: "27"
           distribution: "temurin"
           cache: "maven"
       - name: checkstyle with Maven
@@ -38,11 +43,11 @@ jobs:
     name: execute java spotbugs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 22
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
         with:
-          java-version: "22"
+          java-version: "27"
           distribution: "temurin"
           cache: "maven"
       - name: spotbugs with Maven
@@ -54,16 +59,16 @@ jobs:
       checks: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 22
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
         with:
-          java-version: "22"
+          java-version: "27"
           distribution: "temurin"
           cache: "maven"
       - name: Test with Maven
         run: ./mvnw --no-transfer-progress test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
           name: e2e results

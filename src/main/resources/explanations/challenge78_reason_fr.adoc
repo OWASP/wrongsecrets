@@ -1,0 +1,9 @@
+*Pourquoi le stockage de sauvegardes accessible publiquement pose problème*
+
+Une autorisation publique sur un objet permet de télécharger une sauvegarde sans authentification. Les sauvegardes contiennent souvent des identifiants copiés depuis des machines de compilation ou des fichiers de configuration ; un seul objet exposé peut donc compromettre tous les systèmes accessibles avec sa clé. Les noms de ressources prévisibles sont également analysés en permanence : l'obscurité n'est pas une mesure de sécurité.
+
+Le chiffrement au repos n'empêche pas cette exposition : le fournisseur déchiffre l'objet pour toute personne autorisée à le lire.
+
+Désactivez l'accès public par défaut et accordez l'accès uniquement à des identités précises. Excluez les secrets des sauvegardes, stockez-les dans un gestionnaire de secrets dédié et limitez l'accès au stockage de sauvegarde à un autre compte ou projet. Si une clé est exposée, faites-la tourner et vérifiez ce à quoi elle permettait d'accéder.
+
+La clé de ce défi est dédiée et n'est pas utilisée en production, mais la configuration de stockage public est réelle.

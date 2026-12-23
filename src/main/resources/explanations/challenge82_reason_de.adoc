@@ -1,0 +1,16 @@
+=== Begründung für Challenge 82
+
+AES-CBC mit PKCS#7-Padding verrät den Klartext, wenn ein Decryptor meldet, dass das Padding falsch ist. Jeder Versuch mit einem Byte des vorherigen Blocks ist eine Frage: "ist das letzte Klartext-Byte jetzt der Padding-Wert, den ich will?" Etwa 256 Antworten pro Byte bauen den Block wieder auf. Ein gültiger Authentifizierungs-Tag hätte jeden geänderten Ciphertext vor dem Entschlüsseln abgelehnt, die Warnung wäre also nie erreichbar gewesen.
+
+Den Klartext bei Erfolg zurückzugeben überspringt den Angriff ganz. Dieses Oracle antwortet `ok` oder `bad padding` und sonst nichts, und das reicht bereits.
+
+**Was stattdessen zu tun ist:**
+
+* Verschlüssele mit einem AEAD-Modus wie AES-GCM, mit einer neuen Nonce für jede Nachricht.
+* Behältst du CBC, prüfe einen HMAC über die IV und den Ciphertext, bevor du entschlüsselst.
+* Gib für jeden Entschlüsselungsfehler genau eine allgemeine Fehlermeldung zurück. Erwähne Padding nicht, und nutze keinen anderen Statuscode oder anderes Timing für einen Padding-Fehler.
+
+**Quellen:**
+
+* https://www.iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf[Serge Vaudenay, Security Flaws Induced by CBC Padding]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

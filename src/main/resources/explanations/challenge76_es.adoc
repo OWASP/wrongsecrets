@@ -1,0 +1,25 @@
+=== El secreto en el almacén vectorial
+
+Un equipo de desarrollo metió sus runbooks en una búsqueda RAG. Algo más entró con ellos.
+
+[NOTE]
+====
+El endpoint y todas las credenciales de este desafío son ficticios. No se envía
+nada por la red: la aplicación convierte los fragmentos en embeddings y los indexa
+en su propio índice vectorial en memoria al iniciarse, y solo busca en él.
+====
+
+La generación aumentada por recuperación (RAG) responde una pregunta buscando
+pasajes en un almacén vectorial y pasándoselos a un modelo de lenguaje. El
+almacén conserva el texto original de cada fragmento. Una búsqueda devuelve ese texto.
+
+Este equipo indexó runbooks, notas de reuniones y documentación de API en borrador
+en un almacén que la aplicación expone sin autenticación:
+
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
+
+El endpoint acepta un parámetro de consulta opcional `q`. Sin consulta devuelve
+todos los fragmentos indexados. Un fragmento todavía contiene una nota en borrador
+con la credencial del trabajo nocturno de embeddings.
+
+Abre la búsqueda, lee los fragmentos y envía la credencial que encuentres.

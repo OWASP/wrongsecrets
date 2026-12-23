@@ -1,0 +1,11 @@
+Téléchargez et décompressez le pack de compétences exporté :
+
+[source,bash,subs="verbatim,quotes,macros"]
+----
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
+unzip incident-reporter.zip
+----
+
+Le fichier `SKILL.md` ne fait référence qu'à l'outil de chargement intégré. Ouvrez `incident-reporter/scripts/upload_report.py` et consultez `UPLOAD_TOKEN_B64`.
+
+Cette valeur n'est pas encore la réponse : l'auteur l'a encodée en base64 pour éviter les erreurs du scanner de mots de passe. Décodez-la, par exemple avec `base64 -d`, puis soumettez le jeton décodé.

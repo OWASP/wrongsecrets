@@ -1,4 +1,4 @@
-# This is a basic workflow to help you get started with Actions
+ # This is a basic workflow to help you get started with Actions
 
 name: Docker container test
 
@@ -11,24 +11,35 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+
+env:
+  NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+ # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   test:
     name: Container test
     runs-on: ubuntu-latest
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 22
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
         with:
-          java-version: "22"
+          java-version: "27"
           distribution: "temurin"
           cache: "maven"
       - name: Navigate to test script and run
         run: cd .github/scripts && bash docker-create.sh -t
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
           name: e2e results
           path: src/test/e2e/cypress/reports/mochawesome/
+  challenge_51_test:
+    name: Challenge 51 compose test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run compose and print out service
+        run: export DOCKER_BUILDKIT=1 && cd src/main/resources/challenges/challenge-51 && docker compose -f challenge51docker-compose.yml build && docker compose -f challenge51docker-compose.yml run myservice

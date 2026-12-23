@@ -8,8 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -67,6 +67,15 @@ class SecurityConfigTest {
         .perform(
             get("/authenticated/challenge37")
                 .with(httpBasic(challenge37BasicAuth.username(), challenge37BasicAuth.password())))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  void shouldAllowMcp62WithoutCsrfToken() throws Exception {
+    mvc.perform(
+            post("/mcp62")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"))
         .andExpect(status().isOk());
   }
 }

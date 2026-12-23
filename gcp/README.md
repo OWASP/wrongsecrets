@@ -7,13 +7,20 @@ Please make sure that the account in which you run this exercise has either Clou
 
 Have the following tools installed:
 
+-   cat
+-   envsubst
 -   gcloud CLI - [Installation](https://cloud.google.com/sdk/docs/install)
--   Tfenv (Optional) - [Installation](https://github.com/tfutils/tfenv)
--   Terraform CLI - [Installation](https://learn.hashicorp.com/tutorials/terraform/install-cli)
--   Wget - [Installation](https://www.jcchouinard.com/wget/)
--   Helm [Installation](https://helm.sh/docs/intro/install/)
--   Kubectl [Installation](https://kubernetes.io/docs/tasks/tools/)
+-   grep
+-   Helm [Installation](https://helm.sh/docs/intro/install/) version 3.x.x or above
 -   jq [Installation](https://stedolan.github.io/jq/download/)
+-   Kubectl [Installation](https://kubernetes.io/docs/tasks/tools/)
+-   sed
+-   Terraform CLI - [Installation](https://developer.hashicorp.com/terraform/install)
+-   Tfenv (Optional) - [Installation](https://github.com/tfutils/tfenv)
+-   vault - [Installation](https://developer.hashicorp.com/vault/install)
+-   Wget - [Installation](https://www.jcchouinard.com/wget/)
+
+
 
 Make sure you have an active account at GCP for which you have configured the credentials on the system where you will execute the steps below.
 
@@ -53,7 +60,7 @@ The bucket name should be in the output. Please use that to configure the Terraf
 
 ### GKE ingres for shared deployment
 
-By default the deployment uses a nodePort tunneled to localhost. For a larger audience deployment the wrongsecrets app can deployed with a GKE ingress, run `k8s-vault-gcp-ingress-start.sh`
+By default the deployment uses a nodePort tunneled to localhost. For a larger audience deployment the wrongsecrets app can be deployed with a GKE ingress, run `k8s-vault-gcp-ingress-start.sh`
 Please note that the GKE ingress can take a few minues to deploy and is publicly available. A connection URL will be returned once the ingress is available. Note that, after the connection URL is returned, a first lookup might still take a minute, after which it is much faster.
 
 Your GKE cluster should be visible in [EU-West4](https://console.cloud.google.com/kubernetes?referrer=search&project=wrongsecrets) by default. Want a different region? You can modify `terraform.tfvars` or input it directly using the `region` variable in plan/apply.
@@ -93,7 +100,7 @@ When you're done:
 
 Want to see if the setup still works? You can use terratest to check if the current setup works via automated terratest tests, for this you need to make sure that you have installed terraform and Go version 1.21. Next, you will need to install the modules and set up credentials.
 
-1. Run `go mod download`.
+1. Run `go mod download && go mod tidy`.
 2. Run `gcloud auth application-default login`.
 3. Run `go test -timeout 99999s`. The default timeout is 10 min, which is too short for our purposes. We need to override that.
 
@@ -101,30 +108,7 @@ Want to see if the setup still works? You can use terratest to check if the curr
 
 The documentation below is auto-generated to give insight on what's created via Terraform.
 
-<!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
-## Requirements
-
-| Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | ~> 1.1 |
-| <a name="requirement_google"></a> [google](#requirement\_google) | ~> 5.39.1 |
-| <a name="requirement_google-beta"></a> [google-beta](#requirement\_google-beta) | ~> 5.39.1 |
-| <a name="requirement_http"></a> [http](#requirement\_http) | ~> 3.4.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | ~> 3.6.0 |
-
-## Providers
-
-| Name | Version |
-|------|---------|
-| <a name="provider_google"></a> [google](#provider\_google) | 5.39.1 |
-| <a name="provider_google-beta"></a> [google-beta](#provider\_google-beta) | 5.39.1 |
-| <a name="provider_http"></a> [http](#provider\_http) | 3.4.4 |
-| <a name="provider_random"></a> [random](#provider\_random) | 3.6.2 |
-
-## Modules
-
-No modules.
-
+<!-- BEGIN_TF_DOCS -->
 ## Resources
 
 | Name | Type |
@@ -155,7 +139,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | The GKE cluster name | `string` | `"wrongsecrets-exercise-cluster"` | no |
-| <a name="input_cluster_version"></a> [cluster\_version](#input\_cluster\_version) | The GKE cluster version to use | `string` | `"1.30"` | no |
+| <a name="input_cluster_version"></a> [cluster\_version](#input\_cluster\_version) | The GKE cluster version to use | `string` | `"1.36"` | no |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | project id | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | The GCP region to use | `string` | `"europe-west4"` | no |
 
@@ -163,9 +147,11 @@ No modules.
 
 | Name | Description |
 |------|-------------|
+| <a name="output_challenge78_backup_key"></a> [challenge78\_backup\_key](#output\_challenge78\_backup\_key) | ed25519 private key uploaded for challenge 78 |
+| <a name="output_challenge78_backup_key_object_url"></a> [challenge78\_backup\_key\_object\_url](#output\_challenge78\_backup\_key\_object\_url) | Unauthenticated URL for the challenge 78 backup key |
 | <a name="output_gke_config"></a> [gke\_config](#output\_gke\_config) | config string for the cluster credentials |
 | <a name="output_kubernetes_cluster_host"></a> [kubernetes\_cluster\_host](#output\_kubernetes\_cluster\_host) | GKE Cluster Host |
 | <a name="output_kubernetes_cluster_name"></a> [kubernetes\_cluster\_name](#output\_kubernetes\_cluster\_name) | GKE Cluster Name |
 | <a name="output_project_id"></a> [project\_id](#output\_project\_id) | GCloud Project ID |
 | <a name="output_region"></a> [region](#output\_region) | GCloud Region |
-<!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
+<!-- END_TF_DOCS -->

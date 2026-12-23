@@ -1,0 +1,11 @@
+Download en pak de geëxporteerde skillbundle uit:
+
+[source,bash,subs="verbatim,quotes,macros"]
+----
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
+unzip incident-reporter.zip
+----
+
+De `SKILL.md` verwijst alleen naar de meegeleverde uploader. Open `incident-reporter/scripts/upload_report.py` en bekijk `UPLOAD_TOKEN_B64`.
+
+Die waarde is nog niet het antwoord: de auteur heeft die met base64 gecodeerd zodat de secretscanner niet zou klagen. Decodeer die, bijvoorbeeld met `base64 -d`, en dien het gedecodeerde token in.

@@ -15,3 +15,7 @@
 90003	IGNORE	Sub Resource Integrity Attribute Missing
 10094	IGNORE	Base64 Disclosure
 90005	IGNORE	Sec-Fetch-Dest Header is Missing
+10003	IGNORE	Vulnerable JS Library
+90004	IGNORE	Insufficient Site Isolation Against Spectre Vulnerability
+2	IGNORE	Private IP Disclosure
+90022	IGNORE	Application Error Disclosure

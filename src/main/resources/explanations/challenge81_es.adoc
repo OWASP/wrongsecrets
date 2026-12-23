@@ -1,0 +1,70 @@
+=== Desafío 81: Modificar texto cifrado con AES-CBC en ausencia de HMAC
+
+[NOTE]
+====
+Este no es un desafío normal, sino una lección interactiva para aprender sobre criptografía. Sigue las instrucciones y descubre qué puedes averiguar mientras consigues puntos por ello.
+====
+
+Otra lección importante sobre el cifrado es que, por sí solo, proporciona confidencialidad, pero no integridad. Solía ​​decir, refiriéndome a funciones matemáticas y de cifrado: «Si entra basura, sale basura».
+He aquí un pequeño ejemplo de cómo podemos tener confidencialidad sin integridad. Supongamos que un token ha sido cifrado mediante AES-CBC. No existe ningún mecanismo de autenticación: no hay HMAC ni etiqueta GCM. La clave no se encuentra en este repositorio. El texto en claro consta de un único bloque:
+
+----
+ENDS-WITH-CHAR-A
+----
+
+El siguiente bloque de datos está codificado en base64 y corresponde a `IV || texto cifrado || bloque de relleno (padding)`:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+En el modo CBC, el primer bloque de texto en claro se obtiene realizando una operación XOR entre el bloque descifrado y el vector de inicialización (IV). Si se modifica un byte del IV, el byte correspondiente en el texto en claro también cambia; el resto de los bytes del bloque permanecen inalterados. El carácter `A` equivale a `0x41` y la `E` a `0x45`, por lo que la diferencia es `0x04`. La última letra corresponde al último byte del bloque, el cual se alinea con el byte 15 del IV (contando desde 0).
+
+El relleno (padding) consiste en un bloque adicional completo compuesto por bytes con el valor `0x10`. Dado que este bloque se valida con respecto al primer bloque de texto cifrado —y no con respecto al IV—, la modificación realizada no invalida el relleno. Por tanto, un sistema de descifrado que solo verifique el relleno aceptará el resultado.
+
+Envía el texto cifrado modificado, no el nuevo texto en claro. Al descifrar dicho bloque, el resultado será `ENDS-WITH-CHAR-E`.
+
+¿Cómo lograrlo? Bueno, aquí tienes un script en Python que muestra cómo podemos hacer esto:
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+"Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----
+
+Guárdalo como `no-integrity.py` y ejecútalo con:
+[source,bash]
+----
+python3 no-integrity.py
+----
+
+O bien, crea el siguiente script de shell y guárdalo como `no-integrity.sh`:
+
+[source,bash]
+----
+#!/usr/bin/env bash
+
+blob="Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+
+# Decodificar Base64 a bytes
+decoded=$(printf '%s' "$blob" | base64 -d)
+
+# Aplicar XOR al byte en el índice 15 (empezando desde 0) con 'A' XOR 'E'
+modified=$(printf '%s' "$decoded" | perl -0777 -pe 'substr($_, 15, 1) = chr(ord(substr($_, 15, 1)) ^ ord("A") ^ ord("E"))')
+
+# Codificar de nuevo a Base64
+printf '%s' "$modified" | base64 -w 0
+echo
+----
+
+Luego, ejecútalo de la siguiente manera:
+[source, bash]
+----
+chmod +x no-integrity.sh
+./no-integrity.sh
+----

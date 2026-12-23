@@ -22,11 +22,14 @@
 *.rar
 *.iml
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# virtual machine crash logs
 hs_err_pid*
 
 .DS_Store
 target
+__pycache__/
+*.py[cod]
+*$py.class
 
 .vscode
 .idea
@@ -71,6 +74,23 @@ yourkey.txt
 src/main/resources/executables/.gdb_history
 src/main/resources/executables/decrypt/decrypt
 
+# Challenge 50
+src/main/resources/executables/wrongsecrets-dotnet
+src/main/resources/executables/wrongsecrets-dotnet*
+
+# Challenge 65/66
+!src/main/resources/executables/wrongsecrets-java.jar
+!src/main/resources/executables/wrongsecrets-java-ctf.jar
+!src/main/resources/executables/wrongsecrets-java-obfuscated.jar
+!src/main/resources/executables/wrongsecrets-java-obfuscated-ctf.jar
+
+# Challenge 59
+k8s/challenge53/executables/wrongsecrets-challenge53-c
+k8s/challenge53/executables/wrongsecrets-challenge53-c*
+
+# Challenge 62
+challenge62-key.json
+
 # Node JS
 js/node/
 js/node_modules/
@@ -93,3 +113,26 @@ contributors_file*
 ##documentation
 scripts/sort_contibutors/.env
 scripts/sort_contibutors/contributors_file.*
+scripts/sort_contibutors/.tools/
+scripts/sort_contibutors/bin/
+
+## translations
+scripts/do_translate/explanations_bundle*
+scripts/do_translate/bin/
+
+#optimizations
+.github/scripts/binary_version.txt
+
+# Cha-llen-ge 5-4
+# Se-cret en-cry-pted : h0vRDUS3VDN2gwfd1oftcMtD/YlKE0YfHLTvyk/lrY4=
+# K-E-Y : 6b3b913c09d62238b9b8c0cc78904e7e1f9a99fd0a04ebae50a8a9881d452bbd
+
+# Scanner output files
+*secrets*output*.json
+*trufflehog*output*.json
+*gitleaks*output*.txt
+*gittyleaks*output*.txt
+*whispers*output*.json
+git_secrets_output.txt
+.secrets.baseline.json
+lychee

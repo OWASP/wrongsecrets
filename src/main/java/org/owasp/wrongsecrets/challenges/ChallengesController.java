@@ -5,6 +5,7 @@ import static org.owasp.wrongsecrets.ChallengeConfigurationException.configError
 import com.google.common.base.Strings;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -16,10 +17,13 @@ import org.owasp.wrongsecrets.ChallengeConfigurationException;
 import org.owasp.wrongsecrets.Challenges;
 import org.owasp.wrongsecrets.RuntimeEnvironment;
 import org.owasp.wrongsecrets.ScoreCard;
+import org.owasp.wrongsecrets.challenges.cloud.Challenge67;
 import org.owasp.wrongsecrets.challenges.docker.Challenge8;
+import org.owasp.wrongsecrets.challenges.docker.SlackNotificationService;
 import org.owasp.wrongsecrets.challenges.docker.authchallenge.Challenge37;
 import org.owasp.wrongsecrets.challenges.docker.challenge30.Challenge30;
 import org.owasp.wrongsecrets.definitions.ChallengeDefinition;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.codec.Hex;
@@ -38,9 +42,16 @@ public class ChallengesController {
   private final ScoreCard scoreCard;
   private final RuntimeEnvironment runtimeEnvironment;
   private final Challenges challenges;
+  private final SlackNotificationService slackNotificationService;
+
+  /** Per-challenge CTF answers of challenges 8, 30, 37 and 67. */
+  private final CtfAnswerConfiguration ctfAnswerConfiguration;
 
   @Value("${hints_enabled}")
   private boolean hintsEnabled;
+
+  @Value("${task_box_enabled:true}")
+  private boolean taskBoxEnabled;
 
   @Value("${reason_enabled}")
   private boolean reasonEnabled;
@@ -53,15 +64,6 @@ public class ChallengesController {
   @Value("${ctf_key}")
   private String ctfKey;
 
-  @Value("${challenge_acht_ctf_to_provide_to_host_value}")
-  private String keyToProvideToHost;
-
-  @Value("${challenge_thirty_ctf_to_provide_to_host_value}")
-  private String keyToProvideToHostForChallenge30;
-
-  @Value("${challenge_rando_key_ctf_to_provide_to_host_value}")
-  private String getKeyToProvideToHostChallenge37;
-
   @Value("${CTF_SERVER_ADDRESS}")
   private String ctfServerAddress;
 
@@ -69,10 +71,14 @@ public class ChallengesController {
       ScoreCard scoreCard,
       Challenges challenges,
       RuntimeEnvironment runtimeEnvironment,
+      @Autowired(required = false) SlackNotificationService slackNotificationService,
+      CtfAnswerConfiguration ctfAnswerConfiguration,
       @Value("${spoiling_enabled}") boolean spoilingEnabled) {
     this.scoreCard = scoreCard;
     this.challenges = challenges;
     this.runtimeEnvironment = runtimeEnvironment;
+    this.slackNotificationService = slackNotificationService;
+    this.ctfAnswerConfiguration = ctfAnswerConfiguration;
     this.spoilingEnabled = spoilingEnabled;
   }
 
@@ -116,7 +122,8 @@ public class ChallengesController {
             runtimeEnvironment,
             challenges.difficulties(),
             challenges.getDefinitions().environments(),
-            challenges.navigation(challengeDefinition)));
+            challenges.navigation(challengeDefinition),
+            taskBoxEnabled));
   }
 
   /**
@@ -198,7 +205,10 @@ public class ChallengesController {
   @PostMapping(value = "/challenge/{name}", params = "action=submit")
   @Operation(description = "Post your answer to the challenge for a given challenge")
   public String postController(
-      @ModelAttribute ChallengeForm challengeForm, Model model, @PathVariable String name) {
+      @ModelAttribute ChallengeForm challengeForm,
+      Model model,
+      @PathVariable String name,
+      HttpServletRequest request) {
     var challengeDefinition = findByShortName(name);
 
     if (!isChallengeEnabled(challengeDefinition)) {
@@ -216,50 +226,25 @@ public class ChallengesController {
 
       if (challenge.answerCorrect(challengeForm.solution())) {
         scoreCard.completeChallenge(challengeDefinition);
+        // Send Slack notification for challenge completion
+        if (slackNotificationService != null) {
+          String userAgent = request.getHeader("User-Agent");
+          slackNotificationService.notifyChallengeCompletion(
+              challengeDefinition.name().shortName(), null, userAgent);
+        }
         // TODO extract this to a separate method probably have separate handler classes in the
         // configuration otherwise this is not maintainable, probably give the challenge a CTF
         // method hook which you can override and do these kind of things in there.
         if (ctfModeEnabled) {
           if (!Strings.isNullOrEmpty(ctfServerAddress) && !ctfServerAddress.equals("not_set")) {
             if (challenge instanceof Challenge8) {
-              if (!Strings.isNullOrEmpty(keyToProvideToHost)
-                  && !keyToProvideToHost.equals(
-                      "not_set")) { // this means that it was overriden with a code that needs to be
-                // returned to the ctf key exchange host.
-                model.addAttribute(
-                    "answerCorrect",
-                    "Your answer is correct! "
-                        + "fill in the following answer in the CTF instance at "
-                        + ctfServerAddress
-                        + "for which you get your code: "
-                        + keyToProvideToHost);
-              }
+              addConfiguredCtfAnswer(model, ctfAnswerConfiguration.challenge8());
             } else if (challenge instanceof Challenge30) {
-              if (!Strings.isNullOrEmpty(keyToProvideToHostForChallenge30)
-                  && !keyToProvideToHostForChallenge30.equals(
-                      "not_set")) { // this means that it was overriden with a code that needs to be
-                // returned to the ctf key exchange host.
-                model.addAttribute(
-                    "answerCorrect",
-                    "Your answer is correct! "
-                        + "fill in the following answer in the CTF instance at "
-                        + ctfServerAddress
-                        + "for which you get your code: "
-                        + keyToProvideToHostForChallenge30);
-              }
+              addConfiguredCtfAnswer(model, ctfAnswerConfiguration.challenge30());
             } else if (challenge instanceof Challenge37) {
-              if (!Strings.isNullOrEmpty(getKeyToProvideToHostChallenge37)
-                  && !keyToProvideToHostForChallenge30.equals(
-                      "not_set")) { // this means that it was overriden with a code that needs to be
-                // returned to the ctf key exchange hos
-                model.addAttribute(
-                    "answerCorrect",
-                    "Your answer is correct! "
-                        + "fill in the following answer in the CTF instance at "
-                        + ctfServerAddress
-                        + "for which you get your code: "
-                        + getKeyToProvideToHostChallenge37);
-              }
+              addConfiguredCtfAnswer(model, ctfAnswerConfiguration.challenge37());
+            } else if (challenge instanceof Challenge67) {
+              addConfiguredCtfAnswer(model, ctfAnswerConfiguration.challenge67());
             } else {
               model.addAttribute(
                   "answerCorrect",
@@ -288,13 +273,38 @@ public class ChallengesController {
     return "challenge";
   }
 
+  /**
+   * Shows the CTF answer which is configured for a single challenge when a player solved that
+   * challenge in CTF mode against a CTF-server. Each challenge has its own configuration: when the
+   * value of the given challenge is missing, blank or still its default placeholder, no answer is
+   * added, which means that the default of that challenge stays active.
+   *
+   * @param model exchanged with the FE
+   * @param answer the configuration of the challenge that was just solved
+   */
+  private void addConfiguredCtfAnswer(Model model, CtfAnswerConfiguration.CtfAnswer answer) {
+    if (answer.isConfigured()) {
+      // the challenge was overriden with a code that needs to be returned to the ctf key exchange
+      // host.
+      model.addAttribute(
+          "answerCorrect",
+          "Your answer is correct! "
+              + "fill in the following answer in the CTF instance at "
+              + ctfServerAddress
+              + "for which you get your code: "
+              + answer.value());
+    }
+  }
+
   // TODO extract this to the challenge definition @see ChallengeAPIController with nested if
   // statement
   private String generateCode(ChallengeDefinition challenge) {
+    // codeql[java/weak-cryptographic-algorithm] Intentional HmacSHA1 for CTF code generation - this
+    // is educational/functional, not security-critical
     SecretKeySpec secretKeySpec =
         new SecretKeySpec(ctfKey.getBytes(StandardCharsets.UTF_8), "HmacSHA1");
     try {
-      Mac mac = Mac.getInstance("HmacSHA1");
+      Mac mac = Mac.getInstance("HmacSHA1"); // NOSONAR
       mac.init(secretKeySpec);
       byte[] result = mac.doFinal(challenge.name().name().getBytes(StandardCharsets.UTF_8));
       return new String(Hex.encode(result));

@@ -1,0 +1,26 @@
+=== Het geheim in de vectorstore
+
+Een ontwikkelteam stopte zijn runbooks in een RAG-zoekfunctie. Er ging iets anders mee naar binnen.
+
+[NOTE]
+====
+Het endpoint en alle inloggegevens in deze uitdaging zijn fictief. Er wordt niets
+over het netwerk verstuurd: de toepassing zet de brokken om in embeddings en
+indexeert ze bij het starten in zijn eigen vectorindex in het geheugen; alleen
+die index wordt doorzocht.
+====
+
+Retrieval augmented generation (RAG) beantwoordt een vraag door passages in een
+vectorstore op te zoeken en die passages aan een taalmodel te geven. De store
+bewaart de oorspronkelijke tekst van elke brok. Een zoekopdracht geeft die tekst terug.
+
+Dit team indexeerde runbooks, vergadernotulen en concept-API-documentatie in een
+store die de toepassing zonder authenticatie openzet:
+
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
+
+Het endpoint neemt een optionele queryparameter `q`. Zonder query geeft het elke
+geïndexeerde brok terug. Eén brok bevat nog een conceptnotitie met het
+inloggegeven van de nachtelijke embedding-job.
+
+Open de zoekpagina, lees de brokken en dien het inloggegeven in dat je vindt.

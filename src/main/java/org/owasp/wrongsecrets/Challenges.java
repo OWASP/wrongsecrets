@@ -29,7 +29,10 @@ public class Challenges {
     public static final String DECRYPTION_ERROR = "Error Decrypting";
     public static final String EXECUTION_ERROR = "Error Executing executable";
     public static final String FILE_MOUNT_ERROR = "Error reading secret";
-    // if_you_see_this_please_fix_the_keepass_setup
+    public static final String OUTSIDE_DOCKER =
+        "Error reading secret: this challenge only works from a container";
+    public static final String DOWNLOAD_DOTNET_ERROR =
+        "Error, please add the dotnet binary to the challenges file.";
   }
 
   public Challenges(ChallengeDefinitionsConfiguration definitions, List<Challenge> challenges) {
@@ -93,11 +96,12 @@ public class Challenges {
   }
 
   public boolean isFirstChallenge(ChallengeDefinition challengeDefinition) {
-    return challengeDefinition.equals(definitions.challenges().get(0));
+    return challengeDefinition.equals(definitions.challenges().getFirst());
   }
 
   public boolean isLastChallenge(ChallengeDefinition challengeDefinition) {
-    return challengeDefinition.equals(definitions.challenges().getLast());
+    var challenges = definitions.challenges();
+    return challengeDefinition.equals(challenges.getLast());
   }
 
   public List<ChallengeDefinition> getChallengeDefinitions() {

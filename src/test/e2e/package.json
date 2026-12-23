@@ -1,20 +1,23 @@
 {
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^19.2.2",
-    "cypress": "^13.13.2",
+    "@commitlint/config-conventional": "^19.5.0",
+    "cypress": "^15.17.0",
     "cypress-multi-reporters": "^1.2.3",
-    "eslint": "^9.8.0",
+    "eslint": "^9.11.1",
     "eslint-plugin-chai-friendly": "^1.0.1",
-    "eslint-plugin-cypress": "^3.4.0",
+    "eslint-plugin-cypress": "^4.1.0",
     "eslint-plugin-mocha": "^10.5.0",
     "globals": "^15.9.0",
-    "mocha": "^10.7.0"
+    "mocha": "^12.0.1"
   },
   "dependencies": {
-    "mochawesome": "^7.1.3",
+    "mochawesome": "^8.0.1",
     "mochawesome-report-generator": "^6.2.0",
     "test": "^3.3.0"
   }

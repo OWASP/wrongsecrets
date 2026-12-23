@@ -14,3 +14,40 @@ https://wrongsecrets.onrender.com/
 https://betterprogramming.pub/stop-writing-bad-commit-messages-8df79517177d
 # Twitter its API does not like us
 https://twitter.com/intent/tweet?*
+
+# LinkedIn rejects automated requests to the README share link with 403
+^https://www\.linkedin\.com/shareArticle/\?url=https://www\.github\.com/OWASP/wrongsecrets&title=OWASP%20WrongSecrets$
+
+# Trust that these github links work
+https://github.com/OWASP/CheatSheetSeries*
+https://github.com/OWASP/wrongsecrets*
+https://github.com/OWASP/www-project-wrongsecrets*
+
+# HashiCorp sites are rate-limited and cause 429 errors
+https://developer.hashicorp.com/*
+https://learn.hashicorp.com/*
+https://www.vaultproject.io/*
+
+# Medium not working along:
+https://medium.com/sweetmeat/how-to-keep-a-downstream-git-repository-current-with-upstream-repository-changes-10b76fad6d97
+
+# Issues with lychee:
+https://github.com/topics/secrets-detection
+
+# Helm docs are flaky in CI (connection resets)
+https://helm.sh/docs/intro/install/
+
+# Google Docs require authentication and always return 401 to link checkers
+https://docs.google.com/document/*
+
+# jcchouinard.com rejects lychee's content-type (415 false positive)
+https://www.jcchouinard.com/wget/
+
+# Railway deploy template links return 404 to link checkers
+https://railway.com/deploy/*
+
+# Staging internal URL from challenge 72 transcript is not reachable from CI
+https://staging.internal.wrongsecrets.example.com/
+
+# Slack gives 403, but channels exists for a few years now
+https://owasp.slack.com/*

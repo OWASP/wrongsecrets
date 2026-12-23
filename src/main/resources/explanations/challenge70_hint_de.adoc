@@ -1,0 +1,11 @@
+Lade das exportierte Skill-Bundle herunter und entpacke es:
+
+[source,bash,subs="verbatim,quotes,macros"]
+----
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
+unzip incident-reporter.zip
+----
+
+Die Datei `SKILL.md` verweist lediglich auf den mitgelieferten Uploader. Öffne `incident-reporter/scripts/upload_report.py` und sieh dir `UPLOAD_TOKEN_B64` an.
+
+Dieser Wert ist noch nicht die Antwort: Der Autor hat ihn Base64-kodiert, um eine Fehlermeldung des Geheimnisscanners zu vermeiden. Dekodiere ihn beispielsweise mit `base64 -d` und übermittle das dekodierte Token.

@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  TF_DOCS_VERSION: v0.16.0
-  TFSEC_VERSION: v1.28.6
-  TFLINT_VERSION: v0.47.0
+  TF_DOCS_VERSION: v0.19.0
+  TFLINT_VERSION: v0.53.0
 permissions:
   contents: read
 jobs:
@@ -18,21 +17,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout git repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.15.3"
       - name: Format python code with black
         uses: psf/black@stable
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: '26'
           cache: "npm"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
-          java-version: '22'
+          distribution: "temurin"
+          java-version: "27"
+          cache: "maven"
       - name: Install npm dependencies
         run: npm install
       - uses: actions/cache@v4
@@ -43,9 +43,9 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.7.4
+          terraform_version: v1.17.2
       - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@v4
+        uses: terraform-linters/setup-tflint@v6
         with:
           tflint_version: ${{env.TFLINT_VERSION}}
       - name: Setup Terraform docs
@@ -54,13 +54,16 @@ jobs:
           tar -zxvf terraform_docs.tar.gz terraform-docs
           chmod +x terraform-docs
           mv terraform-docs /usr/local/bin/
-      - name: Setup tfsec
+      - name: Setup trivy
+        # Using apt repo to avoid dependency on aquasecurity/trivy git repo (which broke setup-trivy action).
+        # Installs the latest available trivy version; pin by appending =VERSION to the apt-get install line if needed.
         run: |
-          curl --output tfsec https://github.com/aquasecurity/tfsec/releases/download/${{env.TFSEC_VERSION}}/tfsec-linux-amd64
-          chmod +x tfsec
-          mv tfsec /usr/local/bin/
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install -y trivy
       - name: Pre-commit checks
         uses: pre-commit/action@v3.0.1
       - name: pre-commit-ci-lite
-        uses: pre-commit-ci/lite-action@v1.0.2
+        uses: pre-commit-ci/lite-action@v1.2.0
         if: always()

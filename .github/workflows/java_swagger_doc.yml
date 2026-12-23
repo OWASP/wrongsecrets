@@ -9,18 +9,29 @@ on:
     branches: [ master ]
 permissions:
   contents: read
+
+env:
+  NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+
 jobs:
   javaDocGenerator:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 22
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
         with:
-          java-version: "22"
+          java-version: "27"
           distribution: "temurin"
+          cache: "maven"
       - name: Clean install
         run: ./mvnw --no-transfer-progress clean install -DskipTests -Ddependency-check.skip -Dcyclonedx.skip=true -Dexec.skip
+      - name: Show npm logs on failure
+        if: failure()
+        run: |
+          ls -la /home/runner/.npm/_logs || true
+          cat /home/runner/.npm/_logs/*-debug-0.log || true
       - name: Compile javadoc
         run: ./mvnw --no-transfer-progress compile javadoc:javadoc
       - name: Start wrongsecrets
@@ -30,12 +41,12 @@ jobs:
       - name: Generate swaggerdoc
         run: ./mvnw --no-transfer-progress springdoc-openapi:generate
       - name: Upload swagger api doc
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
          name: apidocs
          path: target/openapi.json
       - name: Upload javadoc
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: javadoc
           path: target/site

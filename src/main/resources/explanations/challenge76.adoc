@@ -1,0 +1,25 @@
+=== The secret in the vector store
+
+A dev team fed their runbooks into a RAG search. Something else went in with them.
+
+[NOTE]
+====
+The endpoint and every credential in this challenge are fictional. Nothing is
+sent over the network: the application embeds the chunks and searches its own
+in-memory vector index at startup.
+====
+
+Retrieval augmented generation (RAG) answers a question by looking up passages
+in a vector store, then handing those passages to a language model. The store
+keeps the original text of each chunk. A search returns that text.
+
+This team indexed runbooks, meeting notes, and draft API documentation into a
+store the application exposes with no authentication:
+
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
+
+The endpoint takes an optional query parameter `q`. With no query it returns
+every indexed chunk. One chunk still contains a draft note with the credential
+of the nightly embedding job.
+
+Open the search, read the chunks, and submit the credential you find.

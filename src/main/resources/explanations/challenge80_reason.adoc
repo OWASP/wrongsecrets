@@ -1,0 +1,23 @@
+=== Reason for Challenge 80
+
+AES-GCM is authenticated encryption, and it is the right default in place of AES-CBC. It still fails completely when a nonce is reused under the same key.
+
+GCM's confidentiality is counter mode. The keystream is `AES(key, nonce || counter)`. The same key and the same 12-byte IV produce the same keystream for both messages, so:
+
+----
+ciphertextA XOR ciphertextB = plaintextA XOR plaintextB
+----
+
+Anyone who knows one plaintext, or even a repeating header, learns the other. Both messages still carry a valid authentication tag, so the tag does not warn you. Reusing the nonce also exposes the GHASH key, which lets an attacker forge new messages. This challenge stops at reading the plaintext.
+
+**What to do instead:**
+
+* Generate a fresh 12-byte nonce for every encryption under a key, from a counter or a CSPRNG.
+* Never encrypt two messages with a nonce you have already used for that key.
+* Treat a reused nonce as a compromise of every message encrypted with that key, and rotate the key.
+* Do not build this yourself when a library can do nonce handling for you. A misuse-resistant mode such as AES-GCM-SIV still needs a unique nonce for full confidentiality.
+
+**References:**
+
+* https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf[NIST SP 800-38D, section 8.3: the nonce is required to be unique]
+* https://csrc.nist.gov/pubs/sp/800/38/d/final[NIST SP 800-38D]

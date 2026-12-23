@@ -1,0 +1,26 @@
+=== Das Geheimnis im Vektorstore
+
+Ein Entwicklungsteam hat seine Runbooks in eine RAG-Suche gegeben. Etwas anderes ist mit hineingeraten.
+
+[NOTE]
+====
+Der Endpoint und jedes Zugangscredential in dieser Challenge sind fiktiv. Nichts
+wird über das Netzwerk gesendet: Die Anwendung wandelt die Chunks beim Start in
+Embeddings um, indiziert sie im eigenen Vektorindex im Speicher und durchsucht
+ausschließlich diesen.
+====
+
+Retrieval Augmented Generation (RAG) beantwortet eine Frage, indem sie Passagen
+in einem Vektorstore sucht und diese Passagen an ein Sprachmodell übergibt. Der
+Store behält den Originaltext jedes Chunks. Eine Suche gibt diesen Text zurück.
+
+Dieses Team hat Runbooks, Meeting-Notizen und API-Entwurfsdokumentation in einem
+Store indiziert, den die Anwendung ohne Authentifizierung offenlegt:
+
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
+
+Der Endpoint nimmt einen optionalen Query-Parameter `q`. Ohne Query gibt er jeden
+indizierten Chunk zurück. Ein Chunk enthält noch eine Entwurfsnotiz mit dem
+Zugangscredential des nächtlichen Embedding-Jobs.
+
+Öffne die Suche, lies die Chunks und reiche das Zugangscredential ein, das du findest.

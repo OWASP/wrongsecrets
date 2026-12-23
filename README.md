@@ -1,63 +1,116 @@
-<!-- CRE Link: [223-780](https://www.opencre.org/cre/223-780?register=true&type=tool&tool_type=training&tags=secrets,training&description=With%20this%20app%2C%20we%20have%20packed%20various%20ways%20of%20how%20to%20not%20store%20your%20secrets.%20These%20can%20help%20you%20to%20realize%20whether%20your%20secret%20management%20is%20ok.%20The%20challenge%20is%20to%20find%20all%20the%20different%20secrets%20by%20means%20of%20various%20tools%20and%20techniques.%20Can%20you%20solve%20all%20the%2015%20challenges%3F) -->
+<!-- CRE Link: [223-780](https://www.opencre.org/cre/223-780?register=true&type=tool&tool_type=training&tags=secrets,training&description=With%20this%20app%2C%20we%20have%20packed%20various%20ways%20of%20how%20to%20not%20store%20your%20secrets.%20These%20can%20help%20you%20to%20realize%20whether%20your%20secret%20management%20is%20ok.%20The%20challenge%20is%20to%20find%20all%20the%20different%20secrets%20by%20means%20of%20various%20tools%20and%20techniques.%20Can%20you%20solve%20all%20the%2067%20challenges%3F) -->
 
 # OWASP WrongSecrets
 
-[![Tweet](https://img.shields.io/twitter/url/http/shields.io.svg?style=social)](https://twitter.com/intent/tweet?text=Want%20to%20dive%20into%20secrets%20management%20and%20do%20some%20hunting?%20try%20this&url=https://github.com/OWASP/wrongsecrets&hashtags=secretsmanagement,secrets,hunting,p0wnableapp,OWASP,WrongSecrets) [<img src="https://img.shields.io/badge/-MASTODON-%232B90D9?style=for-the-badge&logo=mastodon&logoColor=white" width=84>](https://tootpick.org/#text=Want%20to%20dive%20into%20secrets%20management%20and%20do%20some%20hunting?%20try%20this%0A%0Ahttps://github.com/OWASP/wrongsecrets%20%23secretsmanagement,%20%23secrets,%20%23hunting,%20%23p0wnableapp,%20%23OWASP,%20%23WrongSecrets) [<img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" width=80>](https://www.linkedin.com/shareArticle/?url=https://www.github.com/OWASP/wrongsecrets&title=OWASP%20WrongSecrets)
+[![Tweet](https://img.shields.io/badge/-Twitter-%232B90D9?style=for-the-badge&logo=x&logoColor=white)](https://twitter.com/intent/tweet?text=Want%20to%20dive%20into%20secrets%20management%20and%20do%20some%20hunting?%20try%20this&url=https://github.com/OWASP/wrongsecrets&hashtags=secretsmanagement,secrets,hunting,p0wnableapp,OWASP,WrongSecrets) [<img src="https://img.shields.io/badge/-MASTODON-%232B90D9?style=for-the-badge&logo=mastodon&logoColor=white">](https://tootpick.org/#text=Want%20to%20dive%20into%20secrets%20management%20and%20do%20some%20hunting?%20try%20this%0A%0Ahttps://github.com/OWASP/wrongsecrets%20%23secretsmanagement,%20%23secrets,%20%23hunting,%20%23p0wnableapp,%20%23OWASP,%20%23WrongSecrets) [<img src="https://img.shields.io/badge/-BLUESKY-%230085FF?style=for-the-badge&logo=bluesky&logoColor=white">](https://bsky.app/intent/compose?text=Want%20to%20dive%20into%20secrets%20management%20and%20do%20some%20hunting?%20try%20this%0A%0Ahttps://github.com/OWASP/wrongsecrets%20%23secretsmanagement%20%23secrets%20%23hunting%20%23p0wnableapp%20%23OWASP%20%23WrongSecrets) [<img src="https://img.shields.io/badge/-LINKEDIN-0077B5?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/shareArticle/?url=https://www.github.com/OWASP/wrongsecrets&title=OWASP%20WrongSecrets)
 
-[![Java checkstyle and testing](https://github.com/OWASP/wrongsecrets/actions/workflows/main.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/main.yml) [![Pre-commit](https://github.com/OWASP/wrongsecrets/actions/workflows/pre-commit.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/pre-commit.yml) [![Terraform FMT](https://github.com/OWASP/wrongsecrets/actions/workflows/terraform.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/terraform.yml) [![CodeQL](https://github.com/OWASP/wrongsecrets/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/codeql-analysis.yml) [![Dead Link Checker](https://github.com/OWASP/wrongsecrets/actions/workflows/link_checker.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/link_checker.yml)[![Javadoc and Swaggerdoc generator](https://github.com/OWASP/wrongsecrets/actions/workflows/java_swagger_doc.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/java_swagger_doc.yml) [![Test Heroku with cypress](https://github.com/OWASP/wrongsecrets/actions/workflows/heroku_tests.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/heroku_tests.yml)
+[![Java checkstyle and testing](https://github.com/OWASP/wrongsecrets/actions/workflows/main.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/main.yml) [![Pre-commit](https://github.com/OWASP/wrongsecrets/actions/workflows/pre-commit.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/pre-commit.yml) [![Terraform FMT](https://github.com/OWASP/wrongsecrets/actions/workflows/terraform.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/terraform.yml) [![CodeQL](https://github.com/OWASP/wrongsecrets/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/codeql-analysis.yml) [![Dead Link Checker](https://github.com/OWASP/wrongsecrets/actions/workflows/link_checker.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/link_checker.yml) [![Javadoc and Swaggerdoc generator](https://github.com/OWASP/wrongsecrets/actions/workflows/java_swagger_doc.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/java_swagger_doc.yml) [![Test Heroku with cypress](https://github.com/OWASP/wrongsecrets/actions/workflows/heroku_tests.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/heroku_tests.yml) [![Build Dev Container](https://github.com/OWASP/wrongsecrets/actions/workflows/build-devcontainer.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/build-devcontainer.yml)
 
-[![Test minikube script (k8s)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-k8s-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-k8s-test.yml) [![Test minikube script (k8s&vault)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-vault-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-vault-test.yml) [![Docker container test](https://github.com/OWASP/wrongsecrets/actions/workflows/container_test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/container_test.yml)[![Test container on podman](https://github.com/OWASP/wrongsecrets/actions/workflows/container-alts-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/container-alts-test.yml)
-[![DAST with ZAP](https://github.com/OWASP/wrongsecrets/actions/workflows/dast-zap-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/dast-zap-test.yml)
+[![Test minikube script (k8s)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-k8s-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-k8s-test.yml) [![Test minikube script (k8s&vault)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-vault-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/minikube-vault-test.yml) [![Docker container test](https://github.com/OWASP/wrongsecrets/actions/workflows/container_test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/container_test.yml) [![Test container on podman](https://github.com/OWASP/wrongsecrets/actions/workflows/container-alts-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/container-alts-test.yml)
+[![DAST with ZAP](https://github.com/OWASP/wrongsecrets/actions/workflows/dast-zap-test.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/dast-zap-test.yml) [![PR Preview and Visual Diff](https://github.com/OWASP/wrongsecrets/actions/workflows/pr-preview.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/pr-preview.yml) [![Build Preview](https://github.com/OWASP/wrongsecrets/actions/workflows/build-preview.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/build-preview.yml) [![Visual Diff](https://github.com/OWASP/wrongsecrets/actions/workflows/visual-diff.yml/badge.svg)](https://github.com/OWASP/wrongsecrets/actions/workflows/visual-diff.yml)
 
 [![OWASP Production Project](https://img.shields.io/badge/OWASP-production%20project-48A646.svg)](https://owasp.org/projects/)
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/7024/badge)](https://bestpractices.coreinfrastructure.org/projects/7024)
 [![Discussions](https://img.shields.io/github/discussions/OWASP/wrongsecrets)](https://github.com/OWASP/wrongsecrets/discussions)
+[![Docker pulls](https://img.shields.io/docker/pulls/jeroenwillemsen/wrongsecrets.svg)](https://hub.docker.com/r/jeroenwillemsen/wrongsecrets)
 
 Welcome to the OWASP WrongSecrets game! The game is packed with real life examples of how to _not_ store secrets in your software. Each of these examples is captured in a challenge, which you need to solve using various tools and techniques. Solving these challenges will help you recognize common mistakes & can help you to reflect on your own secrets management strategy.
 
-Can you solve all the 48 challenges?
+Can you solve all the challenges?
 
 Try some of them on [our Heroku demo environment](https://wrongsecrets.herokuapp.com/).
 
 Want to play the other challenges? Read the instructions on how to set them up below.
 
+## 🚀 Quick Start
+
+**New to WrongSecrets? Start here:**
+
+1. **Try Online First**: Visit our [Heroku demo](https://wrongsecrets.herokuapp.com/) to get familiar with the challenges
+2. **Run Locally**: Use Docker for the full experience with all challenges:
+   ```bash
+   docker run -p 8080:8080 -p 8090:8090 jeroenwillemsen/wrongsecrets:latest-no-vault
+   ```
+   Then open [http://localhost:8080](http://localhost:8080)
+3. **Want to see what's ahead?** Try our bleeding-edge master container with the latest features:
+   ```bash
+   docker run -p 8080:8080 -p 8090:8090 ghcr.io/owasp/wrongsecrets/wrongsecrets-master:latest-master
+   ```
+   ⚠️ *Note: This is a development version and may be unstable*
+4. **Advanced Setup**: For cloud challenges and Kubernetes exercises, see the detailed instructions below
+
+**What you'll learn:**
+- Common secrets management mistakes
+- How to identify exposed credentials
+- Best practices for securing secrets
+- Tools and techniques for secret detection
+
+**How it works:**
+This repository contains **intentionally vulnerable code and configuration files** with real and fake secrets hidden throughout the codebase. You'll examine source code, configuration files, Docker containers, and cloud deployments to discover these secrets. Each challenge teaches you different ways secrets can be accidentally exposed in real-world applications.
+
 ![screenshotOfChallenge1](/images/screenshot.png)
+
+## 📋 Prerequisites
+
+**For basic usage:**
+- A web browser
+- Docker (for local setup) - [Install here](https://docs.docker.com/get-docker/)
+
+**For advanced setups:**
+- Kubernetes/Minikube - [Install here](https://minikube.sigs.k8s.io/docs/start/)
+- Cloud account (AWS/GCP/Azure) for cloud challenges
+- Command line familiarity
 
 <a href="https://github.com/vshymanskyy/StandWithUkraine/blob/main/README.md"><img src="https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-no-action.svg" /></a>
 
 ## Table of contents
 
+### 🎯 Getting Started
+-   [Quick Start](#-quick-start)
+-   [Prerequisites](#-prerequisites)
 -   [Support](#support)
+
+### 🐳 Deployment Options
 -   [Basic docker exercises](#basic-docker-exercises)
     -   [Running these on Heroku](#running-these-on-heroku)
     -   [Running these on Render.io](#running-these-on-renderio)
     -   [Running these on Railway](#running-these-on-railway)
+    -   [Running these on Fly](#running-these-on-fly)
+    -   [Running these on Vercel](#running-these-on-vercel)
 -   [Basic K8s exercise](#basic-k8s-exercise)
     -   [Minikube based](#minikube-based)
     -   [k8s based](#k8s-based)
     -   [Vault exercises with minikube](#vault-exercises-with-minikube)
+
+### ☁️ Cloud Challenges
 -   [Cloud Challenges](#cloud-challenges)
     -   [Running WrongSecrets in AWS](#running-wrongsecrets-in-aws)
     -   [Running WrongSecrets in GCP](#running-wrongsecrets-in-gcp)
     -   [Running WrongSecrets in Azure](#running-wrongsecrets-in-azure)
     -   [Running Challenge15 in your own cloud only](#running-challenge15-in-your-own-cloud-only)
+
+### 🎮 Advanced Usage
 -   [Do you want to play without guidance?](#do-you-want-to-play-without-guidance-or-spoils)
--   [Special thanks & Contributors](#special-thanks--contributors)
--   [Sponsorships](#sponsorships)
--   [Help Wanted](#help-wanted)
--   [Use OWASP WrongSecrets as a secret detection benchmark](#use-owasp-wrongsecrets-as-a-secret-detection-benchmark)
 -   [CTF](#ctf)
     -   [CTFD Support](#ctfd-support)
     -   [FBCTF Support](#fbctf-support-experimental)
+-   [Use OWASP WrongSecrets as a secret detection benchmark](#use-owasp-wrongsecrets-as-a-secret-detection-benchmark)
+
+### 👨‍💻 Development & Contribution
 -   [Notes on development](#notes-on-development)
+  -   [Spring Boot 4 adoption checklist](docs/SPRING_BOOT_4_ADOPTION_CHECKLIST.md)
     -   [Dependency management](#dependency-management)
     -   [Get the project started in IntelliJ IDEA](#get-the-project-started-in-intellij-idea)
     -   [Automatic reload during development](#automatic-reload-during-development)
     -   [How to add a Challenge](#how-to-add-a-challenge)
     -   [Local testing](#local-testing)
     -   [Local Automated testing](#Local-automated-testing)
--   [Want to play, but are not allowed to install the tools?](#want-to-play-but-are-not-allowed-to-install-the-tools)
 -   [Want to disable challenges in your own release?](#want-to-disable-challenges-in-your-own-release)
+
+### 📚 Resources & Community
+-   [Special thanks & Contributors](#special-thanks--contributors)
+-   [Sponsorships](#sponsorships)
+-   [Help Wanted](#help-wanted)
 -   [Further reading on secrets management](#further-reading-on-secrets-management)
 
 ## Support
@@ -69,7 +122,20 @@ an [issue](https://github.com/OWASP/wrongsecrets/issues) , or
 use [discussions](https://github.com/OWASP/wrongsecrets/discussions). Please note that this is an OWASP volunteer
 based project, so it might take a little while before we respond.
 
-Copyright (c) 2020-2024 Jeroen Willemsen and WrongSecrets contributors.
+Copyright (c) 2020-2025 Jeroen Willemsen and WrongSecrets contributors.
+
+## 🛤️ Choose Your Path
+
+Not sure which setup is right for you? Here's a quick guide:
+
+| **I want to...** | **Recommended Setup** | **Challenges Available** |
+|------------------|----------------------|--------------------------|
+| Try it quickly online | [Container running on Heroku](https://www.wrongsecrets.com/) | Basic challenges (0-4, 8, 12-32, 34-43, 49-52, 54-66, 68-73) |
+| Run locally with Docker | [Basic Docker](#basic-docker-exercises) | Same as above, but on your machine |
+| Learn Kubernetes secrets | [K8s/Minikube Setup](#basic-k8s-exercise) | Kubernetes challenges (0-6, 8, 12-43, 48-66, 68-72, 74) |
+| Practice with cloud secrets | [Cloud Challenges](#cloud-challenges) | All challenges (0-72) |
+| Run a workshop/CTF | [CTF Setup](#ctf) | Customizable challenge sets |
+| Contribute to the project | [Development Setup](#notes-on-development) | All challenges + development tools |
 
 ## Experiment / Benchmark branch
 
@@ -79,7 +145,7 @@ We will keep providing updates to this branch, and you can track the status quo 
 
 ## Basic docker exercises
 
-_Can be used for challenges 1-4, 8, 12-32, 34, 35-43_
+_Can be used for challenges 0-4, 8, 12-32, 34-43, 49-52, 54-66, 68-73_
 
 For the basic docker exercises you currently require:
 
@@ -89,11 +155,32 @@ For the basic docker exercises you currently require:
 You can install it by doing:
 
 ```bash
-docker run -p 8080:8080 jeroenwillemsen/wrongsecrets:latest-no-vault
+docker run -p 8080:8080 -p 8090:8090 jeroenwillemsen/wrongsecrets:latest-no-vault
 ```
 
-Now you can try to find the secrets by means of solving the challenge offered at:
+**🚀 Want to try the bleeding-edge version?**
 
+If you want to see what's coming in the next release, you can use our automatically-built master container:
+
+```bash
+docker run -p 8080:8080 -p 8090:8090 ghcr.io/owasp/wrongsecrets/wrongsecrets-master:latest-master
+```
+
+⚠️ **Warning**: This is a development version built from the latest master branch and may contain experimental features or instabilities.
+
+**📝 Note on Ports:**
+- Port **8080**: Main application (challenges 0-73)
+- Port **8090**: MCP server (required for Challenge 60)
+
+**📝 Note on Challenge 62 (Google Drive MCP):**
+Challenge 62 requires a Google Service Account to be configured for full functionality. See [docs/CHALLENGE62_GOOGLE_DRIVE_SETUP.md](docs/CHALLENGE62_GOOGLE_DRIVE_SETUP.md) for setup instructions. Without configuration, the challenge will show a placeholder message.
+
+Now you can try to find the secrets by means of solving the challenge offered at the links below
+<details>
+    <summary>all the links for docker challenges (click triangle to open the block).
+    </summary>
+
+-   [localhost:8080/challenge/challenge-0](http://localhost:8080/challenge/challenge-0)
 -   [localhost:8080/challenge/challenge-1](http://localhost:8080/challenge/challenge-1)
 -   [localhost:8080/challenge/challenge-2](http://localhost:8080/challenge/challenge-2)
 -   [localhost:8080/challenge/challenge-3](http://localhost:8080/challenge/challenge-3)
@@ -130,6 +217,36 @@ Now you can try to find the secrets by means of solving the challenge offered at
 -   [localhost:8080/challenge/challenge-41](http://localhost:8080/challenge/challenge-41)
 -   [localhost:8080/challenge/challenge-42](http://localhost:8080/challenge/challenge-42)
 -   [localhost:8080/challenge/challenge-43](http://localhost:8080/challenge/challenge-43)
+-   [localhost:8080/challenge/challenge-49](http://localhost:8080/challenge/challenge-49)
+-   [localhost:8080/challenge/challenge-50](http://localhost:8080/challenge/challenge-50)
+-   [localhost:8080/challenge/challenge-51](http://localhost:8080/challenge/challenge-51)
+-   [localhost:8080/challenge/challenge-52](http://localhost:8080/challenge/challenge-52)
+-   [localhost:8080/challenge/challenge-54](http://localhost:8080/challenge/challenge-54)
+-   [localhost:8080/challenge/challenge-55](http://localhost:8080/challenge/challenge-55)
+-   [localhost:8080/challenge/challenge-56](http://localhost:8080/challenge/challenge-56)
+-   [localhost:8080/challenge/challenge-57](http://localhost:8080/challenge/challenge-57)
+-   [localhost:8080/challenge/challenge-58](http://localhost:8080/challenge/challenge-58)
+-   [localhost:8080/challenge/challenge-59](http://localhost:8080/challenge/challenge-59)
+-   [localhost:8080/challenge/challenge-60](http://localhost:8080/challenge/challenge-60)
+-   [localhost:8080/challenge/challenge-61](http://localhost:8080/challenge/challenge-61)
+-   [localhost:8080/challenge/challenge-62](http://localhost:8080/challenge/challenge-62)
+-   [localhost:8080/challenge/challenge-63](http://localhost:8080/challenge/challenge-63)
+-   [localhost:8080/challenge/challenge-64](http://localhost:8080/challenge/challenge-64)
+-   [localhost:8080/challenge/challenge-65](http://localhost:8080/challenge/challenge-65)
+-   [localhost:8080/challenge/challenge-66](http://localhost:8080/challenge/challenge-66)
+-   [localhost:8080/challenge/challenge-68](http://localhost:8080/challenge/challenge-68)
+-   [localhost:8080/challenge/challenge-69](http://localhost:8080/challenge/challenge-69)
+-   [localhost:8080/challenge/challenge-70](http://localhost:8080/challenge/challenge-70)
+-   [localhost:8080/challenge/challenge-71](http://localhost:8080/challenge/challenge-71)
+-   [localhost:8080/challenge/challenge-72](http://localhost:8080/challenge/challenge-72)
+-   [localhost:8080/challenge/challenge-73](http://localhost:8080/challenge/challenge-73)
+-   [localhost:8080/challenge/challenge-76](http://localhost:8080/challenge/challenge-76)
+-   [localhost:8080/challenge/challenge-78](http://localhost:8080/challenge/challenge-78)
+-   [localhost:8080/challenge/challenge-79](http://localhost:8080/challenge/challenge-79)
+-   [localhost:8080/challenge/challenge-80](http://localhost:8080/challenge/challenge-80)
+-   [localhost:8080/challenge/challenge-81](http://localhost:8080/challenge/challenge-81)
+-   [localhost:8080/challenge/challenge-82](http://localhost:8080/challenge/challenge-82)
+</details>
 
 Note that these challenges are still very basic, and so are their explanations. Feel free to file a PR to make them look
 better ;-).
@@ -151,13 +268,61 @@ Want to deploy yourself with Render? Click the button below:
 ### Running these on Railway
 *status: maintained by [alphasec.io](https://github.com/alphasecio)*
 
-If you want to host WrongSecrets on Railway, you can do so by deploying [this one-click template](https://railway.app/new/template/7pnwRj). Railway does not offer an always-free plan anymore, but the free trial is good enough to test-drive this before you decide to upgrade. If you need a step-by-step companion guide, see [this blog post](https://alphasec.io/test-your-secret-management-skills-with-owasp-wrongsecrets/).
+If you want to host WrongSecrets on Railway, you can do so by deploying [this one-click template](https://railway.com/deploy/McqJ_j?referralCode=I07F1). Railway does not offer an always-free plan anymore, but the free trial is good enough to test-drive this before you decide to upgrade. If you need a step-by-step companion guide, see [this blog post](https://alphasec.io/test-your-secret-management-skills-with-owasp-wrongsecrets/).
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template/7pnwRj)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/McqJ_j?referralCode=I07F1j)
+
+
+### Running these on Fly
+*status: experimental*
+
+You can run the app on the Fly.io free tier ($5,- free credits per month):
+
+1. Create a Fly.io account.
+2. Install the Fly CLI.
+3. Clone the WrongSecrets repository, in terminal, run: `git clone https://github.com/OWASP/wrongsecrets.git && cd wrongsecrets`
+4. Launch your application: from terminal: `fly launch --from https://github.com/OWASP/wrongsecrets`
+5. Follow the prompts to create your own Fly.io application and deploy it.
+
+Once deployed, your WrongSecrets instance will be available at:
+
+https://<your-app-name>.fly.dev . You can set a new deployment name in the `fly.toml` file.
+
+
+### Running these on Vercel
+
+WrongSecrets can be deployed to Vercel using its container runtime. The
+repository includes `Dockerfile.vercel`, which reuses the published
+`latest-no-vault` WrongSecrets image and configures Spring Boot to listen on
+the port supplied by Vercel.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FOWASP%2Fwrongsecrets&project-name=wrongsecrets)
+
+1. Click **Deploy with Vercel** and import the WrongSecrets repository.
+2. Select the repository's root directory as the project root.
+3. Deploy. Vercel detects `Dockerfile.vercel` automatically; no `vercel.json`
+   or separate Docker build command is required.
+
+Vercel container deployments run as stateless, autoscaling Functions and can
+scale down when idle. Do not rely on local files or in-memory state persisting
+between requests. The Vercel container runtime is billed according to Vercel's
+Function usage and plan limits; it is not an unlimited always-on VM.
+
+**Important:** WrongSecrets is intentionally vulnerable and contains
+deliberately exposed secrets. Treat a public deployment as an intentionally
+vulnerable training target. Do not put real credentials, private data, or
+production integrations into it. The Vercel deployment uses the no-Vault
+image; challenges that require Vault, Kubernetes, or other external
+infrastructure are not provided by this single-container deployment.
+
+See the [Vercel Docker/container documentation](https://vercel.com/kb/guide/docker)
+and [Vercel pricing](https://vercel.com/pricing) for current runtime behavior,
+limits, and costs.
+
 
 ## Basic K8s exercise
 
-_Can be used for challenges 1-6, 8, 12-43, 48_
+_Can be used for challenges 0-6, 8, 12-43, 48-72, 74_
 
 ### Minikube based
 
@@ -173,6 +338,7 @@ The K8S setup currently is based on using Minikube for local fun. You can use th
     kubectl apply -f k8s/secrets-config.yml
     kubectl apply -f k8s/secrets-secret.yml
     kubectl apply -f k8s/challenge33.yml
+    kubectl apply -f k8s/challenge53/secret-challenge53.yml
     echo "Setting up the bitnami sealed secret controler"
     kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.27.0/controller.yaml
     kubectl apply -f k8s/sealed-secret-controller.yaml
@@ -180,7 +346,8 @@ The K8S setup currently is based on using Minikube for local fun. You can use th
     kubectl delete pod -n kube-system -l name=sealed-secrets-controller
     kubectl create -f k8s/sealed-challenge48.json
     echo "finishing up the sealed secret controler part"
-    wait 10 #or check whether secret48 is there
+    kubectl -n kube-system wait --for=condition=ready pod -l name=sealed-secrets-controller --timeout=60s
+    kubectl wait --for=create secret/secret48 --timeout=60s
     kubectl apply -f k8s/secret-challenge-deployment.yml
     while [[ $(kubectl get pods -l app=secret-challenge -o 'jsonpath={..status.conditions[?(@.type=="Ready")].status}') != "True" ]]; do echo "waiting for secret-challenge" && sleep 2; done
     kubectl expose deployment secret-challenge --type=LoadBalancer --port=8080
@@ -199,6 +366,7 @@ now you can use the provided IP address and port to further play with the K8s va
 -   [localhost:8080/challenge/challenge-6](http://localhost:8080/challenge/challenge-6)
 -   [localhost:8080/challenge/challenge-33](http://localhost:8080/challenge/challenge-33)
 -   [localhost:8080/challenge/challenge-48](http://localhost:8080/challenge/challenge-48)
+-   [localhost:8080/challenge/challenge-53](http://localhost:8080/challenge/challenge-53)
 
 ### k8s based
 
@@ -214,7 +382,8 @@ Want to run vanilla on your own k8s? Use the commands below:
     kubectl delete pod -n kube-system -l name=sealed-secrets-controller
     kubectl create -f k8s/sealed-challenge48.json
     echo "finishing up the sealed secret controler part"
-    wait 10 #or check whether secret48 is there
+    kubectl -n kube-system wait --for=condition=ready pod -l name=sealed-secrets-controller --timeout=60s
+    kubectl wait --for=create secret/secret48 --timeout=60s
     kubectl apply -f k8s/challenge33.yml
     kubectl apply -f k8s/secret-challenge-deployment.yml
     while [[ $(kubectl get pods -l app=secret-challenge -o 'jsonpath={..status.conditions[?(@.type=="Ready")].status}') != "True" ]]; do echo "waiting for secret-challenge" && sleep 2; done
@@ -232,7 +401,7 @@ now you can use the provided IP address and port to further play with the K8s va
 
 ## Vault exercises with minikube
 
-_Can be used for challenges 1-8, 12-48_
+_Can be used for challenges 0-8, 12-46, 48-72_
 Make sure you have the following installed:
 
 -   minikube with docker (or comment out line 8 and work at your own k8s setup),
@@ -240,17 +409,17 @@ Make sure you have the following installed:
 -   helm [Install from here](https://helm.sh/docs/intro/install/),
 -   kubectl [Install from here](https://kubernetes.io/docs/tasks/tools/),
 -   jq [Install from here](https://stedolan.github.io/jq/download/),
--   vault [Install from here](https://www.vaultproject.io/downloads),
+-   vault [Install from here](https://developer.hashicorp.com/vault/install),
 -   grep, Cat, and Sed
 
-Run `./k8s-vault-minikube-start.sh`, when the script is done, then the challenges will wait for you at <http://localhost:8080> . This will allow you to run challenges 1-8, 12-48.
+Run `./k8s-vault-minikube-start.sh`, when the script is done, then the challenges will wait for you at <http://localhost:8080> . This will allow you to run challenges 0-8, 12-66.
 
 When you stopped the `k8s-vault-minikube-start.sh` script and want to resume the port forward run: `k8s-vault-minikube-resume.sh`.
 This is because if you run the start script again it will replace the secret in the vault and not update the secret-challenge application with the new secret.
 
 ## Cloud Challenges
 
-_Can be used for challenges 1-48_
+_Can be used for challenges 0-72_
 
 **READ THIS**: Given that the exercises below contain IAM privilege escalation exercises,
 never run this on an account which is related to your production environment or can influence your account-over-arching
@@ -311,34 +480,54 @@ Contributors:
 
 - [Nanne Baars @nbaars](https://www.github.com/nbaars)
 - [Marcin Nowak @drnow4u](https://www.github.com/drnow4u)
-- [Rodolfo Cabral Neves @roddas](https://www.github.com/roddas)
-- [Osama Magdy @osamamagdy](https://www.github.com/osamamagdy)
-- [Shubham Patel @Shubham-Patel07](https://www.github.com/Shubham-Patel07)
-- [Divyanshu Dev @Novice-expert](https://www.github.com/Novice-expert)
-- [Tibor Hercz @tiborhercz](https://www.github.com/tiborhercz)
+- [Rodolfo Neves @roddas](https://www.github.com/roddas)
+- [O @osamamagdy](https://www.github.com/osamamagdy)
+- [Pastekitoo @Pastekitoo](https://www.github.com/Pastekitoo)
+- [Sandeep @youknowme19](https://www.github.com/youknowme19)
 - [za @za](https://www.github.com/za)
+- [Bhushan Agrawal  @bhushan4work](https://www.github.com/bhushan4work)
+- [Divyanshu Dev @Novice-expert](https://www.github.com/Novice-expert)
+- [Anirban Ghosh @kekubhai](https://www.github.com/kekubhai)
+- [Tibor Hercz @tiborhercz](https://www.github.com/tiborhercz)
+- [sandeshkuldharme1 @sandeshkuldharme1](https://www.github.com/sandeshkuldharme1)
+- [Shubham Patel @Shubham-Patel07](https://www.github.com/Shubham-Patel07)
+- [Adarsh A @adarsh-a-tw](https://www.github.com/adarsh-a-tw)
 - [Chris Elbring Jr. @neatzsche](https://www.github.com/neatzsche)
 - [Diamond Rivero @diamant3](https://www.github.com/diamant3)
 - [Norbert Wolniak @nwolniak](https://www.github.com/nwolniak)
-- [Adarsh A @adarsh-a-tw](https://www.github.com/adarsh-a-tw)
+- [Jeffrey Zhu @Jeffy123-zhu](https://www.github.com/Jeffy123-zhu)
+- [Robert Felber @rfelber](https://www.github.com/rfelber)
 - [Filip Chyla @fchyla](https://www.github.com/fchyla)
-- [Turjo Chowdhury @turjoc120](https://www.github.com/turjoc120)
+- [Seershan Mitra @seershan](https://www.github.com/seershan)
 - [Vineeth Jagadeesh @djvinnie](https://www.github.com/djvinnie)
 - [Dmitry Litosh @Dlitosh](https://www.github.com/Dlitosh)
-- [Josh Grossman @tghosth](https://www.github.com/tghosth)
+- [Mahaputra Ilham Awal @mahaputrailhamawal](https://www.github.com/mahaputrailhamawal)
+- [Turjo Chowdhury @turjoc120](https://www.github.com/turjoc120)
+- [Prakhar Gupta @prx-my](https://www.github.com/prx-my)
+- [SndR @SndR85](https://www.github.com/SndR85)
 - [alphasec @alphasecio](https://www.github.com/alphasecio)
 - [CaduRoriz @CaduRoriz](https://www.github.com/CaduRoriz)
+- [Josh Grossman @tghosth](https://www.github.com/tghosth)
+- [Miracle Owolabi @ArksherX](https://www.github.com/ArksherX)
 - [Madhu Akula @madhuakula](https://www.github.com/madhuakula)
 - [Mike Woudenberg @mikewoudenberg](https://www.github.com/mikewoudenberg)
 - [Spyros @northdpole](https://www.github.com/northdpole)
+- [Satyam Pandey @SatyamPandey-07](https://www.github.com/SatyamPandey-07)
+- [Muhammad Moeed Ur Rehman Khan @moeedrehman135](https://www.github.com/moeedrehman135)
 - [RubenAtBinx @RubenAtBinx](https://www.github.com/RubenAtBinx)
-- [Jeff Tong @Wind010](https://www.github.com/Wind010)
-- [Fern @f3rn0s](https://www.github.com/f3rn0s)
-- [Shlomo Zalman Heigh @szh](https://www.github.com/szh)
-- [Rick M @kingthorin](https://www.github.com/kingthorin)
-- [Nicolas Humblot @nhumblot](https://www.github.com/nhumblot)
-- [Danny Lloyd @dannylloyd](https://www.github.com/dannylloyd)
 - [Alex Bender @alex-bender](https://www.github.com/alex-bender)
+- [Arpit Jain @arpitjain099](https://www.github.com/arpitjain099)
+- [Astra Intelligence Labs @astra-intelligence](https://www.github.com/astra-intelligence)
+- [Tuer·maimaitiaili Ba @bte808](https://www.github.com/bte808)
+- [Danny Lloyd @dannylloyd](https://www.github.com/dannylloyd)
+- [Fern @f3rn0s](https://www.github.com/f3rn0s)
+- [Rick M @kingthorin](https://www.github.com/kingthorin)
+- [Bobo @lb1192176991-lab](https://www.github.com/lb1192176991-lab)
+- [Nicolas Humblot @nhumblot](https://www.github.com/nhumblot)
+- [Shivam Saini @shivam-saini18](https://www.github.com/shivam-saini18)
+- [Simranjit8933 @Simranjit8933](https://www.github.com/Simranjit8933)
+- [Shlomo Zalman Heigh @szh](https://www.github.com/szh)
+- [Jeff Tong @Wind010](https://www.github.com/Wind010)
 
 Testers:
 
@@ -347,11 +536,17 @@ Testers:
 - [Marc Chang Sing Pang @mchangsp](https://www.github.com/mchangsp)
 - [Vineeth Jagadeesh @djvinnie](https://www.github.com/djvinnie)
 
+Translators:
+
+- [LittlePrimate @LittlePrimate](https://www.github.com/LittlePrimate)
+- [S3DFX-CYBER @S3DFX-CYBER](https://www.github.com/S3DFX-CYBER)
+- [Bhushan Agrawal @bhushan4work](https://www.github.com/bhushan4work)
+
 Special thanks:
 
 - [Madhu Akula @madhuakula @madhuakula](https://www.github.com/madhuakula)
 - [Nanne Baars @nbaars @nbaars](https://www.github.com/nbaars)
-- [Björn Kimminich @bkimminich](https://www.github.com/bkimminich)
+- [Bjorn Kimminich @bkimminich](https://www.github.com/bkimminich)
 - [Dan Gora @devsecops](https://www.github.com/devsecops)
 - [Xiaolu Dai @saragluna](https://www.github.com/saragluna)
 - [Jonathan Giles @jonathanGiles](https://www.github.com/jonathanGiles)
@@ -365,7 +560,7 @@ We would like to thank the following parties for helping us out:
 
 [GitGuardian](https://www.gitguardian.com/) for their sponsorship which allows us to pay the bills for our cloud-accounts.
 
-[![jetbrains_logo.png](images/jetbrains_logo.png)](https://www.jetbrains.com/)
+[![JetBrains logo.](https://www.jetbrains.com/company/brand/img/logo_jb_dos_3.svg)](https://jb.gg/OpenSource)
 
 [Jetbrains](https://www.jetbrains.com/) for licensing an instance of Intellij IDEA Ultimate edition to the project leads. We could not have been this fast with the development without it!
 
@@ -392,6 +587,20 @@ As tons of secret detection tools are coming up for both Docker and Git, we are 
 Want to know if your tool detects everything? We will keep track of the embedded secrets in [this issue](https://github.com/OWASP/wrongsecrets/issues/201) and have a [branch](https://github.com/OWASP/wrongsecrets/tree/experiment-bed) in which we put additional secrets for your tool to detect.
 The branch will contain a Docker container generation script using which you can eventually test your container secret scanning.
 
+### Automated Secret Scanner Comparison
+
+We now provide an automated GitHub Action workflow that benchmarks multiple secret scanning tools against the WrongSecrets codebase. The [Secret Scanner Comparison workflow](/.github/workflows/scanner-comparison.yml) tests 7 different tools:
+
+- **TruffleHog** - Docker-based secret scanner
+- **git-secrets** - AWS Labs' git hook scanner
+- **gitleaks** - High-performance Go-based scanner
+- **detect-secrets** - Yelp's enterprise scanner
+- **gittyleaks** - Python-based pattern detector
+- **whispers** - Skyscanner's structured scanner
+- **trufflehog3** - Python version of TruffleHog
+
+The workflow runs weekly and provides a comparison table showing how many secrets each tool detects, helping you understand the relative effectiveness of different secret scanning tools. See [docs/scanner-comparison.md](/docs/scanner-comparison.md) for more details on running and interpreting the results.
+
 ## CTF
 
 We have 3 ways of playing CTFs:
@@ -413,10 +622,12 @@ Initial creation of the zip file for CTFD requires you to visit [https://wrongse
 Follow the following steps:
 
 ```shell
-    npm install -g juice-shop-ctf-cli@9.1.0
-    juice-shop-ctf #choose ctfd and https://wrongsecrets-ctf.herokuapp.com as domain. No trailing slash! The key is 'TRwzkRJnHOTckssAeyJbysWgP!Qc2T', feel free to enable hints. We do not support snippets or links/urls to code or hints.
-    docker run -p 8001:8000 -it ctfd/ctfd:3.4.3
+    npm install -g juice-shop-ctf-cli@12.0.0
+    juice-shop-ctf #choose ctfd and https://wrongsecrets-ctf.herokuapp.com as domain. No trailing slash! The key is 'TRwzkRJnHOTckssAeyJbysWgP!Qc2T', feel free to enable hints.
+    docker run -p 8001:8000 -it ctfd/ctfd:3.7.4
 ```
+
+> **Note:** Hints can only be generated if the WrongSecrets instance has hints enabled (`HINTS_ENABLED=true`). The Heroku CTF instance ([https://wrongsecrets-ctf.herokuapp.com](https://wrongsecrets-ctf.herokuapp.com)) runs with `HINTS_ENABLED=false`, so selecting "Free hints" or "Paid hints" will result in an empty hints list. To generate hints, run your own instance with `HINTS_ENABLED=true`.
 
 Now visit the CTFD instance at [http://localhost:8001](http://localhost:8001) and setup your CTF.
 Then use the administrative backup function to import the zipfile you created with the juice-shop-ctf command.
@@ -474,13 +685,76 @@ Want to check why something in vault is not working in kubernetes? Do `kubectl e
 We have CycloneDX and OWASP Dependency-check integrated to check dependencies for vulnerabilities.
 You can use the OWASP Dependency-checker by calling `mvn dependency-check:aggregate` and `mvn cyclonedx:makeBom` to use CycloneDX to create an SBOM.
 
+### Dependency-Check Maven Plugin Configuration
+
+OWASP WrongSecrets uses the [`dependency-check-maven`](https://jeremylong.github.io/DependencyCheck/dependency-check-maven/index.html) plugin to automatically scan project dependencies for known vulnerabilities (CVEs).
+
+#### How It Works
+
+- The plugin runs during the Maven build (`./mvnw clean install`) and checks all dependencies against public vulnerability databases.
+- By default, it uses the NVD (National Vulnerability Database) and can also use OSS Index for additional coverage.
+
+#### Configuration Highlights
+
+The plugin is configured in `pom.xml` under the `<build><plugins>` section:
+
+```xml
+<plugin>
+  <groupId>org.owasp</groupId>
+  <artifactId>dependency-check-maven</artifactId>
+  <version>${dependency-check-maven.version}</version>
+  <configuration>
+    <nvdApiKey>...</nvdApiKey>
+    <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
+    <ossIndexServerId>ossindex</ossIndexServerId>
+    <ossIndexAnalyzerEnabled>true</ossIndexAnalyzerEnabled> <!-- SET THIS TO FALSE IF YOU HAVE NO SONATYPE ACCOUNT! -->
+  </configuration>
+  <executions>
+    <execution>
+      <goals>
+        <goal>check</goal>
+      </goals>
+    </execution>
+  </executions>
+</plugin>
+```
+
+- **nvdApiKey**: API key for accessing the NVD database (recommended for faster and more reliable scans).
+- **ossIndexServerId**: References credentials in your Maven `settings.xml` for OSS Index (see below).
+- **ossIndexAnalyzerEnabled**: Set to `true` to enable OSS Index scanning. If you encounter authentication errors (401), set this to `false` to disable OSS Index.
+
+#### Authenticating with OSS Index
+
+To use OSS Index, you need to add your credentials to your Maven `settings.xml`:
+
+```xml
+<servers>
+  <server>
+    <id>ossindex</id>
+    <username>YOUR_OSSINDEX_USERNAME</username>
+    <password>YOUR_OSSINDEX_API_TOKEN</password>
+  </server>
+</servers>
+```
+
+Replace `YOUR_OSSINDEX_USERNAME` and `YOUR_OSSINDEX_API_TOKEN` with your OSS Index account details.
+
+#### Troubleshooting
+
+- If you see `401 Unauthorized` errors for OSS Index, check your credentials or disable OSS Index by setting `<ossIndexAnalyzerEnabled>false</ossIndexAnalyzerEnabled>` in `pom.xml`.
+- You can always run the build without OSS Index if you prefer only NVD-based scanning.
+
+#### More Info
+
+See [Dependency-Check Maven Plugin Documentation](https://jeremylong.github.io/DependencyCheck/dependency-check-maven/index.html) for advanced configuration options.
+
 ### Get the project started in IntelliJ IDEA
 
-Requirements: make sure you have the following tools installed: [Docker](https://www.docker.com/products/docker-desktop/), [Java22 JDK](https://jdk.java.net/22/), [NodeJS 20](https://nodejs.org/en/download/current) and [IntelliJ IDEA](https://www.jetbrains.com/idea/download).
+Requirements: make sure you have the following tools installed: [Docker](https://www.docker.com/products/docker-desktop/), [Java27 JDK](https://jdk.java.net/26/), [NodeJS 26](https://nodejs.org/en/download/current) and [IntelliJ IDEA](https://www.jetbrains.com/idea/download).
 
 1. Fork and clone the project as described in the [documentation](https://github.com/OWASP/wrongsecrets/blob/master/CONTRIBUTING.md).
 2. Import the project in IntelliJ (e.g. import as mvn project / local sources)
-3. Go to the project settings and make sure it uses Java22 (And that the JDK can be found)
+3. Go to the project settings and make sure it uses Java27 (And that the JDK can be found)
 4. Go to the IDE settings>Language & Frameworks > Lombok and make sure Lombok processing is enabled
 5. Open the Maven Tab in your IDEA and run "Reload All Maven Projects" to make the system sync and download everything. Next, in that same tab use the "install" option as part of the OWASP WrongSecrets Lifecycle to genereate the asciidoc and such.
 6. Now run the `main` method in `org.owasp.wrongsecrets.WrongSecretsApplication.java`. This should fail with a stack trace.
@@ -530,7 +804,7 @@ If you have made some changes to the codebase or added a new challenge and would
    - Note: Do you want to run this on your minikube? then first run `eval $(minikube docker-env)`.
 4. Follow any instructions given, you made need to install/change packages.
 5. Run the newly created container:
-  - to running locally: `docker run -p 8080:8080 jeroenwillemsen/wrongsecrets:local-test-no-vault`
+  - to running locally: `docker run -p 8080:8080 -p 8090:8090 jeroenwillemsen/wrongsecrets:local-test-no-vault`
   - to run it on your minikube: use the container `jeroenwillemsen/wrongsecrets:local-test-k8s-vault` in your deployment definition.
   - to run it with Vault on your minikube: use the container `jeroenwillemsen/wrongsecrets:local-test-local-vault` in your deployment definition.
 
@@ -541,6 +815,28 @@ We currently have 2 different test-suites, both fired with `./mvnw test`.
 - A cypress test suite, integrated by means of a junit test, located at [`test/e2e` folder](src/test/e2e) with output stored at [`target/test-classes/e2e/cypress/reports/`](target/test-classes/e2e/cypress/reports/). See the [cypress readme](src/test/e2e/cypress/README.md) for more details.
 
 Note: You can do a full roundtrip of cleaning, building, and testing with `./mvnw clean install`.
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+**Docker Issues:**
+- **Port already in use**: Change the port mapping: `docker run -p 8081:8080 -p 8091:8090 jeroenwillemsen/wrongsecrets:latest-no-vault`
+- **Docker not found**: Make sure Docker is installed and running
+- **Permission denied**: On Linux, you might need to add your user to the docker group
+
+**Browser Issues:**
+- **Can't access localhost:8080**: Check if Docker container is running with `docker ps`
+- **Challenges not loading**: Clear browser cache or try incognito mode
+
+**Kubernetes Issues:**
+- **Minikube won't start**: Try `minikube delete` then `minikube start`
+- **Pods stuck in pending**: Check resources with `kubectl describe pod <pod-name>`
+
+**Need Help?**
+- Check our [GitHub Issues](https://github.com/OWASP/wrongsecrets/issues)
+- Join us on [OWASP Slack](https://owasp.slack.com/archives/C02KQ7D9XHR)
+- Review the [Support](#support) section
 
 ## Want to play, but are not allowed to install the tools?
 
@@ -590,7 +886,7 @@ If you want to run WrongSecrets but without certain challenges you don't want to
 *_NOTE_* Please note that we do not deliver any support to your fork when you follow the process below. Please understand that license and copyright of the original application remain intact for your Fork.
 
 Requirements:
-- Have the JDK of Java 22 installed;
+- Have the JDK of Java 27 installed;
 - Have an account at a registry to which you can push your variant of the WrongSecrets container;
 
 Here are the steps you have to follow to create your own release of WrongSecrets with certain challenges disabled:
@@ -602,8 +898,8 @@ Here are the steps you have to follow to create your own release of WrongSecrets
 ```sh
    docker buildx create --name mybuilder
    docker buildx use mybuilder
-   docker buildx build --platform linux/amd64,linux/arm64 -t <registry/container-name>:<yourtag>-no-vault --build-arg "argBasedPassword='this is on your command line'" --build-arg "PORT=8081" --build-arg "argBasedVersion=<yourtag>" --build-arg "spring_profile=without-vault" --push
-   docker buildx build --platform linux/amd64,linux/arm64 -t <registry/container-name>:<yourtag>-kubernetes-vault--build-arg "argBasedPassword='this is on your command line'" --build-arg "PORT=8081" --build-arg "argBasedVersion=<yourtag>" --build-arg "spring_profile=kubernetes-vault" --push
+   docker buildx build --platform linux/amd64,linux/arm64 -t <registry/container-name>:<yourtag>-no-vault --build-arg "argBasedPassword='this is on your command line'" --build-arg "PORT=8081" --build-arg "argBasedVersion=<yourtag>" --build-arg "spring_profile=without-vault" --push .
+   docker buildx build --platform linux/amd64,linux/arm64 -t <registry/container-name>:<yourtag>-kubernetes-vault --build-arg "argBasedPassword='this is on your command line'" --build-arg "PORT=8081" --build-arg "argBasedVersion=<yourtag>" --build-arg "spring_profile=kubernetes-vault" --push .
 ```
 
 
@@ -615,4 +911,4 @@ Want to learn more? Checkout the sources below:
 -   [OWASP SAMM on Secret Management](https://owaspsamm.org/model/implementation/secure-deployment/stream-b/)
 -   [The secret detection topic at Github](https://github.com/topics/secrets-detection)
 -   [OWASP Secretsmanagement Cheatsheet](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Secrets_Management_Cheat_Sheet.md)
--   [OpenCRE on secrets management](https://www.opencre.org/cre/223-780?register=true&type=tool&tool_type=training&tags=secrets,training&description=With%20this%20app%2C%20we%20have%20packed%20various%20ways%20of%20how%20to%20not%20store%20your%20secrets.%20These%20can%20help%20you%20to%20realize%20whether%20your%20secret%20management%20is%20ok.%20The%20challenge%20is%20to%20find%20all%20the%20different%20secrets%20by%20means%20of%20various%20tools%20and%20techniques.%20Can%20you%20solve%20all%20the%2014%20challenges%3F&trk=flagship-messaging-web&messageThreadUrn=urn:li:messagingThread:2-YmRkNjRkZTMtNjRlYS00OWNiLWI2YmUtMDYwNzY3ZjI1MDcyXzAxMg==&lipi=urn:li:page:d_flagship3_feed;J58Sgd80TdanpKWFMH6z+w==)
+-   [OpenCRE on secrets management](https://www.opencre.org/cre/223-780?register=true&type=tool&tool_type=training&tags=secrets,training&description=With%20this%20app%2C%20we%20have%20packed%20various%20ways%20of%20how%20to%20not%20store%20your%20secrets.%20These%20can%20help%20you%20to%20realize%20whether%20your%20secret%20management%20is%20ok.%20The%20challenge%20is%20to%20find%20all%20the%20different%20secrets%20by%20means%20of%20various%20tools%20and%20techniques.%20Can%20you%20solve%20all%20the%2067%20challenges%3F&trk=flagship-messaging-web&messageThreadUrn=urn:li:messagingThread:2-YmRkNjRkZTMtNjRlYS00OWNiLWI2YmUtMDYwNzY3ZjI1MDcyXzAxMg==&lipi=urn:li:page:d_flagship3_feed;J58Sgd80TdanpKWFMH6z+w==)

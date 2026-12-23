@@ -1,24 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    vault.hashicorp.com/agent-inject: "true"
-    vault.hashicorp.com/tls-skip-verify: "true"
-    vault.hashicorp.com/namespace: "default"
-    vault.hashicorp.com/log-level: debug
-    vault.hashicorp.com/agent-inject-secret-challenge46: "secret/data/injected"
-    vault.hashicorp.com/agent-inject-template-challenge46: |
-      {{ with secret "/secret/data/injected" }}
-        {{ range $k, $v := .Data.data }}
-          {{ printf "echo %s=%s" $k $v }}
-        {{ end }}
-      {{ end }}
-    vault.hashicorp.com/agent-inject-secret-challenge47: "secret/data/codified"
-    vault.hashicorp.com/agent-inject-template-challenge47: |
-      {{ with secret "secret/data/codified" }}
-          export challenge47secret="isthiswhatweneed?"
-      {{ end }}
-    vault.hashicorp.com/role: "secret-challenge"
   labels:
     app: secret-challenge
     aadpodidbinding: wrongsecrets-pod-id
@@ -38,7 +20,25 @@ spec:
     type: RollingUpdate
   template:
     metadata:
-      creationTimestamp: "2020-10-28T20:21:04Z"
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/tls-skip-verify: "true"
+        vault.hashicorp.com/namespace: "default"
+        vault.hashicorp.com/log-level: debug
+        vault.hashicorp.com/agent-inject-secret-challenge46: "secret/data/injected"
+        vault.hashicorp.com/agent-inject-template-challenge46: |
+          {{ with secret "/secret/data/injected" }}
+            {{ range $k, $v := .Data.data }}
+              {{ printf "echo %s=%s" $k $v }}
+            {{ end }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-challenge47: "secret/data/codified"
+        vault.hashicorp.com/agent-inject-template-challenge47: |
+          {{ with secret "secret/data/codified" }}
+              export challenge47secret="isthiswhatweneed?"
+          {{ end }}
+        vault.hashicorp.com/role: "secret-challenge"
+      creationTimestamp: "2024-03-07T10:21:04Z"
       labels:
         app: secret-challenge
         aadpodidbinding: wrongsecrets-pod-id
@@ -61,11 +61,11 @@ spec:
             volumeAttributes:
               secretProviderClass: "azure-wrongsecrets-vault"
       containers:
-        - image: jeroenwillemsen/wrongsecrets:1.9.1-k8s-vault
+        - image: jeroenwillemsen/wrongsecrets:1.15.1RC7-83-k8s-vault
           imagePullPolicy: IfNotPresent
           name: secret-challenge
           command: ["/bin/sh"]
-          args: ["-c", "source /vault/secrets/challenge46 && source /vault/secrets/challenge47 && java -jar -Dspring.profiles.active=kubernetes-vault -Dspringdoc.swagger-ui.enabled=true -Dspringdoc.api-docs.enabled=true -D /application.jar"]
+          args: ["-c", "source /vault/secrets/challenge46 && source /vault/secrets/challenge47 && java -jar -Dspring.profiles.active=kubernetes-vault -Dspringdoc.swagger-ui.enabled=true -Dspringdoc.api-docs.enabled=true -D /application/application.jar"]
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -77,6 +77,8 @@ spec:
               type: RuntimeDefault
           ports:
             - containerPort: 8080
+              protocol: TCP
+            - containerPort: 8090
               protocol: TCP
           readinessProbe:
             httpGet:
@@ -142,6 +144,18 @@ spec:
               value: "http://vault.vault.svc.cluster.local:8200"
             - name: JWT_PATH
               value: "/var/run/secrets/kubernetes.io/serviceaccount/token"
+            - name: CHALLENGE_74_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: challenge74-secret
+                  key: CHALLENGE_74_SECRET
+            - name: CHALLENGE78_BACKUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: challenge78-backup-key
+                  key: CHALLENGE78_BACKUP_KEY
+            - name: LLAMA_URL
+              value: "http://challenge74-llama:1234"
           volumeMounts:
             - name: secrets-store-inline
               mountPath: "/mnt/secrets-store"

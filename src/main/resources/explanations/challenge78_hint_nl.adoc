@@ -1,0 +1,18 @@
+Gebruik de instructies voor de cloudprovider waarop WrongSecrets draait.
+
+Het opvragen van de objectlijst is geblokkeerd. Stel de URL samen vanuit het account dat je gebruikt. Het objectpad is altijd `backups/id_ed25519`.
+
+* AWS-bucket: `backupchallenge-<account-id>`. `<account-id>` is het 12-cijferige account-id. Deze opzet gebruikt regio `eu-west-1`, tenzij de deployment die heeft gewijzigd.
+* GCP-bucket: `backupchallenge-<project-id>`.
+* Azure-opslagaccount: `backupchallenge` plus de eerste 9 hexadecimale tekens van de SHA-1-hash van het subscription-id. De containernaam is `backupchallenge`.
+
+[source,shell]
+----
+AWS:   curl https://backupchallenge-<account-id>.s3.eu-west-1.amazonaws.com/backups/id_ed25519
+GCP:   curl https://storage.googleapis.com/backupchallenge-<project-id>/backups/id_ed25519
+Azure: curl https://backupchallenge<sha1-prefix>.blob.core.windows.net/backupchallenge/backups/id_ed25519
+----
+
+Terraform toont de exacte URL ook als `challenge78_backup_key_object_url`.
+
+Plak het volledige sleutelbestand in het antwoordveld, inclusief de regels `BEGIN` en `END`. Regeleinden, tabs en spaties worden bij de controle genegeerd.

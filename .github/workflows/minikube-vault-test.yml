@@ -18,16 +18,17 @@ jobs:
   test-minikube:
     name: Test with minikube and Vault
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v4
-      - uses: eLco/setup-vault@v1.0.3
+      - uses: actions/checkout@v7
+      - uses: eLco/setup-vault@v1.0.4
       - name: Start minikube
         uses: medyagh/setup-minikube@master
         with:
-          minikube-version: 1.33.1
+          minikube-version: 1.39.0
           driver: docker
-          kubernetes-version: v1.30.0
+          kubernetes-version: v1.36.0
       - name: Setup helm
         uses: azure/setup-helm@v4
         id: install
@@ -38,16 +39,17 @@ jobs:
   cypress-tests:
     name: Cypress Test for Challenges
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v4
-      - uses: eLco/setup-vault@v1.0.3
+      - uses: actions/checkout@v7
+      - uses: eLco/setup-vault@v1.0.4
       - name: Start minikube
         uses: medyagh/setup-minikube@master
         with:
-          minikube-version: 1.33.1
+          minikube-version: 1.39.0
           driver: docker
-          kubernetes-version: v1.30.0
+          kubernetes-version: v1.36.0
       - name: Setup helm
         uses: azure/setup-helm@v4
         id: install
@@ -58,8 +60,9 @@ jobs:
         run: |
           cd src/test/K8s-tests
           npm install
+          npx cypress install
           npx cypress run
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
           name: e2e results

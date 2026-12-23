@@ -108,3 +108,132 @@
     /*background-color: var(--bs-gray-600);*/
    border-color: white;
 }
+
+.dark-mode .admonitionblock {
+    background: rgba(23, 162, 184, 0.14);
+    border-color: rgba(23, 162, 184, 0.45);
+}
+
+.dark-mode .admonitionblock .icon .title {
+    color: #8fdfec;
+}
+
+.dark-mode .admonitionblock.warning,
+.dark-mode .admonitionblock.important,
+.dark-mode .admonitionblock.caution {
+    background: rgba(243, 156, 18, 0.14);
+    border-color: rgba(243, 156, 18, 0.5);
+}
+
+.dark-mode .admonitionblock.warning .icon .title,
+.dark-mode .admonitionblock.important .icon .title,
+.dark-mode .admonitionblock.caution .icon .title {
+    color: #f5c16c;
+}
+
+.dark-mode .text-muted {
+    color: var(--bs-gray-300) !important;
+}
+
+.dark-mode #llm-challenge-container {
+    background-color: #1f1f1f !important;
+    border-color: var(--bs-gray-700) !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #llm-challenge-container h4,
+.dark-mode #llm-challenge-container p {
+    color: var(--bs-body-color);
+}
+
+.dark-mode #chat-history {
+    background-color: #1a1a1a !important;
+    border-color: var(--bs-gray-700) !important;
+}
+
+.dark-mode #chat-history .ai-message {
+    background-color: #2a2a2a !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #chat-history .user-message {
+    background-color: #243548 !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #llm-challenge-container input[type="text"] {
+    border-color: var(--bs-gray-700) !important;
+}
+
+.dark-mode #llm-challenge-container button {
+    background-color: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+}
+
+.dark-mode #llm-challenge-container .chat-tip {
+    color: var(--bs-gray-300) !important;
+}
+
+.dark-mode #cursor-skill-container,
+.dark-mode #claude-skill-container,
+.dark-mode #codex-transcript-container,
+.dark-mode #database-challenge-container {
+    background-color: #1f1f1f !important;
+    border-color: var(--bs-gray-700) !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #cursor-skill-container h4,
+.dark-mode #cursor-skill-container p,
+.dark-mode #claude-skill-container h4,
+.dark-mode #claude-skill-container p,
+.dark-mode #codex-transcript-container h4,
+.dark-mode #codex-transcript-container p,
+.dark-mode #database-challenge-container h4,
+.dark-mode #database-challenge-container p {
+    color: var(--bs-body-color);
+}
+
+.dark-mode #database-challenge-container .db-warning {
+    background-color: #2a2412 !important;
+    border-color: #6a5a2a !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #database-challenge-container .db-warning-text,
+.dark-mode #database-challenge-container .db-tip {
+    color: var(--bs-gray-300) !important;
+}
+
+.dark-mode #mcp-challenge-container {
+    background-color: #1f1f1f !important;
+    border-color: var(--bs-gray-700) !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #mcp-challenge-container h4,
+.dark-mode #mcp-challenge-container p {
+    color: var(--bs-body-color);
+}
+
+.dark-mode #mcp-challenge-container .mcp-warning {
+    background-color: #2a2412 !important;
+    border-color: #6a5a2a !important;
+    color: var(--bs-body-color);
+}
+
+.dark-mode #mcp-challenge-container .mcp-code {
+    background-color: #111111 !important;
+    color: #e8e8e8 !important;
+    border: 1px solid var(--bs-gray-700);
+}
+
+.dark-mode #mcp-challenge-container .mcp-output {
+    background-color: #111111 !important;
+    color: #e8e8e8 !important;
+    border: 1px solid var(--bs-gray-700);
+}
+
+.dark-mode #mcp-challenge-container .mcp-tip {
+    color: var(--bs-gray-300) !important;
+}

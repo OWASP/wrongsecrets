@@ -51,7 +51,12 @@ public class SecurityConfig {
     http.csrf(
         csrf ->
             csrf.ignoringRequestMatchers(
-                "/canaries/tokencallback", "/canaries/tokencallbackdebug", "/token"));
+                "/canaries/tokencallback",
+                "/canaries/tokencallbackdebug",
+                "/token",
+                "/mcp",
+                "/api/challenge/74/chat",
+                "/mcp62"));
   }
 
   private void configureBasicAuthentication(HttpSecurity http, List<BasicAuthentication> auths)
@@ -76,7 +81,7 @@ public class SecurityConfig {
                 && request.getHeader("x-forwarded-proto") != null;
           }
         };
-    http.requiresChannel(channel -> channel.requestMatchers(requestMatcher).requiresSecure())
+    http.redirectToHttps(channel -> channel.requestMatchers(requestMatcher))
         .portMapper(configurer -> configurer.portMapper(portMapper));
   }
 }

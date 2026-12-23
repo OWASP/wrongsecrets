@@ -1,0 +1,26 @@
+=== Le secret dans le magasin vectoriel
+
+Une équipe de développement a versé ses runbooks dans une recherche RAG. Autre chose est entré avec eux.
+
+[NOTE]
+====
+Le point d'accès et tous les identifiants de ce challenge sont fictifs. Rien n'est
+envoyé sur le réseau : l'application convertit les fragments en embeddings et les
+indexe dans son propre index vectoriel en mémoire au démarrage, puis ne fait que
+chercher dans celui-ci.
+====
+
+La génération augmentée par récupération (RAG) répond à une question en cherchant
+des passages dans un magasin vectoriel, puis en les donnant à un modèle de langage.
+Le magasin conserve le texte original de chaque fragment. Une recherche renvoie ce texte.
+
+Cette équipe a indexé des runbooks, des comptes rendus et une documentation API
+brouillon dans un magasin que l'application expose sans authentification :
+
++++<a href="/rag/search" th:href="${baseUrl} + '/rag/search'" th:text="${baseUrl} + '/rag/search'">/rag/search</a>+++
+
+Le point d'accès accepte un paramètre `q` optionnel. Sans requête, il renvoie
+chaque fragment indexé. Un fragment contient encore une note de brouillon avec
+l'identifiant du travail d'embedding nocturne.
+
+Ouvrez la recherche, lisez les fragments et soumettez l'identifiant que vous trouvez.

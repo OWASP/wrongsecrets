@@ -1,0 +1,19 @@
+=== Hinweis für Challenge 80
+
+Der Schlüssel steht nicht im Quelltext. Beide Nachrichten beginnen mit denselben 12 IV-Bytes.
+
+1. Dekodiere beide Blobs aus Base64.
+2. Entferne die ersten 12 Bytes (die IV) und die letzten 16 Bytes (den GCM-Tag).
+3. XOR die beiden Ciphertexts miteinander und danach mit `This plaintext is not secret!`.
+4. Reiche die entstandene Zeichenkette ein.
+
+[source,python]
+----
+import base64
+
+known = b"This plaintext is not secret!"
+message_a = base64.b64decode("AAAAAAAAAAAAAAABO6QEsDYxOTM/P3WvXfOWmwrtTj8AOm7qlnge+Ja03VceRDd1rQYIaFjMkyS9")
+message_b = base64.b64decode("AAAAAAAAAAAAAAABHakYsHMleDw5P2KvCOvTkxK+DSQcfzD8kGkJ6cNC+oYy0VkVftw+0L2CDGS5")
+secret = bytes(p ^ a ^ b for p, a, b in zip(known, message_a[12:-16], message_b[12:-16]))
+print(secret.decode())
+----

@@ -24,11 +24,17 @@ provider "azurerm" {
       recover_soft_deleted_secrets          = false
     }
   }
+  #requieres to export ARM_SUBSCRIPTION_ID=00000000-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+  # subscription_id = "00000000-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 
-  skip_provider_registration = true
+  resource_provider_registrations = "none"
 }
 
 data "azurerm_client_config" "current" {}
+
+locals {
+  challenge78_storage_account_name = "backupchallenge${substr(sha1(data.azurerm_client_config.current.subscription_id), 0, 9)}"
+}
 
 # If you're using an existing resource group, modify this part.
 # Note that you'll need to find/replace references to "arurerm_resource_group.default" to "data.azurerm_resource_group.default"
@@ -62,7 +68,7 @@ resource "azurerm_kubernetes_cluster" "cluster" {
   default_node_pool {
     name       = "default"
     node_count = 1
-    vm_size    = "Standard_A2m_v2"
+    vm_size    = "Standard_A4m_v2"
   }
 
   identity {
@@ -70,4 +76,12 @@ resource "azurerm_kubernetes_cluster" "cluster" {
   }
 
   role_based_access_control_enabled = true
+}
+
+module "challenge78_backup" {
+  source = "./backupchallenge"
+
+  resource_group_name  = "wrongsecrets-challenge78"
+  storage_account_name = local.challenge78_storage_account_name
+  location             = var.region
 }

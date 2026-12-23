@@ -13,8 +13,8 @@ import org.owasp.wrongsecrets.Challenges;
 import org.owasp.wrongsecrets.WrongSecretsApplication;
 import org.owasp.wrongsecrets.challenges.docker.Challenge1;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -89,13 +89,6 @@ class ChallengesControllerCTFClientModeTest {
     testForCloudCluster("/challenge/challenge-9");
     testForCloudCluster("/challenge/challenge-10");
     testForCloudCluster("/challenge/challenge-11");
-  }
-
-  private void testForVault(String url) throws Exception {
-    mvc.perform(get(url).contentType(MediaType.APPLICATION_FORM_URLENCODED).with(csrf()))
-        .andExpect(status().isOk())
-        .andExpect(
-            content().string(containsString("We are running outside a K8s cluster with Vault")));
   }
 
   private void testK8sChallenge(String url) throws Exception {

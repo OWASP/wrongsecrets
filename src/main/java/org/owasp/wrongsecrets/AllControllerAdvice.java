@@ -1,6 +1,8 @@
 package org.owasp.wrongsecrets;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.owasp.wrongsecrets.challenges.ChallengeUI;
 import org.owasp.wrongsecrets.definitions.ChallengeDefinitionsConfiguration;
@@ -8,12 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-/**
- * Make sure shared model properties are always set for each controller. So for example `challenges`
- * should be present in the model instead of adding it in all endpoint we can use this advice to let
- * Spring do this for us.
- */
 @ControllerAdvice
 public class AllControllerAdvice {
 
@@ -22,24 +20,28 @@ public class AllControllerAdvice {
   private final ScoreCard scoreCard;
   private final ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration;
   private final RuntimeEnvironment runtimeEnvironment;
+  private final boolean taskBoxEnabled;
+
+  private List<ChallengeUI> cachedChallenges;
 
   public AllControllerAdvice(
       Challenges challenges,
       @Value("${APP_VERSION}") String version,
       ScoreCard scoreCard,
       ChallengeDefinitionsConfiguration challengeDefinitionsConfiguration,
-      RuntimeEnvironment runtimeEnvironment) {
+      RuntimeEnvironment runtimeEnvironment,
+      @Value("${task_box_enabled:true}") boolean taskBoxEnabled) {
     this.challenges = challenges;
     this.version = version;
     this.scoreCard = scoreCard;
     this.challengeDefinitionsConfiguration = challengeDefinitionsConfiguration;
     this.runtimeEnvironment = runtimeEnvironment;
+    this.taskBoxEnabled = taskBoxEnabled;
   }
 
-  @ModelAttribute
-  public void addChallenges(Model model) {
-    model.addAttribute(
-        "challenges",
+  @PostConstruct
+  public void init() {
+    this.cachedChallenges =
         challengeDefinitionsConfiguration.challenges().stream()
             .map(
                 def ->
@@ -49,8 +51,14 @@ public class AllControllerAdvice {
                         runtimeEnvironment,
                         challenges.difficulties(),
                         challenges.getDefinitions().environments(),
-                        challenges.navigation(def)))
-            .collect(Collectors.toList()));
+                        challenges.navigation(def),
+                        taskBoxEnabled))
+            .collect(Collectors.toList());
+  }
+
+  @ModelAttribute
+  public void addChallenges(Model model) {
+    model.addAttribute("challenges", cachedChallenges);
   }
 
   @ModelAttribute
@@ -61,6 +69,9 @@ public class AllControllerAdvice {
   @ModelAttribute
   public void addRequest(Model model, HttpServletRequest request) {
     model.addAttribute("requestURI", request.getRequestURI());
+    model.addAttribute("httpServletRequest", request);
+    model.addAttribute(
+        "baseUrl", ServletUriComponentsBuilder.fromContextPath(request).build().toUriString());
   }
 
   @ModelAttribute

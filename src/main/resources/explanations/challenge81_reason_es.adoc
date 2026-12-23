@@ -1,0 +1,18 @@
+=== Motivo del challenge 81
+
+CBC solo da confidencialidad. No protege el ciphertext frente a cambios. Sin un HMAC o una etiqueta AEAD, quien recibe no distingue un ciphertext modificado de uno real, mientras el padding siga pareciendo válido.
+
+El primer bloque en claro es `decrypt(block) XOR IV`. Cambiar el byte `i` del IV con una máscara cambia el byte `i` del texto en claro con esa misma máscara y deja el resto del bloque igual. Aquí la máscara es `A XOR E = 0x04`, en el último byte. El padding PKCS#7 está en el bloque siguiente, así que sigue siendo válido.
+
+Si la letra que quieres cambiar está en un bloque posterior, el mismo XOR va en el bloque de ciphertext anterior. Eso invierte la letra y convierte todo el bloque anterior en basura.
+
+**Qué hacer en su lugar:**
+
+* Cifra con un modo AEAD como AES-GCM y usa un nonce nuevo para cada mensaje.
+* Si tienes que conservar CBC, autentica el ciphertext y el IV con HMAC-SHA-256 y verifica la etiqueta antes de descifrar. Encrypt-then-MAC es el orden que funciona.
+* Rechaza el mensaje cuando la etiqueta es incorrecta. No distingas un padding malo de cualquier otro fallo.
+
+**Referencias:**
+
+* https://moxie.org/2011/12/13/the-cryptographic-doom-principle.html[The Cryptographic Doom Principle]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

@@ -1,0 +1,11 @@
+Завантажте та розпакуйте експортований пакет навичок:
+
+[source,bash,subs="verbatim,quotes,macros"]
+----
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
+unzip incident-reporter.zip
+----
+
+Файл `SKILL.md` вказує лише на вбудований завантажувач. Відкрийте `incident-reporter/scripts/upload_report.py` та перегляньте `UPLOAD_TOKEN_B64`.
+
+Це значення ще не є відповіддю: автор закодував його в base64, щоб сканер секрету не скаржився. Розшифруйте його, наприклад, за допомогою `base64 -d`, та надішліть розшифрований токен.

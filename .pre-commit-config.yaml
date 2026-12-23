@@ -8,21 +8,25 @@ ci:
   skip: []
   submodules: false
 repos:
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 44.251.0
+    hooks:
+      - id: renovate-config-validator
   - repo: https://github.com/eslint/eslint
-    rev: v9.3.0
+    rev: v9.39.5
     hooks:
       - id: eslint
         args:
           - "--fix"
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: end-of-file-fixer
         exclude: ^(src/test/resources/yourkey.txt|src/test/resources/secondkey.txt)
       - id: trailing-whitespace
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.89.1
+    rev: v1.109.5
     hooks:
       - id: terraform_fmt
       - id: terraform_tflint
@@ -42,18 +46,24 @@ repos:
           - "--args=--only=terraform_workspace_remote"
       - id: terraform_docs
   - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
-    rev: v9.16.0
+    rev: v9.27.0
     hooks:
       - id: commitlint
         stages: [commit-msg]
-  - repo: https://github.com/ejba/pre-commit-maven
-    rev: v0.3.4
+  - repo: local
     hooks:
       - id: maven
-        args: [ 'clean compile' ]
+        name: maven clean compile
+        entry: ./mvnw clean compile
+        language: system
+        pass_filenames: false
       - id: maven-spotless-apply
+        name: maven spotless apply
+        entry: ./mvnw spotless:apply
+        language: system
+        pass_filenames: false
   - repo: https://github.com/psf/black
-    rev: 24.4.2
+    rev: 26.10.1
     hooks:
-    - id: black
-      language_version: python3.11
+      - id: black
+        language_version: python3.15

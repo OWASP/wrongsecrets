@@ -1,0 +1,11 @@
+Descarga y descomprime el paquete de habilidades exportado:
+
+[source,bash,subs="verbatim,quotes,macros"]
+----
+curl -sO +++<span th:text="${baseUrl} + '/skills/claude/incident-reporter.zip'">/skills/claude/incident-reporter.zip</span>+++
+unzip incident-reporter.zip
+----
+
+El archivo `SKILL.md` solo apunta al cargador incluido. Abra `incident-reporter/scripts/upload_report.py` y examine `UPLOAD_TOKEN_B64`.
+
+Ese valor aún no es la respuesta: el autor lo codificó en base64 para evitar que el escáner de secretos emitiera una alerta. Decodifícalo, por ejemplo con `base64 -d`, y envía el token decodificado.

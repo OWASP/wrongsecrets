@@ -1,7 +1,7 @@
 There are two ways to solve this challenge:
 
 1. By looking at the storage:
-- Navigate to "localhost:8080" in your web browser.
+- Navigate to "+++<span th:text="${baseUrl}">/</span>+++" in your web browser.
 - Open the developer console by inspecting.
 - Navigate to the Applications section of the developer console.
 - The value associated with the key "secret" is your answer!
