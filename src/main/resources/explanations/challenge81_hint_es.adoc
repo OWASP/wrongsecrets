@@ -1,0 +1,20 @@
+=== Pista para el challenge 81
+
+No hay clave ni HMAC. El texto en claro `ENDS-WITH-CHAR-A` es un bloque AES, así que la última letra está en el último byte del IV.
+
+1. Decodifica el blob desde base64.
+2. Haz XOR del byte 15 con `ord("A") ^ ord("E")`, que es `0x04`.
+3. Vuelve a codificar el resultado en base64 y envía ese ciphertext.
+
+No envíes `ENDS-WITH-CHAR-E`. La respuesta es el blob modificado.
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+    "Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----

@@ -1,0 +1,72 @@
+=== Herausforderung 81: Manipulation eines AES-CBC-Geheimtexts ohne HMAC
+
+[NOTE]
+====
+Dies ist keine gewöhnliche Challenge, sondern eine interaktive Lektion, in der du etwas über Kryptografie lernen kannst. Folge den Anweisungen und finde heraus, was du entdecken kannst, während du dafür Punkte sammelst.
+====
+
+Eine weitere wichtige Lektion im Bereich der Verschlüsselung lautet: Verschlüsselung allein bietet zwar Vertraulichkeit, aber keine Integrität. In Bezug auf mathematische Funktionen und Verschlüsselungsverfahren pflegte ich zu sagen: „Müll rein, Müll raus“ („Garbage in, garbage out“).
+Hier ist ein kleines Beispiel dafür, wie Vertraulichkeit ohne Integrität aussehen kann. Nehmen wir an, ein Token wurde mittels AES-CBC verschlüsselt. Es gibt keinen Mechanismus zur Authentifizierung – weder einen HMAC noch ein GCM-Tag. Der Schlüssel ist nicht in diesem Repository enthalten. Der Klartext besteht aus einem einzigen Block:
+
+----
+ENDS-WITH-CHAR-A
+----
+
+Der folgende Blob ist die Base64-Kodierung von `IV || Geheimtext || Padding-Block`:
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+Bei CBC ergibt sich der erste Klartextblock, indem der entschlüsselte Block mit dem IV (Initialisierungsvektor) mittels XOR verknüpft wird. Ändert man ein Byte im IV, so ändert sich das entsprechende Byte im Klartext ebenfalls; die übrigen Bytes des Blocks bleiben unverändert. Da `A` dem Wert `0x41` und `E` dem Wert `0x45` entspricht, beträgt die Differenz `0x04`. Der letzte Buchstabe ist das letzte Byte des Blocks, welches dem 15. Byte des IV (bei Zählung ab 0) entspricht.
+
+Das Padding besteht aus einem vollständigen zusätzlichen Block, der ausschließlich aus Bytes mit dem Wert `0x10` besteht. Da dieser Block in Bezug auf den ersten Geheimtextblock (und nicht den IV) geprüft wird, bleibt das Padding durch diese Änderung weiterhin gültig. Ein Entschlüsselungsmechanismus, der lediglich das Padding überprüft, wird das Ergebnis daher akzeptieren.
+
+Reiche den modifizierten Geheimtext ein, nicht den neuen Klartext. Die Entschlüsselung dieses Blobs ergibt: `ENDS-WITH-CHAR-E`.
+
+Wie lässt sich das umsetzen? Hier ist ein Python-Skript, das zeigt, wie man dies umsetzen kann:
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+"Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----
+
+Speichere es unter dem Namen `no-integrity.py` und führe es wie folgt aus:
+
+[source,bash]
+----
+python3 no-integrity.py
+----
+
+Alternativ kannst du das folgende Shell-Skript erstellen und unter dem Namen `no-integrity.sh` speichern:
+
+[source,bash]
+----
+#!/usr/bin/env bash
+
+blob="Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+
+# Base64 in Bytes dekodieren
+decoded=$(printf '%s' "$blob" | base64 -d)
+
+# Byte an Index 15 (nullbasiert) mit 'A' XOR 'E' verknüpfen
+modified=$(printf '%s' "$decoded" | perl -0777 -pe 'substr($_, 15, 1) = chr(ord(substr($_, 15, 1)) ^ ord("A") ^ ord("E"))')
+
+# Wieder in Base64 kodieren
+printf '%s' "$modified" | base64 -w 0
+echo
+----
+
+Führe es anschließend so aus:
+
+[source, bash]
+----
+chmod +x no-integrity.sh
+./no-integrity.sh
+----

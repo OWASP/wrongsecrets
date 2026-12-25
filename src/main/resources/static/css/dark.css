@@ -109,6 +109,28 @@
    border-color: white;
 }
 
+.dark-mode .admonitionblock {
+    background: rgba(23, 162, 184, 0.14);
+    border-color: rgba(23, 162, 184, 0.45);
+}
+
+.dark-mode .admonitionblock .icon .title {
+    color: #8fdfec;
+}
+
+.dark-mode .admonitionblock.warning,
+.dark-mode .admonitionblock.important,
+.dark-mode .admonitionblock.caution {
+    background: rgba(243, 156, 18, 0.14);
+    border-color: rgba(243, 156, 18, 0.5);
+}
+
+.dark-mode .admonitionblock.warning .icon .title,
+.dark-mode .admonitionblock.important .icon .title,
+.dark-mode .admonitionblock.caution .icon .title {
+    color: #f5c16c;
+}
+
 .dark-mode .text-muted {
     color: var(--bs-gray-300) !important;
 }

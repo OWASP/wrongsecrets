@@ -1,0 +1,16 @@
+=== Reden voor challenge 82
+
+AES-CBC met PKCS#7-padding lekt de klare tekst wanneer een decryptor zegt dat de padding fout is. Elke poging met een byte van het vorige blok is een vraag: "is het laatste klare-tekstbyte nu de padding-waarde die ik wil?" Ongeveer 256 antwoorden per byte bouwen het blok terug. Een geldige authenticatietag had elke gewijzigde ciphertext afgewezen vóór het ontsleutelen, dus de waarschuwing was onbereikbaar geweest.
+
+De klare tekst teruggeven bij succes slaat de aanval helemaal over. Dit oracle antwoordt `ok` of `bad padding` en verder niets, en dat is al genoeg.
+
+**Wat je in plaats daarvan doet:**
+
+* Versleutel met een AEAD-modus zoals AES-GCM, met een nieuwe nonce voor elk bericht.
+* Houd je CBC, controleer dan een HMAC over de IV en de ciphertext vóór het ontsleutelen.
+* Geef één generieke fout voor elke decryptiefout. Noem padding niet, en gebruik geen andere statuscode of timing voor een paddingfout.
+
+**Bronnen:**
+
+* https://www.iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf[Serge Vaudenay, Security Flaws Induced by CBC Padding]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

@@ -1,5 +1,7 @@
 *Por qué un almacén vectorial RAG filtra los secretos de los documentos que indexó*
 
+Así es como una credencial acaba en la respuesta de un chatbot: el modelo repite el fragmento que devolvió el almacén.
+
 La generación aumentada por recuperación almacena el texto de los documentos para
 que una búsqueda pueda devolverlo después. Ese texto no desaparece por el paso de
 embedding: los embeddings se calculan a partir de los fragmentos, pero los

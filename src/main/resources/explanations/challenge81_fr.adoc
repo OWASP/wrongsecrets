@@ -1,0 +1,72 @@
+=== Défi 81 : Modifier un texte chiffré en AES-CBC en l'absence de HMAC
+
+[NOTE]
+====
+Il ne s'agit pas d'un défi classique, mais d'une leçon interactive pour apprendre des notions de cryptographie. Suivez les instructions et découvrez ce que vous pouvez trouver, tout en gagnant des points.
+====
+
+Une autre leçon importante concernant le chiffrement est que celui-ci garantit la confidentialité, mais pas l'intégrité. Comme on dit souvent en informatique : « Si l'entrée est erronée, la sortie le sera aussi » (« Garbage in, garbage out »).
+Voici un exemple illustrant comment on peut obtenir la confidentialité sans pour autant garantir l'intégrité. Imaginons qu'un jeton (« token ») ait été chiffré avec AES-CBC. Rien ne permet de l'authentifier : il n'y a ni HMAC, ni étiquette GCM. La clé n'est pas présente dans ce dépôt. Le texte en clair se compose d'un seul bloc :
+
+----
+ENDS-WITH-CHAR-A
+----
+
+La donnée ci-dessous correspond au codage en base64 de la séquence `IV || texte chiffré || bloc de remplissage (« padding »)` :
+
+----
+Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj
+----
+
+En mode CBC, le premier bloc de texte en clair est obtenu en effectuant un XOR entre le bloc déchiffré et le vecteur d'initialisation (IV). Si l'on modifie un octet de l'IV, l'octet correspondant dans le texte en clair est modifié de la même manière, tandis que les autres octets du bloc restent inchangés. Le caractère « A » correspond à `0x41` et le « E » à `0x45` ; la différence est donc `0x04`. La dernière lettre correspond au dernier octet du bloc, lequel est lié à l'octet 15 de l'IV (en commençant le comptage à 0).
+
+Le remplissage (« padding ») consiste en un bloc entier composé d'octets valant `0x10`. Ce bloc est vérifié par rapport au premier bloc de texte chiffré — et non par rapport à l'IV — ; par conséquent, cette modification ne rend pas le remplissage invalide. Un système de déchiffrement qui ne vérifie que le remplissage acceptera donc le résultat.
+
+Soumettez le texte chiffré modifié (et non le nouveau texte en clair). Le déchiffrement de cette donnée donne : `ENDS-WITH-CHAR-E`.
+
+Comment procéder ? Voici un script Python permettant de réaliser cette opération :
+
+[source,python]
+----
+import base64
+
+blob = bytearray(base64.b64decode(
+"Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+))
+blob[15] ^= ord("A") ^ ord("E")
+print(base64.b64encode(blob).decode())
+----
+
+Enregistrez-le sous le nom `no-integrity.py` et exécutez-le avec :
+
+[source,bash]
+----
+python3 no-integrity.py
+----
+
+Ou bien, créez le script shell suivant et enregistrez-le sous le nom `no-integrity.sh` :
+
+[source,bash]
+----
+#!/usr/bin/env bash
+
+blob="Dx4tPEtaaXiHlqW0w9Lh8Fy7UDhc6dYhsCutwGoMZna0MgUJ9x9JnvPqpAU7rUnj"
+
+# Décodage du Base64 en octets
+decoded=$(printf '%s' "$blob" | base64 -d)
+
+# Application d'un XOR sur l'octet à l'index 15 (indexation commençant à 0) avec 'A' XOR 'E'
+modified=$(printf '%s' "$decoded" | perl -0777 -pe 'substr($_, 15, 1) = chr(ord(substr($_, 15, 1)) ^ ord("A") ^ ord("E"))')
+
+# Réencodage en Base64
+printf '%s' "$modified" | base64 -w 0
+echo
+----
+
+Ensuite, exécutez-le comme suit :
+
+[source, bash]
+----
+chmod +x no-integrity.sh
+./no-integrity.sh
+----

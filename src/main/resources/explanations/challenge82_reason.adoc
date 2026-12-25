@@ -1,0 +1,16 @@
+=== Reason for Challenge 82
+
+AES-CBC with PKCS#7 padding leaks the plaintext when a decryptor tells the caller that the padding is wrong. Each try of a previous-block byte is a question: "is the last plaintext byte now the padding value I want?" About 256 answers per byte rebuild the block. A valid authentication tag would have rejected every modified ciphertext before decryption, so the warning would never have been reachable.
+
+Returning the plaintext on success would skip the attack entirely. This oracle answers `ok` or `bad padding` and nothing else, which is already enough.
+
+**What to do instead:**
+
+* Encrypt with an AEAD mode such as AES-GCM, with a fresh nonce for every message.
+* If you keep CBC, verify an HMAC over the IV and the ciphertext before decrypting.
+* Return one generic failure for every decrypt error. Do not mention padding, and do not use a different status code or timing for a padding failure.
+
+**References:**
+
+* https://www.iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf[Serge Vaudenay, Security Flaws Induced by CBC Padding]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

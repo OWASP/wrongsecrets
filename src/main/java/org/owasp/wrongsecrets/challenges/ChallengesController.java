@@ -50,6 +50,9 @@ public class ChallengesController {
   @Value("${hints_enabled}")
   private boolean hintsEnabled;
 
+  @Value("${task_box_enabled:true}")
+  private boolean taskBoxEnabled;
+
   @Value("${reason_enabled}")
   private boolean reasonEnabled;
 
@@ -119,7 +122,8 @@ public class ChallengesController {
             runtimeEnvironment,
             challenges.difficulties(),
             challenges.getDefinitions().environments(),
-            challenges.navigation(challengeDefinition)));
+            challenges.navigation(challengeDefinition),
+            taskBoxEnabled));
   }
 
   /**

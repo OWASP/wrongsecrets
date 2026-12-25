@@ -1,7 +1,7 @@
 FROM bellsoft/liberica-openjre-debian:27-cds AS builder
 WORKDIR /builder
 
-ARG argBasedVersion="1.15.1RC1"
+ARG argBasedVersion="1.15.1RC7-83"
 
 COPY --chown=wrongsecrets target/wrongsecrets-${argBasedVersion}-SNAPSHOT.jar application.jar
 RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted

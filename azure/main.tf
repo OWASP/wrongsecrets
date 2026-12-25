@@ -32,6 +32,10 @@ provider "azurerm" {
 
 data "azurerm_client_config" "current" {}
 
+locals {
+  challenge78_storage_account_name = "backupchallenge${substr(sha1(data.azurerm_client_config.current.subscription_id), 0, 9)}"
+}
+
 # If you're using an existing resource group, modify this part.
 # Note that you'll need to find/replace references to "arurerm_resource_group.default" to "data.azurerm_resource_group.default"
 # data "azurerm_resource_group" "default" {
@@ -72,4 +76,12 @@ resource "azurerm_kubernetes_cluster" "cluster" {
   }
 
   role_based_access_control_enabled = true
+}
+
+module "challenge78_backup" {
+  source = "./backupchallenge"
+
+  resource_group_name  = "wrongsecrets-challenge78"
+  storage_account_name = local.challenge78_storage_account_name
+  location             = var.region
 }

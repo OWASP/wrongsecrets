@@ -58,7 +58,7 @@ spec:
             volumeAttributes:
               secretProviderClass: "wrongsecrets-gcp-secretsmanager"
       containers:
-        - image: jeroenwillemsen/wrongsecrets:1.15.1RC1-k8s-vault
+        - image: jeroenwillemsen/wrongsecrets:1.15.1RC7-83-k8s-vault
           imagePullPolicy: IfNotPresent
           name: secret-challenge
           command: ["/bin/sh"]
@@ -140,6 +140,11 @@ spec:
                 secretKeyRef:
                   name: challenge74-secret
                   key: CHALLENGE_74_SECRET
+            - name: CHALLENGE78_BACKUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: challenge78-backup-key
+                  key: CHALLENGE78_BACKUP_KEY
             - name: LLAMA_URL
               value: "http://challenge74-llama:1234"
           volumeMounts:

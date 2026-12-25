@@ -1,5 +1,7 @@
 *Warum ein RAG-Vektorstore die Geheimnisse der von ihm indizierten Dokumente leakt*
 
+So landet ein Zugangscredential in einer Chatbot-Antwort: das Modell wiederholt den Chunk, den der Store zurückgibt.
+
 Retrieval-Augmented-Generation speichert den Text von Dokumenten, damit eine Suche ihn
 später zurückgeben kann. Dieser Text verschwindet nicht durch den Embedding-Schritt:
 Die Embeddings werden aus den Chunks berechnet, aber die Chunks selbst bleiben vollständig

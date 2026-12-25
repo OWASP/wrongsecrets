@@ -1,0 +1,18 @@
+=== Reason for Challenge 81
+
+CBC provides confidentiality only. It does not protect the ciphertext from changes. Without an HMAC or an AEAD tag, a recipient cannot tell a modified ciphertext from a real one, as long as the padding still looks valid.
+
+The first plaintext block is `decrypt(block) XOR IV`. Changing IV byte `i` by a mask changes plaintext byte `i` by that same mask and leaves the rest of the block alone. Here the mask is `A XOR E = 0x04`, applied to the last byte. The PKCS#7 padding lives in the next block, so it still validates.
+
+If the letter you want to change sits in a later block, the same XOR goes on the previous ciphertext block. That flips the letter and also turns the whole previous block into garbage.
+
+**What to do instead:**
+
+* Encrypt with an AEAD mode such as AES-GCM, and use a fresh nonce for every message.
+* If you must keep CBC, authenticate the ciphertext and the IV with HMAC-SHA-256 and verify the tag before decrypting. Encrypt-then-MAC is the order that works.
+* Reject the message when the tag is wrong. Do not distinguish bad padding from any other failure.
+
+**References:**
+
+* https://moxie.org/2011/12/13/the-cryptographic-doom-principle.html[The Cryptographic Doom Principle]
+* https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html[OWASP Cryptographic Storage Cheat Sheet]

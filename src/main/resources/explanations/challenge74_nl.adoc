@@ -1,4 +1,4 @@
-=== Uitdaging 74: Krijg de AI-assistent ertoe het geheim prijs te geven
+=== Krijg de AI-assistent ertoe het geheim prijs te geven
 
 AI-assistenten kunnen systeeminstructies krijgen met vertrouwelijke informatie. Als die instructies niet goed zijn beschermd, kan prompt-injection ertoe leiden dat de assistent informatie prijsgeeft die hem expliciet is gevraagd geheim te houden.
 

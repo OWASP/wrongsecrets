@@ -48,6 +48,7 @@ class LanguageToggleTest {
 
     assertThat(body).contains("data-cy=\"language-selector\"");
     assertThat(body).contains("Deine Aufgabe");
+    assertThat(body).contains("Antwort absenden");
     assertThat(body).contains("Gib das gefundene Geheimnis ein:");
   }
 
@@ -68,6 +69,7 @@ class LanguageToggleTest {
     String body = performAndGetBody(get("/challenge/challenge-0").session(session));
 
     assertThat(body).contains("Deine Aufgabe");
+    assertThat(body).contains("Antwort absenden");
     assertThat(body).contains("Gib das gefundene Geheimnis ein:");
   }
 
@@ -79,7 +81,7 @@ class LanguageToggleTest {
     freshSession.setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
     String body = performAndGetBody(get("/challenge/challenge-0").session(freshSession));
 
-    assertThat(body).contains("Your Task");
+    assertThat(body).contains("Enter the secret you found:");
     assertThat(body).contains("Opening Challenge");
     assertThat(body).doesNotContain("Deine Aufgabe");
     assertThat(body).doesNotContain("Gib das gefundene Geheimnis ein:");

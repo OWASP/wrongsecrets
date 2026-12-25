@@ -27,6 +27,10 @@ import org.owasp.wrongsecrets.definitions.Sources.ChallengeSource;
  *       category: *intro
  *       ctf:
  *         enabled: true
+ *       task-box:
+ *         where: "this application"
+ *         where-href: "/rag/search"
+ *         look-for: "indexed text chunks from the search"
  * </pre>
  *
  * <p>During runtime a {@link ChallengeDefinition} is linked to a {@link Challenge} instance. Be
@@ -42,7 +46,8 @@ public record ChallengeDefinition(
     ChallengeCategory category,
     Ctf ctf,
     Sources environmentToSource,
-    Sources.TextWithFileLocation missingEnvironment) {
+    Sources.TextWithFileLocation missingEnvironment,
+    TaskBox taskBox) {
 
   @SuppressFBWarnings(value = "IP_PARAMETER_IS_DEAD_BUT_OVERWRITTEN")
   public ChallengeDefinition {

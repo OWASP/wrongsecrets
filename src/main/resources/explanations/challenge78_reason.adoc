@@ -1,0 +1,9 @@
+*Why publicly readable backup storage is a problem*
+
+A public object permission turns a backup into an unauthenticated download. Backups often contain credentials copied from build machines or configuration files, so one exposed object can compromise every system its key can access. Predictable resource names are also continuously scanned; obscurity is not a security control.
+
+Encryption at rest does not prevent this exposure: the provider decrypts the object for anyone allowed to read it.
+
+Instead, disable public access by default and grant access only to specific identities. Keep secrets out of backups, store them in a dedicated secret manager, and restrict backup storage to a separate account or project. If a key is exposed, rotate it and review what it could access.
+
+The key in this exercise is a dedicated non-production key, but the public storage configuration is real.

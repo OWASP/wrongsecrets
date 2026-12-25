@@ -22,3 +22,14 @@ output "cluster_id" {
   description = "The id of the cluster"
   value       = module.eks.cluster_id
 }
+
+output "challenge78_backup_key_object_url" {
+  description = "Unauthenticated URL for the challenge 78 backup key"
+  value       = module.challenge78_backup.backup_key_object_url
+}
+
+output "challenge78_backup_key" {
+  description = "ed25519 private key uploaded for challenge 78"
+  value       = module.challenge78_backup.backup_key
+  sensitive   = true
+}

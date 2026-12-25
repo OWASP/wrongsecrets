@@ -215,7 +215,7 @@ jobs:
           cp -r scripts/review_translate/* static-site/review-translate/
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
@@ -224,7 +224,7 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Comment PR with preview link
         uses: actions/github-script@v8
@@ -328,7 +328,7 @@ jobs:
           cp -r scripts/review_translate/* static-site/review-translate/
 
       - name: Setup Pages for cleanup
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload cleaned artifact
         uses: actions/upload-pages-artifact@v4
@@ -337,7 +337,7 @@ jobs:
 
       - name: Deploy cleaned pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Comment PR cleanup completion
         uses: actions/github-script@v8
