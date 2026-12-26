@@ -1,0 +1,18 @@
+La respuesta es la contraseña en texto plano del usuario objetivo mostrado en esta página, no el hash bcrypt.
+
+1. Descarga la base de datos: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Extrae el hash almacenado de tu usuario objetivo: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Aunque cada usuario tiene una sal bcrypt única, el usuario objetivo eligió una contraseña muy común. Puedes crackear ese único hash sin conexión con `hashcat` (`-m 3200`) o `john` (`--format=bcrypt`) usando una lista de contraseñas comunes como https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
+
+Un ejemplo de cómo crackear el hash objetivo con `hashcat` y la lista `10k-most-common.txt` de SecLists:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+O con John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
+....

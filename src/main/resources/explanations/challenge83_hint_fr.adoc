@@ -1,0 +1,13 @@
+La réponse est le mot de passe en clair de l'utilisateur cible affiché sur cette page, et non le texte chiffré en base64.
+
+1. Téléchargez la base de données : `curl -sO http://localhost:8080/challenges/challenge-83/wrongsecrets-users.sqlite`
+2. Extrayez le texte chiffré stocké de votre utilisateur cible : `sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. `password_encrypted` est un texte chiffré AES-128-ECB encodé en base64. La base de données ne contient pas la clé : elle est codée en dur dans le code source de l'application, dans la constante `ENCRYPTION_KEY` de `src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge83.java`, que vous pouvez consulter dans le link:https://github.com/OWASP/wrongsecrets[dépôt WrongSecrets].
+4. Décodez le texte chiffré depuis base64 et déchiffrez-le avec cette clé de 16 caractères.
+
+Voici un exemple de l'étape 4 avec `openssl` ; renseignez les deux valeurs collectées aux étapes précédentes :
+
+....
+key=$(printf '%s' 'THE_VALUE_OF_ENCRYPTION_KEY' | xxd -p -c 256)
+printf '%s' 'THE_PASSWORD_ENCRYPTED_VALUE' | base64 -d | openssl enc -d -aes-128-ecb -K "$key" -nosalt
+....

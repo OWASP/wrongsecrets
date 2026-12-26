@@ -1,0 +1,16 @@
+*Warum ist das gefährlich?*
+
+Diese Herausforderung zeigt, warum Datenbankzugriff in Kombination mit schwachen Passwörtern weiterhin ein kritisches Risiko darstellt – selbst wenn Passwörter mit einem eindeutigen Salt pro Benutzer gespeichert werden.
+
+**Datenbankzugriff verwandelt Passwortraten in einen Offline-Angriff.** Sobald ein Angreifer eine Kopie der Benutzerdatenbank erlangt (durch SQL-Injection, ein freigegebenes Backup oder falsch konfigurierten Speicher), greifen Rate-Limiting, Kontosperrungen und Login-Überwachung nicht mehr. Der Angreifer kann Wörterbuch- und regelbasierte Angriffe auf eigener Hardware mit voller Geschwindigkeit gegen jeden beliebigen Hash ausführen.
+
+**Korrekt gesalzene Passwörter sind weiterhin angreifbar, wenn sie schwach sind.** Ein eindeutiger Salt verhindert vorberechnete https://en.wikipedia.org/wiki/Rainbow_table[Rainbow Tables] und verbirgt, ob zwei Benutzer dasselbe Passwort verwenden, und ein langsamer Hash-Algorithmus erhöht die Kosten pro Versuch. Salting macht ein gängiges Passwort jedoch nicht schwer zu erraten: Ein Angreifer, der gezielt einen bestimmten Benutzer angreift, muss lediglich eine gängige Wortliste (wie SecLists) gegen diesen einzelnen gesalzenen Hash testen, und ein niedriger Arbeitsfaktor beschleunigt das Offline-Raten zusätzlich.
+
+**Nur einer der 2000 Datensätze musste geknackt werden.** Die Anwendung wählte deinen Zielbenutzer zur Laufzeit aus, zeigte dessen Benutzernamen an und erwartete das Passwort dieses Benutzers. Selbst bei 2000 eindeutig gesalzenen Hashes in der Datenbank führt das gezielte Offline-Knacken eines einzelnen Benutzers mit schwachem Passwort schnell zum Erfolg.
+
+**Was stattdessen zu tun ist:**
+
+* Schütze den Datenbankzugriff strikt: Setze das Prinzip der minimalen Rechte durch, verschlüssle und beschränke Backups und verhindere unbefugte Datenexfiltration, damit Angreifer niemals Offline-Zugriff auf Passwort-Hashes erhalten.
+* Erzwinge starke Passwörter und blockiere häufig kompromittierte Passwörter (z. B. durch Abgleich mit bekannten Listen geleakter Passwörter bei Registrierung und Passwortänderung) und fördere Passkeys oder Multi-Faktor-Authentifizierung.
+* Folge dem https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: Hashe Passwörter mit einem dedizierten, langsamen Algorithmus wie Argon2id oder scrypt, mit einem eindeutigen zufälligen Salt pro Benutzer und einem ausreichenden Arbeitsfaktor.
+* Behandle eine geleakte Passwortdatenbank als Zugangsdaten-Kompromittierung: Erzwinge das Zurücksetzen jedes betroffenen Passworts.

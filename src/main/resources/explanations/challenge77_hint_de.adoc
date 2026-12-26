@@ -1,0 +1,18 @@
+Die Antwort ist das Klartext-Passwort des auf dieser Seite angezeigten Zielbenutzers – nicht der bcrypt-Hash.
+
+1. Lade die Datenbank herunter: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Lies den gespeicherten Hash deines Zielbenutzers aus: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Obwohl jeder Benutzer einen eindeutigen bcrypt-Salt hat, hat der Zielbenutzer ein sehr häufiges Passwort gewählt. Du kannst diesen einzelnen Hash offline mit `hashcat` (`-m 3200`) oder `john` (`--format=bcrypt`) und einer gängigen Passwort-Wortliste wie https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`) knacken.
+
+Ein Beispiel zum Knacken des Ziel-Hashes mit `hashcat` und der SecLists-Wortliste `10k-most-common.txt`:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+Oder mit John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
+....

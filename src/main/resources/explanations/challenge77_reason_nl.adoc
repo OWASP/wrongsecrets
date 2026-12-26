@@ -1,0 +1,16 @@
+*Waarom is dit gevaarlijk?*
+
+Deze uitdaging laat zien waarom toegang tot de database in combinatie met zwakke wachtwoorden nog steeds een kritiek risico is — zelfs wanneer wachtwoorden worden opgeslagen met een unieke salt per gebruiker.
+
+**Toegang tot de database maakt van wachtwoorden raden een offline aanval.** Zodra een aanvaller een kopie van de gebruikersdatabase bemachtigt (via SQL-injectie, een openbare back-up of verkeerd geconfigureerde opslag), gelden snelheidslimieten, accountvergrendelingen en loginmonitoring niet langer. De aanvaller kan woordenlijst- en regelaanvallen op volle snelheid op eigen hardware uitvoeren tegen elke gewenste hash.
+
+**Correct gezouten wachtwoorden zijn nog steeds kwetsbaar als ze zwak zijn.** Een unieke salt voorkomt vooraf berekende https://en.wikipedia.org/wiki/Rainbow_table[rainbow tables] en verbergt of twee gebruikers hetzelfde wachtwoord delen, en een traag hash-algoritme verhoogt de kosten per gok. Salten maakt een veelvoorkomend wachtwoord echter niet moeilijk te raden: een aanvaller die zich op één specifieke gebruiker richt hoeft alleen een veelgebruikte woordenlijst (zoals SecLists) tegen die ene gezouten hash te testen, en een lage werkfactor maakt offline raden nog sneller.
+
+**Slechts één van de 2000 records hoefde te worden gekraakt.** De applicatie selecteerde jouw doelgebruiker tijdens runtime, toonde de gebruikersnaam en verwachtte het wachtwoord van die gebruiker. Zelfs met 2000 uniek gezouten hashes in de database slaagt gericht offline kraken van één gebruiker met een zwak wachtwoord snel.
+
+**Wat je in plaats daarvan moet doen:**
+
+* Bescherm databasetoegang strikt: pas het principe van minimale rechten toe, versleutel en beperk back-ups en voorkom ongeautoriseerde data-exfiltratie zodat aanvallers nooit offline toegang tot wachtwoordhashes krijgen.
+* Dwing sterke wachtwoorden af en blokkeer veelvuldig gelekte wachtwoorden (bijvoorbeeld door bij registratie en wachtwoordwijzigingen te controleren tegen bekende gelekte wachtwoordenlijsten), en moedig passkeys of multifactorauthenticatie aan.
+* Volg de https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash wachtwoorden met een speciaal, traag algoritme zoals Argon2id of scrypt, met een unieke willekeurige salt per gebruiker en een toereikende werkfactor.
+* Behandel een uitgelekte wachtwoorddatabase als een inloggegevenslek: forceer een reset van elk getroffen wachtwoord.

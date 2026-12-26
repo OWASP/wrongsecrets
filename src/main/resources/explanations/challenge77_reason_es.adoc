@@ -1,0 +1,16 @@
+*¿Por qué es peligroso esto?*
+
+Este desafío muestra por qué el acceso a la base de datos combinado con contraseñas débiles sigue siendo un riesgo crítico, incluso cuando las contraseñas se almacenan con una sal única por usuario.
+
+**El acceso a la base de datos convierte la adivinación de contraseñas en un ataque sin conexión.** En cuanto un atacante obtiene una copia de la base de datos de usuarios (mediante inyección SQL, una copia de seguridad expuesta o un almacenamiento mal configurado), los límites de tasa, los bloqueos de cuenta y la supervisión de inicios de sesión dejan de aplicarse. El atacante puede ejecutar ataques de diccionario y basados en reglas contra cualquier hash objetivo en su propio hardware a máxima velocidad.
+
+**Las contraseñas correctamente saladas siguen siendo vulnerables si son débiles.** Una sal única impide el uso de https://en.wikipedia.org/wiki/Rainbow_table[tablas arcoíris] precalculadas y oculta si dos usuarios comparten la misma contraseña, y un algoritmo de hash lento aumenta el coste de cada intento. Sin embargo, añadir sal no hace que una contraseña común sea difícil de adivinar: un atacante que apunte a un usuario concreto solo necesita probar una lista de palabras común (como SecLists) contra ese único hash con sal, y un factor de trabajo bajo hace que la adivinación sin conexión sea aún más rápida.
+
+**Solo hubo que crackear uno de los 2000 registros.** La aplicación seleccionó a tu usuario objetivo en tiempo de ejecución, mostró su nombre de usuario y esperaba la contraseña de ese usuario. Incluso con 2000 hashes con sal única en la base de datos, centrar el crackeo sin conexión en un solo usuario con una contraseña débil tiene éxito rápidamente.
+
+**Qué hacer en su lugar:**
+
+* Protege estrictamente el acceso a la base de datos: aplica el principio de mínimo privilegio, cifra y restringe las copias de seguridad y evita la exfiltración no autorizada de datos para que los atacantes nunca obtengan acceso sin conexión a los hashes de contraseñas.
+* Exige contraseñas fuertes y bloquea contraseñas filtradas con frecuencia (por ejemplo, comprobándolas contra listas conocidas de contraseñas comprometidas durante el registro y el cambio de contraseña), y fomenta el uso de passkeys o autenticación multifactor.
+* Sigue la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: aplica a las contraseñas un algoritmo dedicado y lento como Argon2id o scrypt, con una sal aleatoria única por usuario y un factor de trabajo suficiente.
+* Trata una base de datos de contraseñas filtrada como una brecha de credenciales: fuerza el restablecimiento de todas las contraseñas afectadas.

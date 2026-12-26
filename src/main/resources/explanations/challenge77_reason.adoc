@@ -1,0 +1,16 @@
+*Why is this dangerous?*
+
+This challenge shows why database access combined with weak passwords is still a critical risk — even when passwords are stored with a unique salt per user.
+
+**Database access turns password guessing into an offline attack.** Once an attacker obtains a copy of the user database (via SQL injection, an exposed backup, or misconfigured storage), rate limiting, account lockouts, and login monitoring no longer apply. The attacker can run dictionary and rule-based attacks against any targeted hash on their own hardware at full speed.
+
+**Correctly salted passwords are still vulnerable if they are weak.** A unique salt prevents precomputed https://en.wikipedia.org/wiki/Rainbow_table[rainbow tables] and hides whether two users share the same password, and a slow hashing algorithm increases the cost of each guess. However, salting does not make a common password hard to guess: an attacker targeting a specific user only needs to test a common wordlist (such as SecLists) against that single salted hash, and a low work factor makes offline guessing even faster.
+
+**Only one of the 2000 records had to be cracked.** The application selected your target user at runtime, displayed its username, and expected that user's password. Even with 2000 uniquely salted hashes in the database, focusing offline cracking on a single user with a weak password succeeds quickly.
+
+**What to do instead:**
+
+* Protect database access strictly: enforce least privilege, encrypt and restrict backups, and prevent unauthorized data exfiltration so attackers never get offline access to password hashes.
+* Enforce strong passwords and block commonly breached passwords (for example, by checking against known breached password lists during registration and password changes), and encourage passkeys or multi-factor authentication.
+* Follow the https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash passwords with a dedicated, slow algorithm such as Argon2id or scrypt, using a unique random salt per user and a sufficient work factor.
+* Treat a leaked password database as a credential breach: force a reset of every affected password.

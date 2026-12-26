@@ -1,0 +1,13 @@
+Відповіддю є пароль у відкритому вигляді цільового користувача, показаного на цій сторінці, а не шифротекст у форматі base64.
+
+1. Завантажте базу даних: `curl -sO http://localhost:8080/challenges/challenge-83/wrongsecrets-users.sqlite`
+2. Отримайте збережений шифротекст вашого цільового користувача: `sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. `password_encrypted` — це шифротекст AES-128-ECB у кодуванні base64. База даних не містить ключа: його жорстко прописано у вихідному коді застосунку, у константі `ENCRYPTION_KEY` файлу `src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge83.java`, яку можна прочитати в link:https://github.com/OWASP/wrongsecrets[репозиторії WrongSecrets].
+4. Декодуйте шифротекст із base64 та розшифруйте його цим 16-символьним ключем.
+
+Приклад кроку 4 за допомогою `openssl`; підставте два значення, які ви зібрали на попередніх кроках:
+
+....
+key=$(printf '%s' 'THE_VALUE_OF_ENCRYPTION_KEY' | xxd -p -c 256)
+printf '%s' 'THE_PASSWORD_ENCRYPTED_VALUE' | base64 -d | openssl enc -d -aes-128-ecb -K "$key" -nosalt
+....

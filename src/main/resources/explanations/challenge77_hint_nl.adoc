@@ -1,0 +1,18 @@
+Het antwoord is het wachtwoord in leesbare tekst van de doelgebruiker die op deze pagina wordt weergegeven - niet de bcrypt-hash.
+
+1. Download de database: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Haal de opgeslagen hash van jouw doelgebruiker op: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Hoewel elke gebruiker een unieke bcrypt-salt heeft, koos de doelgebruiker een zeer veelvoorkomend wachtwoord. Je kunt die enkele hash offline kraken met `hashcat` (`-m 3200`) of `john` (`--format=bcrypt`) met een veelgebruikte wachtwoordenlijst zoals https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
+
+Een voorbeeld van het kraken van de doelhash met `hashcat` en de SecLists-woordenlijst `10k-most-common.txt`:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+Of met John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
+....

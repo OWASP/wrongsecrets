@@ -1,0 +1,14 @@
+*Waarom is het op deze manier opslaan van wachtwoorden gevaarlijk?*
+
+Wachtwoorden mogen nooit in een omkeerbare vorm worden opgeslagen. Wachtwoorden versleutelen in plaats van ze te hashen betekent dat zodra een aanvaller zowel de database als de ontsleutelingssleutel in handen krijgt, elk afzonderlijk wachtwoord direct teruggelezen kan worden.
+
+**Versleuteling met een sleutel naast de data is geen bescherming.** De cijfertekst is geproduceerd met AES in ECB-modus, wat betekent dat identieke klaretekstblokken identieke cijfertekstblokken opleveren en patronen in de data zichtbaar blijven. Bovendien is de sleutel een vaste constante van 16 tekens die in de broncode van de applicatie zit. Wie de database en de sleutel heeft (via de broncode of reverse engineering) kan deze eenvoudig ontsleutelen.
+
+**Slechts één van de 2000 records hoefde juist te zijn.** De applicatie selecteerde jouw doelgebruiker tijdens runtime, toonde de gebruikersnaam en verwachtte precies het wachtwoord van die gebruiker. Omdat de opgeslagen cijferteksten met de hardgecodeerde sleutel volledig omkeerbaar zijn, kan elk record in de database met dezelfde offline procedure worden ontsleuteld.
+
+**Wat je in plaats daarvan moet doen:**
+
+* Volg de https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash wachtwoorden met een speciaal, traag algoritme zoals Argon2id of scrypt, met een unieke willekeurige salt per gebruiker en een toereikende werkfactor.
+* Als je ook data at rest moet versleutelen, gebruik dan een geschikte modus zoals AES-GCM en bewaar de sleutel in een KMS, HSM of secret manager waar deze gescheiden is van de data, per tenant is afgebakend, roteerbaar is en controleerbaar (auditable) is.
+* Hardcodeer nooit cryptografische sleutels in broncode en implementeer de sleutel nooit samen met de cijfertekst die hij beschermt.
+* Behandel een uitgelekte wachtwoorddatabase als een inloggegevenslek: forceer een reset van elk getroffen wachtwoord.

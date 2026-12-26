@@ -1,0 +1,14 @@
+*Why is storing passwords like this dangerous?*
+
+Passwords should never be stored in a reversible form. Encrypting passwords instead of hashing them means that as soon as an attacker obtains both the database and the decryption key, every single password can be read back directly.
+
+**Encryption with a key that sits next to the data is not protection.** The ciphertext was produced with AES in ECB mode, which means identical plaintext blocks turn into identical ciphertext blocks and patterns in the data stay visible. On top of that the key is a fixed 16 character constant that ships inside the application source code. Whoever has the database and the key (either via source code or reverse engineering) can decrypt it easily.
+
+**Only one of the 2000 records had to be correct.** The application selected your target user at runtime, displayed its username, and expected exactly that user's password. Because the stored ciphertexts are fully reversible with the hardcoded key, every record in the database can be decrypted with the same offline procedure.
+
+**What to do instead:**
+
+* Follow the https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash passwords with a dedicated, slow algorithm such as Argon2id or scrypt, using a unique random salt per user and a sufficient work factor.
+* If you also need to encrypt data at rest, use a proper mode such as AES-GCM and keep the key in a KMS, HSM or secret manager where it is separated from the data, scoped per tenant, rotatable, and auditable.
+* Never hardcode cryptographic keys in source code, and never deploy the key together with the ciphertext it protects.
+* Treat a leaked password database as a credential breach: force a reset of every affected password.
