@@ -31,6 +31,6 @@
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "glob": "^14.0.0"
+    "glob": "^15.0.0"
   }
 }
