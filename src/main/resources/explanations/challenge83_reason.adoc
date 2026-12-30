@@ -4,8 +4,6 @@ Passwords should never be stored in a reversible form. Encrypting passwords inst
 
 **Encryption with a key that sits next to the data is not protection.** The ciphertext was produced with AES in ECB mode, which means identical plaintext blocks turn into identical ciphertext blocks and patterns in the data stay visible. On top of that the key is a fixed 16 character constant that ships inside the application source code. Whoever has the database and the key (either via source code or reverse engineering) can decrypt it easily.
 
-**Only one of the 2000 records had to be recovered.** The application selected your target user at runtime, displayed its username, and expected exactly that user's password. Because the stored ciphertexts are fully reversible with the hardcoded key, every record in the database can be decrypted with the same offline procedure.
-
 **What to do instead:**
 
 * Follow the https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash passwords with a dedicated, slow algorithm such as Argon2id or scrypt, using a unique random salt per user and a sufficient work factor.
