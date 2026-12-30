@@ -4,8 +4,6 @@ Wachtwoorden mogen nooit in een omkeerbare vorm worden opgeslagen. Wachtwoorden 
 
 **Versleuteling met een sleutel naast de data is geen bescherming.** De cijfertekst is geproduceerd met AES in ECB-modus, wat betekent dat identieke klaretekstblokken identieke cijfertekstblokken opleveren en patronen in de data zichtbaar blijven. Bovendien is de sleutel een vaste constante van 16 tekens die in de broncode van de applicatie zit. Wie de database en de sleutel heeft (via de broncode of reverse engineering) kan deze eenvoudig ontsleutelen.
 
-**Slechts één van de 2000 records hoefde te worden hersteld.** De applicatie selecteerde jouw doelgebruiker tijdens runtime, toonde de gebruikersnaam en verwachtte precies het wachtwoord van die gebruiker. Omdat de opgeslagen cijferteksten met de hardgecodeerde sleutel volledig omkeerbaar zijn, kan elk record in de database met dezelfde offline procedure worden ontsleuteld.
-
 **Wat je in plaats daarvan moet doen:**
 
 * Volg de https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash wachtwoorden met een speciaal, traag algoritme zoals Argon2id of scrypt, met een unieke willekeurige salt per gebruiker en een toereikende werkfactor.
