@@ -4,11 +4,12 @@ Las contraseñas nunca deben almacenarse de forma reversible. Cifrar las contras
 
 **El cifrado con una clave que está junto a los datos no es protección.** El texto cifrado se produjo con AES en modo ECB, lo que significa que bloques idénticos de texto plano se convierten en bloques idénticos de texto cifrado y los patrones en los datos siguen siendo visibles. Además, la clave es una constante fija de 16 caracteres incluida en el código fuente de la aplicación. Quien tenga la base de datos y la clave (ya sea mediante el código fuente o ingeniería inversa) puede descifrarla fácilmente.
 
-**Solo uno de los 2000 registros tenía que ser correcto.** La aplicación seleccionó a tu usuario objetivo en tiempo de ejecución, mostró su nombre de usuario y esperaba exactamente la contraseña de ese usuario. Como los textos cifrados almacenados son completamente reversibles con la clave codificada, cada registro de la base de datos puede descifrarse con el mismo procedimiento sin conexión.
+**Solo uno de los 2000 registros tenía que recuperarse.** La aplicación seleccionó a tu usuario objetivo en tiempo de ejecución, mostró su nombre de usuario y esperaba exactamente la contraseña de ese usuario. Como los textos cifrados almacenados son completamente reversibles con la clave codificada, cada registro de la base de datos puede descifrarse con el mismo procedimiento sin conexión.
 
 **Qué hacer en su lugar:**
 
 * Sigue la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: aplica a las contraseñas un algoritmo dedicado y lento como Argon2id o scrypt, con una sal aleatoria única por usuario y un factor de trabajo suficiente.
-* Si también necesitas cifrar datos en reposo, utiliza un modo adecuado como AES-GCM y guarda la clave en un KMS, HSM o gestor de secretos donde esté separada de los datos, delimitada por inquilino, sea rotable y auditable.
-* Nunca codifiques claves criptográficas en el código fuente ni despliegues la clave junto con el texto cifrado que protege.
+* Si también necesitas cifrar datos en reposo, utiliza un modo adecuado como AES-GCM y guarda la clave en un KMS, HSM o gestor de secretos donde esté separada de los datos, delimitada por inquilino, sea rotable y auditable. Sigue la https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html[OWASP Secrets Management Cheat Sheet] para obtener orientación sobre la gestión de claves.
+* Nunca codifiques claves criptográficas en el código fuente ni guardes una clave junto al texto cifrado que protege.
+* Planifica la rotación de claves y la recuperación ante desastres: rota las claves periódicamente y tras cualquier sospecha de compromiso, y mantén un procedimiento probado para recuperar el acceso o volver a cifrar los datos si una clave se pierde o se ve comprometida.
 * Trata una base de datos de contraseñas filtrada como una brecha de credenciales: fuerza el restablecimiento de todas las contraseñas afectadas.
