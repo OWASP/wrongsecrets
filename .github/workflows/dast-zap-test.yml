@@ -26,7 +26,19 @@ jobs:
       - name: Clean install
         run: ./mvnw --no-transfer-progress clean install -DskipTests -Ddependency-check.skip -Dcyclonedx.skip=true -Dexec.skip
       - name: Start wrongsecrets
-        run: nohup ./mvnw spring-boot:run -Dspring-boot.run.profiles=without-vault &
+        run: nohup ./mvnw spring-boot:run -Dspring-boot.run.profiles=without-vault > /tmp/wrongsecrets.log 2>&1 &
+      - name: Wait for wrongsecrets to be ready
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/ > /dev/null 2>&1; then
+              echo "WrongSecrets is reachable"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "WrongSecrets did not become reachable in time"
+          tail -n 100 /tmp/wrongsecrets.log
+          exit 1
       - name: ZAP Scan
         uses: zaproxy/action-baseline@v0.15.0
         env:
