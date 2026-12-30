@@ -1,0 +1,10 @@
+{
+  "auths": {
+    "registry.example.com": {
+      "username": "wrongsecrets-puller",
+      "password": "n5J2SdX11FO2OL3Ubt2d7AtxYPRc9Hfd",
+      "email": "wrongsecrets@example.com",
+      "auth": "d3JvbmdzZWNyZXRzLXB1bGxlcjpuNUoyU2RYMTFGTzJPTDNVYnQyZDdBdHhZUFJjOUhmZA=="
+    }
+  }
+}
