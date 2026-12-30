@@ -15,7 +15,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "minimatch": ">=10.0.1"
+    "minimatch": ">=11.0.31"
   },
   "devDependencies": {
     "bootstrap": "^5.3.3",
@@ -23,7 +23,7 @@
     "datatables.net": "^2.1.8",
     "datatables.net-bs5": "^2.1.8",
     "javascript-obfuscator": "^4.1.1",
-    "minimatch": ">=10.0.1",
+    "minimatch": ">=11.0.31",
     "purgecss": "^8.0.0",
     "terser": "^5.51.2"
   },
