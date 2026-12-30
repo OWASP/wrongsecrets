@@ -347,7 +347,7 @@ rm -rf jdk-18_linux-x64_bin.deb
 git rebase -i main
 git rebase -i master
 git stash
-export tempPassword="EjrvonZ8oSPqdB4RfhrwblstPEyhImBpgj3ljI8F4H0="
+export tempPassword="N9lY32qv39b0634tyAMvMoDpdRwPfrqrbzxKLh+6XRE="
 mvn run tempPassword
 k6
 npx k6
