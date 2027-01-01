@@ -1,0 +1,24 @@
+=== Défi 83 : Déchiffrer la base de données utilisateurs AES-ECB
+
+Une application web stockait ses comptes utilisateurs dans une base de données SQLite et « protégeait » chaque mot de passe en le chiffrant avec https://en.wikipedia.org/wiki/Advanced_Encryption_Standard[AES-128-ECB] dans la colonne `password_encrypted`. Le développeur a codé en dur la clé de chiffrement dans le code source de l'application et a livré la base de données avec l'application.
+
+Cette application embarque une telle base de données : 2000 enregistrements d'utilisateurs entièrement synthétiques avec des noms d'utilisateur et des mots de passe générés uniquement pour ce défi. Votre utilisateur cible pour ce défi est :
+
+++++
+<p>Votre utilisateur cible : <strong th:text="${@challenge83.targetUsername}">user_0000</strong></p>
+++++
+
+Téléchargez la base de données depuis link:/challenges/challenge-83/wrongsecrets-users.sqlite[`/challenges/challenge-83/wrongsecrets-users.sqlite`] et retrouvez le mot de passe en clair appartenant à cet utilisateur :
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Soumettez le mot de passe en clair retrouvé comme réponse. Il ne s'agit pas du texte chiffré : l'objectif de ce défi est de déchiffrer le mot de passe AES-128-ECB stocké entièrement hors ligne.
+
+Le même fichier fait partie du code source à l'adresse link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Les 2000 utilisateurs peuvent tous être déchiffrés de la même manière, mais seul le mot de passe de l'utilisateur cible indiqué ci-dessus est accepté comme réponse.
+====

@@ -1,0 +1,13 @@
+*Waarom is het op deze manier opslaan van wachtwoorden gevaarlijk?*
+
+Wachtwoorden mogen nooit in een omkeerbare vorm worden opgeslagen. Wachtwoorden versleutelen in plaats van ze te hashen betekent dat zodra een aanvaller zowel de database als de ontsleutelingssleutel in handen krijgt, elk afzonderlijk wachtwoord direct teruggelezen kan worden.
+
+**Versleuteling met een sleutel naast de data is geen bescherming.** De cijfertekst is geproduceerd met AES in ECB-modus, wat betekent dat identieke klaretekstblokken identieke cijfertekstblokken opleveren en patronen in de data zichtbaar blijven. Bovendien is de sleutel een vaste constante van 16 tekens die in de broncode van de applicatie zit. Wie de database en de sleutel heeft (via de broncode of reverse engineering) kan deze eenvoudig ontsleutelen.
+
+**Wat je in plaats daarvan moet doen:**
+
+* Volg de https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: hash wachtwoorden met een speciaal, traag algoritme zoals Argon2id of scrypt, met een unieke willekeurige salt per gebruiker en een toereikende werkfactor.
+* Als je ook data at rest moet versleutelen, gebruik dan een geschikte modus zoals AES-GCM en bewaar de sleutel in een KMS, HSM of secret manager waar deze gescheiden is van de data, per tenant is afgebakend, roteerbaar is en controleerbaar (auditable) is. Volg de https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html[OWASP Secrets Management Cheat Sheet] voor richtlijnen voor sleutelbeheer.
+* Hardcodeer nooit cryptografische sleutels in broncode en bewaar een sleutel nooit naast de cijfertekst die hij beschermt.
+* Plan voor sleutelrotatie en noodherstel: roteer sleutels periodiek en na elk vermoeden van compromittering, en houd een geteste procedure bij om toegang te herstellen of gegevens opnieuw te versleutelen als een sleutel verloren gaat of wordt gecompromitteerd.
+* Behandel een uitgelekte wachtwoorddatabase als een inloggegevenslek: forceer een reset van elk getroffen wachtwoord.

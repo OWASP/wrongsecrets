@@ -1,0 +1,18 @@
+Відповіддю є пароль у відкритому вигляді цільового користувача, показаного на цій сторінці, а не bcrypt-хеш.
+
+1. Завантажте базу даних: `curl -sO http://localhost:8080/challenges/challenge-77/wrongsecrets-users.sqlite`
+2. Отримайте збережений хеш вашого цільового користувача: `sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. Хоча кожен користувач має унікальну сіль bcrypt, цільовий користувач обрав дуже поширений пароль. Ви можете зламати цей один хеш офлайн за допомогою `hashcat` (`-m 3200`) або `john` (`--format=bcrypt`), використавши словник поширених паролів, наприклад https://github.com/danielmiessler/SecLists[SecLists] (`Passwords/Common-Credentials/10k-most-common.txt`).
+
+Приклад зламу цільового хешу за допомогою `hashcat` і словника SecLists `10k-most-common.txt`:
+
+....
+printf '%s\n' 'THE_PASSWORD_HASH_VALUE' > target.hash
+hashcat -m 3200 target.hash /path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt
+....
+
+Або за допомогою John the Ripper:
+
+....
+john --format=bcrypt --wordlist=/path/to/SecLists/Passwords/Common-Credentials/10k-most-common.txt target.hash
+....

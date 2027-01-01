@@ -235,11 +235,13 @@ Now you can try to find the secrets by means of solving the challenge offered at
 -   [localhost:8080/challenge/challenge-72](http://localhost:8080/challenge/challenge-72)
 -   [localhost:8080/challenge/challenge-73](http://localhost:8080/challenge/challenge-73)
 -   [localhost:8080/challenge/challenge-76](http://localhost:8080/challenge/challenge-76)
+-   [localhost:8080/challenge/challenge-77](http://localhost:8080/challenge/challenge-77)
 -   [localhost:8080/challenge/challenge-78](http://localhost:8080/challenge/challenge-78)
 -   [localhost:8080/challenge/challenge-79](http://localhost:8080/challenge/challenge-79)
 -   [localhost:8080/challenge/challenge-80](http://localhost:8080/challenge/challenge-80)
 -   [localhost:8080/challenge/challenge-81](http://localhost:8080/challenge/challenge-81)
 -   [localhost:8080/challenge/challenge-82](http://localhost:8080/challenge/challenge-82)
+-   [localhost:8080/challenge/challenge-83](http://localhost:8080/challenge/challenge-83)
 </details>
 
 Note that these challenges are still very basic, and so are their explanations. Feel free to file a PR to make them look

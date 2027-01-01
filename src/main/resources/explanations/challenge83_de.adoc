@@ -1,0 +1,24 @@
+=== Herausforderung 83: Entschlüssele die AES-ECB-Benutzerdatenbank
+
+Eine Webanwendung speicherte ihre Benutzerkonten in einer SQLite-Datenbank und "schützte" jedes Passwort durch Verschlüsselung mit https://en.wikipedia.org/wiki/Advanced_Encryption_Standard[AES-128-ECB] in der Spalte `password_encrypted`. Der Entwickler hat den Verschlüsselungsschlüssel fest im Quellcode der Anwendung hinterlegt und die Datenbank zusammen mit der Anwendung ausgeliefert.
+
+Diese Anwendung enthält eine solche Datenbank: 2000 vollständig synthetische Benutzerdatensätze mit Benutzernamen und Passwörtern, die ausschließlich für diese Herausforderung erzeugt wurden. Dein Zielbenutzer für diese Herausforderung ist:
+
+++++
+<p>Dein Zielbenutzer: <strong th:text="${@challenge83.targetUsername}">user_0000</strong></p>
+++++
+
+Lade die Datenbank von link:/challenges/challenge-83/wrongsecrets-users.sqlite[`/challenges/challenge-83/wrongsecrets-users.sqlite`] herunter und ermittle das Klartext-Passwort, das zu diesem Benutzer gehört:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Reiche das wiederhergestellte Klartext-Passwort als Antwort ein. Es ist nicht der Geheimtext: Ziel dieser Herausforderung ist es, das gespeicherte AES-128-ECB-Passwort vollständig offline zu entschlüsseln.
+
+Dieselbe Datei ist Teil des Quellcodes unter link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Alle 2000 Benutzer lassen sich auf die gleiche Weise entschlüsseln, aber nur das Passwort des oben genannten Zielbenutzers wird als Antwort akzeptiert.
+====

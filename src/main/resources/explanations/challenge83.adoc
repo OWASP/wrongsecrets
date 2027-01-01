@@ -1,0 +1,24 @@
+=== Challenge 83: Decrypt the AES-ECB User Database
+
+A web application stored its user accounts in a SQLite database and "protected" every password by encrypting it with https://en.wikipedia.org/wiki/Advanced_Encryption_Standard[AES-128-ECB] in the `password_encrypted` column. The developer hardcoded the encryption key inside the application source code and shipped the database alongside the application.
+
+This application ships such a database: 2000 entirely synthetic user records with usernames and passwords that were generated for this challenge only. Your target user for this challenge is:
+
+++++
+<p>Your target user: <strong th:text="${@challenge83.targetUsername}">user_0000</strong></p>
+++++
+
+Download the database from link:/challenges/challenge-83/wrongsecrets-users.sqlite[`/challenges/challenge-83/wrongsecrets-users.sqlite`] and recover the plaintext password that belongs to that user:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Submit the recovered plaintext password as the answer. It is not the ciphertext: the goal of this challenge is to decrypt the stored AES-128-ECB password completely offline.
+
+The same file is part of the source tree at link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+All 2000 users can be decrypted the same way, but only the password of the target user listed above is accepted as the answer.
+====

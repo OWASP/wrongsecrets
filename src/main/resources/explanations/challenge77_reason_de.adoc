@@ -1,0 +1,15 @@
+*Warum ist das gefährlich?*
+
+Diese Herausforderung zeigt, warum Datenbankzugriff in Kombination mit schwachen Passwörtern weiterhin ein kritisches Risiko darstellt – selbst wenn Passwörter mit einem eindeutigen Salt pro Benutzer gespeichert werden.
+
+**Datenbankzugriff verwandelt Passwortraten in einen Offline-Angriff.** Sobald ein Angreifer eine Kopie der Benutzerdatenbank erlangt (durch SQL-Injection, ein freigegebenes Backup oder falsch konfigurierten Speicher), greifen Rate-Limiting, Kontosperrungen und Login-Überwachung nicht mehr. Der Angreifer kann Wörterbuch- und regelbasierte Angriffe auf eigener Hardware mit voller Geschwindigkeit gegen jeden beliebigen Hash ausführen.
+
+**Auch korrekt gesalzene Hashes werden schnell geknackt, wenn die Passwörter schwach sind.** Gemäß dem https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet] werden Passwörter mit einer gesalzenen, adaptiven Einwegfunktion wie Argon2id oder scrypt gehasht, mit einem eindeutigen zufälligen Salt pro Benutzer und einem ausreichenden Arbeitsfaktor. Ein eindeutiger Salt macht vorberechnete https://en.wikipedia.org/wiki/Rainbow_table[Rainbow Tables] unbrauchbar und verbirgt, ob zwei Benutzer dasselbe Passwort verwenden, während ein ausreichender Arbeitsfaktor jeden Versuch teuer macht. Weder das eine noch das andere gleicht ein schwaches Passwort aus: Sobald die Datenbank durchsickert, kann ein Angreifer, der ein einzelnes Konto angreift, noch immer eine gängige Wortliste (wie SecLists) offline gegen den gesalzenen Hash dieses Benutzers testen, und ein niedriger Arbeitsfaktor beschleunigt dieses Raten zusätzlich.
+
+**Was stattdessen zu tun ist:**
+
+* Schütze den Datenbankzugriff strikt: Setze das Prinzip der minimalen Rechte durch, verschlüssle und beschränke Backups und verhindere unbefugte Datenexfiltration, damit Angreifer niemals Offline-Zugriff auf Passwort-Hashes erhalten.
+* Verhindere Datenexfiltration durch SQL-Injection, indem du u. a. Prepared Statements verwendest; siehe den https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html[OWASP SQL Injection Prevention Cheat Sheet] für weitere Informationen.
+* Erzwinge starke Passwörter und blockiere häufig kompromittierte Passwörter (z. B. durch Abgleich mit bekannten Listen geleakter Passwörter bei Registrierung und Passwortänderung) und fördere Passkeys oder Multi-Faktor-Authentifizierung.
+* Folge dem https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet]: Hashe Passwörter mit einem dedizierten, langsamen Algorithmus wie Argon2id oder scrypt, mit einem eindeutigen zufälligen Salt pro Benutzer und einem ausreichenden Arbeitsfaktor.
+* Behandle eine geleakte Passwortdatenbank als Zugangsdaten-Kompromittierung: Erzwinge das Zurücksetzen jedes betroffenen Passworts.

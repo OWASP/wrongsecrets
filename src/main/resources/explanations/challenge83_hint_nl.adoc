@@ -1,0 +1,13 @@
+Het antwoord is het wachtwoord in leesbare tekst van de doelgebruiker die op deze pagina wordt weergegeven - niet de base64-cijfertekst.
+
+1. Download de database: `curl -sO http://localhost:8080/challenges/challenge-83/wrongsecrets-users.sqlite`
+2. Haal de opgeslagen cijfertekst van jouw doelgebruiker op: `sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"`
+3. `password_encrypted` is een base64-gecodeerde AES-128-ECB-cijfertekst. De database bevat de sleutel niet: die staat hardgecodeerd in de broncode van de applicatie, in de constante `ENCRYPTION_KEY` van `src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge83.java`, die je kunt lezen in de link:https://github.com/OWASP/wrongsecrets[WrongSecrets-repository].
+4. Decodeer de cijfertekst uit base64 en ontsleutel deze met die sleutel van 16 tekens.
+
+Een voorbeeld van stap 4 met `openssl`; vul de twee waarden in die je in de bovenstaande stappen hebt verzameld:
+
+....
+key=$(printf '%s' 'THE_VALUE_OF_ENCRYPTION_KEY' | xxd -p -c 256)
+printf '%s' 'THE_PASSWORD_ENCRYPTED_VALUE' | base64 -d | openssl enc -d -aes-128-ecb -K "$key" -nosalt
+....

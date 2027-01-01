@@ -1,0 +1,24 @@
+=== Challenge 77: Crack the Salted bcrypt Password Database
+
+A web application stored its user accounts in a SQLite database and hashed every password with https://en.wikipedia.org/wiki/Bcrypt[bcrypt], using a unique random salt per user in the `password_hash` column. Even though the passwords are correctly salted, the database has leaked and users were allowed to choose weak, common passwords — which remain vulnerable to offline cracking once an attacker obtains the database.
+
+This application ships such a database: 2000 entirely synthetic user records with usernames and weak passwords that were generated for this challenge only. Your target user for this challenge is:
+
+++++
+<p>Your target user: <strong th:text="${@challenge77.targetUsername}">user_0000</strong></p>
+++++
+
+Download the database from link:/challenges/challenge-77/wrongsecrets-users.sqlite[`/challenges/challenge-77/wrongsecrets-users.sqlite`] and recover the plaintext password that belongs to that user:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT hash_algorithm, password_hash FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Submit the recovered plaintext password as the answer. It is not the hash: the goal of this challenge is to crack the target user's salted bcrypt hash offline using a wordlist attack.
+
+The same file is part of the source tree at link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-77/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Every user has a unique salt, so cracking all 2000 hashes at once is much slower than targeting a single account. Only the password of the target user listed above is accepted as the answer.
+====

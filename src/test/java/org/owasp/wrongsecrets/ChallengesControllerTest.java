@@ -71,7 +71,7 @@ class ChallengesControllerTest {
     assertThat(last).contains("/rag/search?q=credential");
     assertThat(last).contains("What happens if you search with no query?");
     assertThat(last).contains("href=\"/challenge/challenge-75\"");
-    assertThat(last).doesNotContain("href=\"/challenge/challenge-77\"");
+    assertThat(last).contains("href=\"/challenge/challenge-77\"");
     assertThat(last).contains("are fictional");
     assertThat(last).doesNotContain("You have finished all the doable challenges");
   }

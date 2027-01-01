@@ -1,0 +1,15 @@
+*Pourquoi est-ce dangereux ?*
+
+Ce défi montre pourquoi l'accès à la base de données combiné à des mots de passe faibles reste un risque critique — même lorsque les mots de passe sont stockés avec un sel unique par utilisateur.
+
+**L'accès à la base de données transforme la devinette de mots de passe en une attaque hors ligne.** Dès qu'un attaquant obtient une copie de la base de données utilisateurs (via une injection SQL, une sauvegarde exposée ou un stockage mal configuré), la limitation de débit, le verrouillage de compte et la surveillance des connexions ne s'appliquent plus. L'attaquant peut exécuter des attaques par dictionnaire et par règles contre n'importe quel hachage ciblé sur son propre matériel à pleine vitesse.
+
+**Même les hachages correctement salés tombent rapidement lorsque les mots de passe sont faibles.** Suivre la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet] consiste à hacher les mots de passe avec une fonction à sens unique adaptative et salée telle qu'Argon2id ou scrypt, avec un sel aléatoire unique par utilisateur et un facteur de travail suffisant. Un sel unique neutralise les https://en.wikipedia.org/wiki/Rainbow_table[tables arc-en-ciel] précalculées et masque si deux utilisateurs partagent le même mot de passe, tandis qu'un facteur de travail suffisant rend chaque tentative coûteuse. Ni l'un ni l'autre ne compense un mot de passe faible : une fois la base de données divulguée, un attaquant ciblant un seul compte peut encore tester une liste de mots courants (comme SecLists) hors ligne contre le hachage salé de cet utilisateur, et un facteur de travail faible rend cette devinette encore plus rapide.
+
+**Que faire à la place :**
+
+* Protégez strictement l'accès à la base de données : appliquez le principe du moindre privilège, chiffrez et restreignez les sauvegardes et empêchez l'exfiltration non autorisée de données afin que les attaquants n'obtiennent jamais d'accès hors ligne aux hachages de mots de passe.
+* Empêchez l'exfiltration de données par injection SQL en utilisant, entre autres, des requêtes préparées ; consultez la https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html[OWASP SQL Injection Prevention Cheat Sheet] pour plus d'informations.
+* Imposez des mots de passe robustes et bloquez les mots de passe fréquemment compromis (par exemple en vérifiant les listes de mots de passe divulgués lors de l'inscription et du changement de mot de passe), et encouragez les passkeys ou l'authentification multifacteur.
+* Suivez la https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html[OWASP Password Storage Cheat Sheet] : hachez les mots de passe avec un algorithme dédié et lent tel qu'Argon2id ou scrypt, avec un sel aléatoire unique par utilisateur et un facteur de travail suffisant.
+* Traitez une base de données de mots de passe divulguée comme une compromission d'identifiants : imposez la réinitialisation de tous les mots de passe concernés.

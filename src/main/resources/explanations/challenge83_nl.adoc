@@ -1,0 +1,24 @@
+=== Uitdaging 83: Ontsleutel de AES-ECB-gebruikersdatabase
+
+Een webapplicatie sloeg zijn gebruikersaccounts op in een SQLite-database en "beschermde" elk wachtwoord door het te versleutelen met https://en.wikipedia.org/wiki/Advanced_Encryption_Standard[AES-128-ECB] in de kolom `password_encrypted`. De ontwikkelaar heeft de versleutelingssleutel hardgecodeerd in de broncode van de applicatie en de database samen met de applicatie meegeleverd.
+
+Deze applicatie bevat zo'n database: 2000 volledig synthetische gebruikersrecords met gebruikersnamen en wachtwoorden die uitsluitend voor deze uitdaging zijn gegenereerd. Jouw doelgebruiker voor deze uitdaging is:
+
+++++
+<p>Jouw doelgebruiker: <strong th:text="${@challenge83.targetUsername}">user_0000</strong></p>
+++++
+
+Download de database via link:/challenges/challenge-83/wrongsecrets-users.sqlite[`/challenges/challenge-83/wrongsecrets-users.sqlite`] en achterhaal het wachtwoord in leesbare tekst dat bij die gebruiker hoort:
+
+....
+sqlite3 wrongsecrets-users.sqlite "SELECT cipher_algorithm, password_encrypted FROM users WHERE username = 'YOUR_TARGET_USER';"
+....
+
+Dien het achterhaalde wachtwoord in leesbare tekst in als antwoord. Het is niet de cijfertekst: het doel van deze uitdaging is om het opgeslagen AES-128-ECB-wachtwoord volledig offline te ontsleutelen.
+
+Hetzelfde bestand maakt deel uit van de broncode op link:https://github.com/OWASP/wrongsecrets/blob/master/src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite[`src/main/resources/challenges/challenge-83/wrongsecrets-users.sqlite`].
+
+[NOTE]
+====
+Alle 2000 gebruikers kunnen op dezelfde manier worden ontsleuteld, maar alleen het wachtwoord van de hierboven vermelde doelgebruiker wordt als antwoord geaccepteerd.
+====
