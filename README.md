@@ -798,7 +798,7 @@ If you have made some changes to the codebase or added a new challenge and would
 2. Navigate to .github/scripts.
 3. Run the docker-create script `bash docker-create.sh`.
    - Note: Do you want to run this on your minikube? then first run `eval $(minikube docker-env)`.
-4. Follow any instructions given, you made need to install/change packages.
+4. Follow any instructions given, you may need to install/change packages.
 5. Run the newly created container:
   - to running locally: `docker run -p 8080:8080 -p 8090:8090 jeroenwillemsen/wrongsecrets:local-test-no-vault`
   - to run it on your minikube: use the container `jeroenwillemsen/wrongsecrets:local-test-k8s-vault` in your deployment definition.
