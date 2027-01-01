@@ -39,4 +39,16 @@ describe('Theme Switching Tests', () => {
       cy.get(ThemeSwitchPage.DARK_MODE).should('not.exist')
     })
   })
+
+  it('A keyboard user can tab to the theme button', () => {
+    cy.viewport(1280, 720)
+    cy.visit('/?lang=en', {
+      onBeforeLoad (win) {
+        win.localStorage.setItem('darkMode', 'false')
+      }
+    })
+    cy.dataCy('language-selector').find('.dropdown-toggle').focus()
+    cy.press(Cypress.Keyboard.Keys.TAB)
+    cy.focused().should('match', 'button[aria-label="Dark mode"][aria-pressed="false"]')
+  })
 })

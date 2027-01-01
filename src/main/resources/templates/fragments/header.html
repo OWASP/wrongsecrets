@@ -64,10 +64,11 @@
                             <li><a class="dropdown-item" th:href="@{|${requestURI}?lang=uk|}">Українська</a></li>
                         </ul>
                     </li>
-                    <div class="theme-switch toggle-button mt-10" th:attr="data-cy='dark-mode-radio'">
-                        <label for="theme-toggle" id="theme-toggle-label" onclick="toggleTheme()">☀</label>
-                        <input type="checkbox" id="theme-toggle" class="theme-toggle" hidden>
-                    </div>
+                    <li class="nav-item">
+                        <button type="button" id="theme-toggle" class="toggle-button" aria-label="Dark mode"
+                                th:aria-label="#{nav.darkMode}" aria-pressed="false"
+                                th:attr="data-cy='dark-mode-radio'">☀️</button>
+                    </li>
                 </ul>
                 <a th:if="${ctf_enabled != null && ctf_enabled == true}" class="nav-link disabled me-2" href="#"
                    tabindex="-1" aria-disabled="true" style="color:white" th:text="#{nav.ctf.mode}">In CTF-mode</a>
