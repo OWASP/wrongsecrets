@@ -69,6 +69,29 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
+func TestConstructSkipsOutputsForSupportedLanguageSuffixes(t *testing.T) {
+	for _, lang := range []string{"nl", "NL", "fil", "pt-BR", "pt_BR"} {
+		t.Run(lang, func(t *testing.T) {
+			dir := t.TempDir()
+			write(t, filepath.Join(dir, "challenge1.adoc"), "source\n")
+			bundle := filepath.Join(t.TempDir(), "bundle.txt")
+
+			if err := construct(dir, bundle); err != nil {
+				t.Fatal(err)
+			}
+			if err := destruct(dir, bundle, lang); err != nil {
+				t.Fatal(err)
+			}
+			if err := construct(dir, bundle); err != nil {
+				t.Fatal(err)
+			}
+			if got := read(t, bundle); got != "@@@@ FILE: challenge1.adoc @@@@\nsource\n\n" {
+				t.Fatalf("expected only the source file in the bundle, got %q", got)
+			}
+		})
+	}
+}
+
 func TestDestructToleratesMangledMarkers(t *testing.T) {
 	dir := t.TempDir()
 	bundle := filepath.Join(t.TempDir(), "b.txt")
