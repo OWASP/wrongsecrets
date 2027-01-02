@@ -24,7 +24,7 @@
     "datatables.net-bs5": "^2.1.8",
     "javascript-obfuscator": "^4.1.1",
     "minimatch": ">=10.0.1",
-    "purgecss": "^8.0.0",
+    "purgecss": "^9.0.0",
     "terser": "^5.51.2"
   },
   "allowScripts": {
