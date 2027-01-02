@@ -62,7 +62,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.container.name }}
 
       - name: Post PR Comment with Preview Instructions
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           header: llama-preview-instructions
           message: |
