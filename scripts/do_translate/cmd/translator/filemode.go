@@ -9,12 +9,14 @@ import (
 	"strings"
 )
 
+const languagePattern = `[a-zA-Z]{2,3}([-_][A-Za-z]{2})?`
+
 var (
-	translatedName = regexp.MustCompile(`_[a-z]{2}(-[A-Za-z]{2})?\.adoc$`)
+	translatedName = regexp.MustCompile(`_` + languagePattern + `\.adoc$`)
 	markerLine     = regexp.MustCompile(
 		`^\W*FILE:\s*([\w.\-]+\.adoc)\W*$`,
 	)
-	langCode = regexp.MustCompile(`^[a-zA-Z]{2,3}([-_][A-Za-z]{2})?$`)
+	langCode = regexp.MustCompile(`^` + languagePattern + `$`)
 )
 
 // construct merges all explanation adoc files into one bundle file.
