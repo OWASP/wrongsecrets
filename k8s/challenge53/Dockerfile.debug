@@ -1,4 +1,4 @@
-FROM ubuntu:plucky-20251001
+FROM ubuntu:26.04
 
 RUN useradd -m -u 2000 wrongsecrets
 
