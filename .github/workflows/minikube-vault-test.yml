@@ -30,7 +30,7 @@ jobs:
           driver: docker
           kubernetes-version: v1.36.0
       - name: Setup helm
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         id: install
       - name: test script
         run: |
@@ -51,7 +51,7 @@ jobs:
           driver: docker
           kubernetes-version: v1.36.0
       - name: Setup helm
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         id: install
       - name: test script
         run: |
