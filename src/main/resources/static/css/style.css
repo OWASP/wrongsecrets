@@ -50,18 +50,6 @@ a.disabled {
     text-decoration: none;
     color: var(--bs-body-color);
 }
-.theme-toggle input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-}
-
-.theme-toggle :checked + .checkmark {
-    border-bottom: 1px solid var(--bs-gray-300);
-}
-
 tr.solved {
     --bs-success-soft: rgba(0, 188, 140, 0.5);
     background-color: var(--bs-success-soft) !important;
@@ -71,24 +59,16 @@ tr.solved {
     --bs-table-bg: rgba(0, 0, 0, 0) !important;
 }
 
-.theme-switch {
-    display: inline-flex;
-    cursor: pointer;
-    position: relative;
-
-}
-
-#theme-toggle-label {
-    display: inline-block;
-    font-size: 20px;
-    transition: all 0.3s ease;
-}
 .toggle-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 30px; /* Button width */
     height: 30px;
+    padding: 0;
+    background-color: transparent;
+    font-size: 20px;
+    cursor: pointer;
     border-radius: 50%;
     border: 0.9px solid;
     margin-top: 5px;
@@ -97,6 +77,11 @@ tr.solved {
 
 .toggle-button:hover {
     background-color: var(--bs-gray-600); /* Slightly darker on hover */
+}
+
+.toggle-button:focus-visible {
+    outline: 2px solid var(--bs-white);
+    outline-offset: 2px;
 }
 
 .sect2, .thank-you, .toggle-button {

@@ -1,25 +1,19 @@
 (function () {
-  const label = document.getElementById('theme-toggle-label')
   const toggle = document.getElementById('theme-toggle')
 
   function applyDarkMode (darkMode) {
     document.body.classList.toggle('dark-mode', darkMode)
-    label.textContent = darkMode ? '🌙' : '☀️'
+    toggle.textContent = darkMode ? '🌙' : '☀️'
+    toggle.setAttribute('aria-pressed', String(darkMode))
     localStorage.setItem('darkMode', darkMode ? 'true' : 'false')
     localStorage.setItem('darkmode-pref-set', 'true')
   }
 
-  function toggleTheme () {
-    const darkMode = !document.body.classList.contains('dark-mode')
-    applyDarkMode(darkMode)
-    toggle.checked = darkMode
-  }
-
   window.addEventListener('DOMContentLoaded', () => {
-    const darkModePref = localStorage.getItem('darkMode') === 'true'
-    applyDarkMode(darkModePref)
-    toggle.checked = darkModePref
+    applyDarkMode(localStorage.getItem('darkMode') === 'true')
   })
 
-  label.onclick = toggleTheme
+  toggle.addEventListener('click', () => {
+    applyDarkMode(!document.body.classList.contains('dark-mode'))
+  })
 })()
